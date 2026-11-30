@@ -31,7 +31,16 @@ ok(Math.max(...pos)/(all.length*2)<.42,'no answer letter consistently wins '+pos
 for(const lang of ['sv','en']){
  const a=filter(lang);
  for(const level of [1,2,3])ok(a.filter(w=>w.level===level).length>=30,lang+' level '+level+' offers 30 different words');
- for(const cat of LAB.categories)ok(a.filter(w=>w.category===cat.id).length>=9,lang+' category '+cat.id+' has real terms');
+ for(const cat of LAB.categories){
+   ok(a.filter(w=>w.category===cat.id).length>=9,lang+' category '+cat.id+' has real terms');
+   for(const topic of cat.topics){
+    const pool=a.filter(w=>w.category===cat.id&&w.topic===topic[0]);
+    ok(pool.length>=10,lang+' '+cat.id+'/'+topic[0]+' supports a full 10-word round');
+    X.config[lang].category=cat.id;X.config[lang].topic=topic[0];X.config[lang].level=0;X.config[lang].count=10;
+    const round=X.tasks(lang,'sentence',false);
+    ok(round.length===10&&new Set(round.map(x=>x.w.word)).size===10,lang+' '+cat.id+'/'+topic[0]+' has 10 distinct playable words');
+   }
+  }
  for(const size of [10,15,20,30]){
   X.config[lang].category='all';X.config[lang].topic='all';X.config[lang].level=0;X.config[lang].count=size;
   for(const kind of ['sentence','meaning','explain','mixed']){
