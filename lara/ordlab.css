@@ -87,3 +87,28 @@
 @media(min-width:730px){.ov-category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.ov-modes{grid-template-columns:repeat(2,minmax(0,1fr))}.ov-root[data-ov-screen="home"]{max-width:870px}}
 @media(max-width:350px){.ov-task{padding:14px}.ov-mode{grid-template-columns:43px minmax(0,1fr) 13px;gap:9px;padding:12px}.ov-mode-emoji{width:40px;height:40px}.ov-mode strong{font-size:15px}.ov-category-grid{grid-template-columns:1fr}.ov-self{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.ov-root *{animation:none!important;transition:none!important}}
+
+/* Semantic accents: keep the current grade identity but distinguish actions and topic groups.
+   Color reinforces the written labels; it is never the sole cue. */
+.ov-root{
+ --ov-teal:#176866;--ov-teal-soft:#e1f2ed;--ov-violet:#76518f;--ov-violet-soft:#f1e8f7;
+ --ov-amber:#9a651d;--ov-blue:#3564a8;--ov-rose:#ac526a;--ov-green:#39765d;
+}
+html[data-mode="dark"] .ov-root{
+ --ov-teal:#87d9cd;--ov-teal-soft:#193b3c;--ov-violet:#dbb8f1;--ov-violet-soft:#40314e;
+ --ov-amber:#efc785;--ov-blue:#a6c8fb;--ov-rose:#f0a8c0;--ov-green:#a4d8b8;
+}
+.ov-mode.primary{background:linear-gradient(112deg,var(--ov-teal-soft),var(--ov-paper) 86%);border-color:var(--ov-teal)}
+.ov-mode.primary.alt{background:linear-gradient(112deg,var(--ov-violet-soft),var(--ov-paper) 86%);border-color:var(--ov-violet)}
+.ov-mode.primary .ov-mode-emoji{background:var(--ov-teal-soft);color:var(--ov-teal)}
+.ov-mode.primary.alt .ov-mode-emoji{background:var(--ov-violet-soft);color:var(--ov-violet)}
+.ov-mode.primary i{color:var(--ov-teal)}
+.ov-mode.primary.alt i{color:var(--ov-violet)}
+.ov-category-grid .ov-chip[data-category="talk"]{border-inline-start:4px solid var(--ov-violet)}
+.ov-category-grid .ov-chip[data-category="learn"]{border-inline-start:4px solid var(--ov-blue)}
+.ov-category-grid .ov-chip[data-category="society"]{border-inline-start:4px solid var(--ov-amber)}
+.ov-category-grid .ov-chip[data-category="digital"]{border-inline-start:4px solid var(--ov-teal)}
+.ov-category-grid .ov-chip[data-category="life"]{border-inline-start:4px solid var(--ov-rose)}
+.ov-category-grid .ov-chip[data-category="planet"]{border-inline-start:4px solid var(--ov-green)}
+.ov-mode.primary:hover,.ov-mode.primary:focus-visible{box-shadow:0 7px 23px rgba(20,101,96,.12)}
+.ov-mode.primary.alt:hover,.ov-mode.primary.alt:focus-visible{box-shadow:0 7px 23px rgba(90,63,118,.13)}
