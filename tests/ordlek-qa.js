@@ -6,7 +6,7 @@ const X=O._test;let n=0;const ok=(pass,msg)=>{n++;assert(pass,msg)};
 ok(SV.length===18&&EN.length===15,'11 original per language plus 7 Swedish and 4 English additions');
 ok(W._test.BANK.length===33,'workshop loads all 33 books');
 ok(W._test.BANK.reduce((a,t)=>a+t.tasks.length,0)===279,'279 reading tasks');
-ok(X.WORDS.length===122,'61 distinct vocabulary words per language, distributed across 3 levels');
+ok(X.WORDS.length>=450&&X.WORDS.filter(w=>w.lang==='sv').length>=120&&X.WORDS.filter(w=>w.lang==='en').length>=300,'expanded bilingual Word Quest corpus and three levels');
 const ids=new Set(),pos=[0,0,0];
 for(const w of X.WORDS){
  ok(['sv','en'].includes(w.lang)&&w.word&&w.meaning&&w.sentence,'valid word '+w.word);
