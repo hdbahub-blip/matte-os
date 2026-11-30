@@ -53,6 +53,8 @@ const name=process.argv[3]==='webkit'?'webkit':'chromium',engine=name==='webkit'
    },lang);
    await p.locator('.ov-answer[data-i="'+wrong+'"]').click();
    ok(!(await p.locator('.ov-sentence').innerText()).includes('_____'),'chosen word fills the blank '+lang+width);
+    const darkActionText=await p.evaluate(()=>{const h=document.documentElement,old=h.dataset.mode;h.dataset.mode='dark';const value=getComputedStyle(document.querySelector('[data-ord="check"]')).color;h.dataset.mode=old;return value;});
+    ok(darkActionText==='rgb(23, 35, 52)','dark primary action maintains dark-on-pastel label '+lang+width);
    await p.locator('[data-ord="check"]').click();
    ok(await p.locator('.ov-feedback').count()===1,'corrective feedback appears '+lang+width);
    const snapshot=await p.evaluate(()=>localStorage.getItem('matteos.ordlek.v1'));

@@ -112,3 +112,6 @@ html[data-mode="dark"] .ov-root{
 .ov-category-grid .ov-chip[data-category="planet"]{border-inline-start:4px solid var(--ov-green)}
 .ov-mode.primary:hover,.ov-mode.primary:focus-visible{box-shadow:0 7px 23px rgba(20,101,96,.12)}
 .ov-mode.primary.alt:hover,.ov-mode.primary.alt:focus-visible{box-shadow:0 7px 23px rgba(90,63,118,.13)}
+
+/* Dark mode uses pale primary accents: dark ink prevents white-on-pastel low contrast. */
+html[data-mode="dark"] .ov-root .ov-main{color:#172334}
