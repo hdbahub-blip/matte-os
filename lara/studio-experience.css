@@ -39,3 +39,18 @@
 @media(min-width:730px){.ls-root[data-ls-screen="hub"] .ls-shelf-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.ls-root[data-ls-screen="hub"] .ls-game-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:350px){.ls-root[data-ls-screen="hub"] .ls-shelf-grid{grid-template-columns:1fr}.ls-root[data-ls-screen="hub"] .ls-shelf-grid .ls-shelf-card{min-height:80px;flex-direction:row;align-items:center;justify-content:flex-start}.ls-root[data-ls-screen="hub"] .ls-game-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.ls-root *,.ls-root *::after,.ls-root *::before{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+/* Editorial subject diversity: category border cues and a distinctive Word Quest entry.
+   Grade identity remains primary; color never replaces the written topic title. */
+.ls-root{--ls-word:#176b66;--ls-word-soft:#e2f2ed;--ls-read:#396b9b;--ls-creative:#78518f;--ls-talk:#9a672f;--ls-sources:#32765d}
+html[data-mode="dark"] .ls-root{--ls-word:#91ded0;--ls-word-soft:#1d403b;--ls-read:#a4caf6;--ls-creative:#e0bbf2;--ls-talk:#ecc58c;--ls-sources:#a5ddba}
+.ls-root[data-ls-screen="hub"] .ls-word-spotlight .ls-feature{border-color:var(--ls-word);background:linear-gradient(112deg,var(--ls-word-soft),var(--ls-surface) 86%)}
+.ls-root[data-ls-screen="hub"] .ls-word-spotlight .ls-feature .ls-card-icon{background:var(--ls-word-soft);color:var(--ls-word)}
+.ls-root[data-ls-screen="hub"] .ls-word-spotlight .ls-feature .ls-arrow{color:var(--ls-word)}
+.ls-root[data-ls-screen="hub"] .ls-shelf-grid .ls-tile-0{border-top:3px solid var(--ls-read)}
+.ls-root[data-ls-screen="hub"] .ls-shelf-grid .ls-tile-1{border-top:3px solid var(--ls-word)}
+.ls-root[data-ls-screen="hub"] .ls-shelf-grid .ls-tile-2{border-top:3px solid var(--ls-creative)}
+.ls-root[data-ls-screen="hub"] .ls-shelf-grid .ls-tile-3{border-top:3px solid var(--ls-talk)}
+.ls-root[data-ls-screen="hub"] .ls-shelf-grid .ls-tile-4{border-top:3px solid var(--ls-word)}
+.ls-root[data-ls-screen="hub"] .ls-shelf-grid .ls-tile-5{border-top:3px solid var(--ls-sources)}
+.ls-root[data-ls-screen="hub"] .ls-shelf-grid .ls-tile-6{border-top:3px solid var(--ls-creative)}
