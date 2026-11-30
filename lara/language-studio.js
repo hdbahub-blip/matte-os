@@ -47,7 +47,8 @@ function hub(lang,grade){
  +back('../#/',lang==='sv'?'Start':'Start')
  +backdrop(lang,grade,W.title,lang==='sv'?'Välj vad du vill öva. Börja enkelt, få stöd och prova själv.':'Choose a skill. Learn it, try it and make it your own.')
  +'<div class="ls-start-now">'+(lang==='en'&&grade==='grade9'?plainLink('speaking-lab.html','Speak Quest – play and speak','Pick one idea. Build four steps. Then speak in your own words.','◎','ls-feature ls-speaking'):plainLink(base(lang)+'/area/'+encodeURIComponent(learning[0].name),lang==='en'?'Start here – first skill':'Börja här: första uppgiften',lang==='en'?'One clear step at a time.':'Ett lugnt steg i taget','→','ls-feature'))+'</div>'
- +'<h2 class="ls-section-heading">'+(lang==='sv'?'Vad vill du lära dig?':'What do you want to learn?')+'</h2>'
+ +'<div class="ls-word-spotlight">'+plainLink('#/ord/'+lang,lang==='sv'?'Ordjakten · ord & luckor':'Word Quest · words & gaps',lang==='sv'?'Förstå begrepp eller fyll luckor. Välj 10–30 ord.':'Explain words or fill the gaps. Choose 10–30 words.','Aa','ls-feature ls-wordlab')+'</div>'
+  +'<h2 class="ls-section-heading">'+(lang==='sv'?'Vad vill du lära dig?':'What do you want to learn?')+'</h2>'
  +'<div class="ls-shelf-grid">'+sections+'</div>'
  +'<div class="ls-coop-shortcut"><details><summary>'+(lang==='en'?'Want to play with a friend?':'Vill ni spela två?')+'</summary><div class="ls-pair-shortcut">'+plainLink(gameBase(lang)+'/quiz/pair',lang==='en'?'Two-player challenge':'Utmaning för två',lang==='en'?'Take turns on one phone.':'Turas om på en mobil.','2','ls-game-link')+'</div></details></div>'
  +'<h2 class="ls-section-heading">'+(lang==='sv'?'Lär genom att spela':'Learn by playing')+'</h2>'
