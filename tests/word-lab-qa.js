@@ -57,6 +57,14 @@ ok(X.sanitized(X.get()).profiles.grade9.attempts[explain.key].wrong===1,'new sel
 ok(X.sanitized({v:1,profiles:{grade9:{attempts:{[item.key]:record.profiles.grade9.attempts[item.key]}}}}).profiles.grade9.attempts[item.key].last,'old v1 learner backups still readable');
 ok(O.screen('sv').includes('Ordjakten'),'Swedish learner dashboard');
 ok(O.screen('en').includes('Word Quest'),'English learner dashboard');
+ok(O.screen('en').includes('data-ov-lang="en"'),'filter controls carry English screen context');
+ok(O.screen('sv').includes('data-ov-lang="sv"'),'filter controls carry Swedish screen context');
+for(const lemma of ['tydlig','representativ']){
+ const entry=filter('sv').find(x=>x.word===lemma),key='sv:'+lemma+':sentence';
+ ok(entry&&LAB.contains(entry.sentence,entry.word),'legacy inflected term retains valid natural cloze: '+lemma);
+ const restored=X.sanitized({v:1,profiles:{grade9:{attempts:{[key]:{at:Date.now(),n:2,wrong:1,first:false,last:false}}}}});
+ ok(restored.profiles.grade9.attempts[key]?.wrong===1,'legacy vocabulary attempts are not silently discarded: '+lemma);
+}
 const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
 const index=read('lara/index.html'),sw=read('lara/sw.js'),root=read('sw.js'),app=read('lara/app.js'),hub=read('lara/language-studio.js');
 ok(index.indexOf('speaking-wordbank.js')<index.indexOf('word-lab-content.js')&&index.indexOf('word-lab-content.js')<index.indexOf('ordlek.js'),'content dependencies load before game');
