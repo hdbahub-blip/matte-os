@@ -50,7 +50,10 @@ function normalize(items){
 function combine(legacy){
  const normalized=(legacy||[]).map(w=>{
   const [category,topic]=classify(w.word);
-  return {...w,meaning:w.lang==='en'?(legacyEnglishDefinitions[w.word.toLocaleLowerCase()]||w.meaning):w.meaning,category,topic,origin:'legacy'};
+  // Keep original legacy word IDs while providing grammatically valid base-form cloze examples.
+   const sentence=w.lang==='sv'&&w.word==='tydlig'?'En tydlig förklaring hjälpte gruppen att förstå.'
+    :w.lang==='sv'&&w.word==='representativ'?'En representativ grupp ger en rimligare bild av hela skolan.':w.sentence;
+   return {...w,sentence,meaning:w.lang==='en'?(legacyEnglishDefinitions[w.word.toLocaleLowerCase()]||w.meaning):w.meaning,category,topic,origin:'legacy'};
  });
  const english=[];
  if(SPEAK?.byTopic)for(const [id,stages] of Object.entries(SPEAK.byTopic)){
