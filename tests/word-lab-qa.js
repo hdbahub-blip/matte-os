@@ -9,6 +9,10 @@ ok(LAB.categories.every(c=>c.topics.length===2),'two subtopics per category');
 ok(LAB.originalSvCount>=70,'substantial original contextual Swedish vocabulary');
 ok(filter('sv').length>=120,'120+ unique Swedish terms');
 ok(filter('en').length>=300,'300+ unique English terms');
+// Authoring invariant: every curated Swedish example must contain the EXACT uninflected target.
+const rawCurated=fs.readFileSync(path.join(__dirname,'../lara/word-lab-content.js'),'utf8').match(/const SV_ROWS=(\[[^\n]*\]);/);
+const curated=JSON.parse(rawCurated[1]);
+for(const row of curated){const pieces=row.split('|');ok(LAB.contains(pieces[3],pieces[1]),'authored cloze phrase is exact and playable: '+pieces[1]);}
 const terms=new Set();
 for(const w of all){
  const key=w.lang+':'+w.word.toLocaleLowerCase();
