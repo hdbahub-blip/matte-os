@@ -33,6 +33,7 @@ const name=process.argv[3]==='webkit'?'webkit':'chromium',engine=name==='webkit'
    await p.locator('[data-ord="topic"][data-topic="fairness"]').click();
    await p.locator('[data-ord="level"][data-level="3"]').click();
    const filtered=await p.evaluate(l=>window.MO_ORDLEK._test.available(l),lang);
+    ok(await p.evaluate(l=>window.MO_ORDLEK._test.config[l].category==='society'&&window.MO_ORDLEK._test.config[l].topic==='fairness'&&window.MO_ORDLEK._test.config[l].level===3,lang),'filters update displayed language '+lang+width);
    ok(filtered.length>0&&filtered.every(w=>w.category==='society'&&w.topic==='fairness'&&w.level===3),'curriculum category/level '+lang+width);
    await p.locator('[data-ord="category"][data-category="all"]').click();
    await p.locator('[data-ord="level"][data-level="0"]').click();
@@ -63,6 +64,7 @@ const name=process.argv[3]==='webkit'?'webkit':'chromium',engine=name==='webkit'
    await p.locator('#ov-explain-answer').fill('PERSONAL_WRITING_SHOULD_NOT_BE_SAVED_786');
    await p.locator('[data-ord="reveal"]').click();
    ok(await p.locator('.ov-feedback').count()===1,'model word definition and example '+lang+width);
+    ok((await p.locator('#ov-explain-answer').inputValue())==='PERSONAL_WRITING_SHOULD_NOT_BE_SAVED_786','own explanation stays visible for comparison '+lang+width);
    await p.locator('[data-ord="self"][data-ok="0"]').click();
    const storage=await p.evaluate(()=>JSON.stringify(localStorage));
    ok(!storage.includes('PERSONAL_WRITING_SHOULD_NOT_BE_SAVED_786'),'written response not persisted '+lang+width);
