@@ -25,7 +25,7 @@ const engine=process.argv[3]||'chromium';
   await p.locator('.ov-more summary').click();
   await p.locator('[data-ord=start][data-kind=meaning]').click();
   await p.locator('[data-ord=check]').waitFor();
-  const task=await p.evaluate(()=>{const text=document.querySelector('.ov-task h1').textContent,word=text.match(/”(.+?)”/)[1],w=window.MO_ORDLEK._test.WORDS.find(x=>x.word===word&&x.lang==='sv'),opts=window.MO_ORDLEK._test.options(w,'meaning');return {word,wrong:[0,1,2].find(i=>i!==opts.correct),key:'sv:'+word+':meaning'}});
+  const task=await p.evaluate(()=>{const text=document.querySelector('.ov-task h1').textContent,word=text.match(/“(.+?)”/)[1],w=window.MO_ORDLEK._test.WORDS.find(x=>x.word===word&&x.lang==='sv'),opts=window.MO_ORDLEK._test.options(w,'meaning');return {word,wrong:[0,1,2].find(i=>i!==opts.correct),key:'sv:'+word+':meaning'}});
   await p.locator('[data-ord=pick][data-i="'+task.wrong+'"]').click();
   await p.locator('[data-ord=check]').click();
   assert.equal(await p.locator('.ov-feedback.try').count(),1);n++;
