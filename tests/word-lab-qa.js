@@ -70,6 +70,10 @@ ok(root.includes('6.12.2-20261130-vocab'),'root PWA cache correctly bumped');
 ok(hub.includes("plainLink('#/ord/'+lang"),'both language studios expose the word lab directly');
 ok(app.includes("MO_ORDLEK.screen(p.split('/')[2])"),'original route preserved');
 ok(app.includes('ordlek:window.MO_ORDLEK?.exportData?.()'),'existing backup still includes vocabulary');
+for(const p of ['foralder/index.html','studera/index.html']){
+ const html=read(p),a=html.indexOf('speaking-wordbank.js?v=1.0.0'),b=html.indexOf('word-lab-content.js?v=2.0.0'),c=html.indexOf('ordlek.js?v=2.0.0');
+ ok(a>=0&&a<b&&b<c,'parent and cooperative learning see the same full vocabulary without extra account steps: '+p);
+}
 ok(!/fetch\s*\(|XMLHttpRequest|sendBeacon|MediaRecorder|getUserMedia/.test(read('lara/ordlek.js')+read('lara/word-lab-content.js')),'no new network calls or recordings');
 ok(!/getElementById\('ov-explain-answer'\).*setItem/s.test(read('lara/ordlek.js')),'free text is not persisted');
 ok(read('lara/ordlab.css').includes(':focus-visible')&&read('lara/ordlab.css').includes('prefers-reduced-motion'),'accessible keyboard focus and reduced motion');
