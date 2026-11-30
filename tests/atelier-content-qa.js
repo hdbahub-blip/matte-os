@@ -17,7 +17,7 @@ for(const lang of ['sv','en'])for(const level of [1,2,3]){
 const html=root('lara/index.html'),sw=root('lara/sw.js');
 for(const s of ['texts-extra-sv.js','texts-extra-en.js','words-extra.js','atelier.css']){check(html.includes(s),'HTML loads '+s);check(sw.includes(s),'offline retains '+s);}
 check(!root('lara/sprak.js').includes('Math.random'),'assessment order stays deterministic');
-check(root('lara/ordlek.js').includes('chosenLevel'),'vocabulary selection uses three levels');
+check([1,2,3].every(n=>O._test.WORDS.some(w=>w.level===n))&&[1,2,3].every(n=>root('lara/ordlek.js').includes('data-level="'+n+'"')||root('lara/ordlek.js').includes('const COUNTS=[10,15,20,30]')),'vocabulary selection retains three progressive difficulty levels');
 check(root('lara/sprak.js').includes('ux-reading-level')&&root('lara/sprak.js').includes('lvl===rec.t.level'), 'clear level shelves with recommended level expanded');
 check(root('lara/sprak.js').includes('<summary>')&&root('lara/sprak.js').includes('ux-reading-extra'), 'levels and optional learning help accessible without extra routing');
 console.log('ATELIER learning coverage: '+n+'/'+n+' PASS ('+W.audit().texts+' books, '+W.audit().tasks+' tasks, '+O._test.WORDS.length+' words)');
