@@ -101,7 +101,7 @@ function selectors(lang){
 }
 function landing(lang){
  const T=I[lang],cfg=config[lang],d=state.profiles[profile()],tested=new Set(Object.keys(d.attempts).filter(x=>x.startsWith(lang+':')).map(x=>x.split(':')[1])).size,wrong=pending(lang).length,can=wordsFor(lang,cfg).length;
- return '<div class="ov-root" data-ov-screen="home"><a class="ov-back" href="#/studio/'+lang+'">‹ '+T.back+'</a>'
+ return '<div class="ov-root" data-ov-screen="home" data-ov-lang="'+lang+'"><a class="ov-back" href="#/studio/'+lang+'">‹ '+T.back+'</a>'
  +'<header class="ov-hero"><span class="ov-eyebrow">'+(lang==='sv'?'SVENSKA · ORDVERKSTAD':'ENGLISH · WORD LAB')+'</span><h1>'+T.title+'</h1><p>'+T.sub+'</p><div class="ov-meter"><span>✦ '+tested+' '+T.tried+'</span><span>↻ '+wrong+' '+T.repeat+'</span></div></header>'
  +'<div class="ov-explain"><strong>1</strong><span>'+T.howText+'</span></div>'
  +selectors(lang)
@@ -118,7 +118,7 @@ function landing(lang){
 }
 function round(lang,s){
  const T=I[lang],item=s.items[s.idx],total=s.items.length,percent=Math.round((s.idx/total)*100);
- if(!item)return '<div class="ov-root" data-ov-screen="finished"><div class="ov-result"><span class="ov-result-star" aria-hidden="true">✦</span><h1>'+T.summary+'</h1><strong>'+s.correct+' / '+total+'</strong><p>'+T.summaryNote+'</p><button class="ov-main" data-ord="repeat">'+T.tryAgain+'</button><button class="ov-secondary" data-ord="review"'+(pending(lang).length?'':' disabled')+'>'+T.againReview+'</button><button class="ov-secondary" data-ord="end">'+T.home+'</button></div></div>';
+ if(!item)return '<div class="ov-root" data-ov-screen="finished" data-ov-lang="'+lang+'"><div class="ov-result"><span class="ov-result-star" aria-hidden="true">✦</span><h1>'+T.summary+'</h1><strong>'+s.correct+' / '+total+'</strong><p>'+T.summaryNote+'</p><button class="ov-main" data-ord="repeat">'+T.tryAgain+'</button><button class="ov-secondary" data-ord="review"'+(pending(lang).length?'':' disabled')+'>'+T.againReview+'</button><button class="ov-secondary" data-ord="end">'+T.home+'</button></div></div>';
  const w=item.w,kind=item.kind,opt=kind==='explain'?null:options(w,kind);
  const gap=(LAB?.makeGap(w)||w.sentence.replace(w.word,'_____'));
  const selected=s.pick===null?'_____':opt.items[s.pick];
@@ -128,12 +128,12 @@ function round(lang,s){
  const feedback=s.checked?(kind==='explain'?'<div class="ov-feedback" role="status"><h2>'+T.means+': '+esc(w.meaning)+'</h2><p>'+T.example+': '+esc(w.sentence)+'</p><p>'+T.self+'</p></div><div class="ov-self"><button data-ord="self" data-ok="1">'+T.could+'</button><button data-ord="self" data-ok="0">'+T.need+'</button></div>':
  '<div class="ov-feedback '+(s.pick===opt.correct?'good':'try')+'" role="status"><h2>'+(s.pick===opt.correct?T.correct:T.try)+'</h2><p><strong>'+T.word+':</strong> '+esc(w.word)+'</p><p><strong>'+T.means+':</strong> '+esc(w.meaning)+'</p><p><strong>'+T.example+':</strong> '+esc(w.sentence)+'</p>'
  +(s.pick!==opt.correct?'<p><strong>'+T.other+':</strong> '+esc(opt.items[s.pick])+' – '+T.why+' '+esc(opt.sources[s.pick]?.meaning||'')+'.</p>':'')+'</div><button class="ov-main" type="button" data-ord="next">'+(s.idx===total-1?T.finish:T.next)+' →</button>'):'';
- return '<div class="ov-root" data-ov-screen="round"><div class="ov-round-top"><button class="ov-back-btn" data-ord="end">‹ '+T.home+'</button><span class="ov-round-label">'+T.round+' '+(s.idx+1)+' '+T.of+' '+total+'</span></div>'
+ return '<div class="ov-root" data-ov-screen="round" data-ov-lang="'+lang+'"><div class="ov-round-top"><button class="ov-back-btn" data-ord="end">‹ '+T.home+'</button><span class="ov-round-label">'+T.round+' '+(s.idx+1)+' '+T.of+' '+total+'</span></div>'
  +'<div class="ov-progress" role="progressbar" aria-label="'+T.progress+'" aria-valuenow="'+s.idx+'" aria-valuemin="0" aria-valuemax="'+total+'"><span style="width:'+percent+'%"></span></div>'
  +'<div class="ov-round-context">'+esc(labelCat(lang,w.category))+' <span>·</span> '+esc(T.levels[w.level]||T.allLevels)+'</div>'
  +'<section class="ov-task"><h1>'+title+'</h1>'
  +(kind==='sentence'?'<p class="ov-sentence">'+filled+'</p><p class="ov-clue">'+T.clue+' <b>'+esc(w.meaning)+'</b></p>':'')
- +(kind==='explain'?'<p class="ov-word">'+esc(w.word)+'</p><p>'+T.type+'</p><label for="ov-explain-answer" class="ov-text-label">'+T.placeholder+'</label><textarea id="ov-explain-answer" rows="3" maxlength="400" placeholder="'+T.placeholder+'"'+(s.checked?' disabled':'')+'></textarea><p class="ov-privacy">'+T.noStore+'</p>'
+ +(kind==='explain'?'<p class="ov-word">'+esc(w.word)+'</p><p>'+T.type+'</p><label for="ov-explain-answer" class="ov-text-label">'+T.placeholder+'</label><textarea id="ov-explain-answer" rows="3" maxlength="400" placeholder="'+T.placeholder+'"'+(s.checked?' disabled':'')+'>'+esc(s.draft||'')+'</textarea><p class="ov-privacy">'+T.noStore+'</p>'
   +(s.checked?'':'<button class="ov-main" data-ord="reveal">'+T.reveal+'</button>'):'')
  +choices+(kind!=='explain'&&!s.checked?'<button class="ov-main" data-ord="check"'+(s.pick===null?' disabled':'')+'>'+T.check+'</button>':'')
  +feedback+'</section></div>';
@@ -143,7 +143,7 @@ function screen(lang){
  return s?round(lang,s):landing(lang);
 }
 function act(type,b){
- if(!b)return;const lang=b.dataset.lang==='en'?'en':b.dataset.lang==='sv'?'sv':session?.lang||'sv',cfg=config[lang];
+ if(!b)return;const lang=b.dataset.lang==='en'?'en':b.dataset.lang==='sv'?'sv':b.closest('[data-ov-lang]')?.dataset.ovLang||session?.lang||'sv',cfg=config[lang];
  if(type==='level'){const n=Number(b.dataset.level);if(![0,1,2,3].includes(n))return;cfg.level=n;cfg.filters=true;session=null;draw();return;}
  if(type==='count'){const n=Number(b.dataset.count);if(!COUNTS.includes(n))return;cfg.count=n;cfg.filters=true;session=null;draw();return;}
  if(type==='category'){const id=b.dataset.category;if(id!=='all'&&!LAB?.categories.some(c=>c.id===id))return;cfg.category=id;cfg.topic='all';cfg.filters=true;session=null;draw();return;}
@@ -154,9 +154,9 @@ function act(type,b){
  if(type==='review'){const s=session;session=null;begin(s?.lang||lang,'mixed',true);return;}
  const s=session;if(!s||s.g!==profile())return;
  if(type==='pick'&&!s.checked){const i=Number(b.dataset.i);if(Number.isInteger(i)&&i>=0&&i<3){s.pick=i;draw();}return;}
- if(type==='reveal'&&!s.checked&&s.items[s.idx]?.kind==='explain'){s.checked=true;draw();return;}
+ if(type==='reveal'&&!s.checked&&s.items[s.idx]?.kind==='explain'){s.draft=b.closest('.ov-root')?.querySelector('#ov-explain-answer')?.value||'';s.checked=true;draw();return;}
  if(type==='self'&&s.checked&&s.items[s.idx]?.kind==='explain'){
-  const yes=b.dataset.ok==='1';remember(s.items[s.idx],yes);if(yes)s.correct++;s.idx++;s.checked=false;s.pick=null;draw();return;
+  const yes=b.dataset.ok==='1';remember(s.items[s.idx],yes);if(yes)s.correct++;s.idx++;s.checked=false;s.pick=null;s.draft='';draw();return;
  }
  if(type==='check'&&!s.checked&&s.pick!==null){
   const item=s.items[s.idx],opt=options(item.w,item.kind),yes=s.pick===opt.correct;
@@ -164,7 +164,7 @@ function act(type,b){
   root.MO_STUDY?.capture?.({grade:profile(),module:'vocab',question_id:item.key,question_text:item.kind==='meaning'?'Meaning: '+item.w.word:item.w.sentence,answer:opt.items[s.pick],solution_text:opt.items[opt.correct],is_correct:yes,help_used:false,type:'choice',mode:item.kind,level:item.w.level,content_version:'2.0.0'});
   remember(item,yes);draw();return;
  }
- if(type==='next'&&s.checked){s.idx++;s.pick=null;s.checked=false;draw();}
+ if(type==='next'&&s.checked){s.idx++;s.pick=null;s.checked=false;s.draft='';draw();}
 }
 if(typeof document!=='undefined')document.addEventListener('click',ev=>{const b=ev.target.closest('[data-ord]');if(b){ev.preventDefault();act(b.dataset.ord,b)}});
 function exportData(){return JSON.parse(JSON.stringify(state))}
