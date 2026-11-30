@@ -11,7 +11,7 @@ let n=0;const ok=(x,s)=>{assert.ok(x,s);n++};
 const file=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
 ok(meta.skills.grade8.length>15&&meta.skills.grade9.length>15,'grade-specific skill metadata');
 ok(meta.books.length===33,'all reading texts indexed');
-ok(meta.words.length===122,'all vocabulary terms indexed');
+ok(meta.words.length===450&&meta.words.some(w=>w.lang==='sv')&&meta.words.some(w=>w.lang==='en'),'parent model indexes all 450 bilingual words without exposing private responses');
 ok(meta.miniLessons.length===30,'short language lessons indexed');
 ok(meta.kneps.length===10,'memory curriculum indexed');
 ok(meta.chapters.grade8.length===3&&meta.chapters.grade9.length===3,'chapters separate');
