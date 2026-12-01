@@ -65,7 +65,8 @@ function byGrade(g,d){
  const latest=rows.reduce((t,x)=>Date.parse(x.updated_at||0)>Date.parse(t||0)?x.updated_at:t,null);
  return {exists:!!links.length,rows,events,latest,summary:links.length?summary(g,d):null};
 }
-function meter(labelText,n,total,sub){
+function meter(labelText,n,total,sub,present=true){
+ if(!present)return '<div class="mh-meter"><div class="mh-meter-head"><span>'+esc(labelText)+'</span><strong>Inga synkade data</strong></div><small>Aktivitet kan finnas på elevens enhet men är inte tillgänglig för denna rapport.</small></div>';
  return '<div class="mh-meter"><div class="mh-meter-head"><span>'+esc(labelText)+'</span><strong>'+(total?esc(n+' / '+total):'—')+'</strong></div>'+
  '<div class="mh-meter-track" role="progressbar" aria-label="'+esc(labelText)+'" aria-valuenow="'+(total?Math.min(n,total):0)+'" aria-valuemin="0" aria-valuemax="'+(total||0)+'"><i style="width:'+percent(n,total)+'%"></i></div>'+
  (sub?'<small>'+esc(sub)+'</small>':'')+'</div>';
@@ -76,7 +77,7 @@ function studentCard(g,d){
  return '<button type="button" class="mh-pupil mh-pupil-'+g+'" data-mh="grade" data-grade="'+g+'"><span class="mh-year">'+label(g)+'</span>'+
  '<span class="mh-monogram" aria-hidden="true">'+short+'</span><h3>Följ '+label(g)+'</h3>'+
  '<p>'+(!x.rows.length?'Inga molnresultat mottagna ännu':(st.stale?'Senast synkat: '+fmt(x.latest)+' · behöver uppdateras':'Senast synkat: '+fmt(x.latest)))+'</p>'+
- '<div class="mh-pupil-stats"><span><strong>'+(s?.math?.total?s.math.started:'—')+'</strong><small>Mattemoment påbörjade</small></span><span><strong>'+(s?.reading?.total?s.reading.done:'—')+'</strong><small>Lästa texter klara</small></span><span><strong>'+x.events.length+'</strong><small>Detaljsvar i molnet</small></span></div>'+
+ '<div class="mh-pupil-stats"><span><strong>'+(s?.math?.present&&s.math.total?s.math.started:'—')+'</strong><small>Mattemoment påbörjade</small></span><span><strong>'+(s?.reading?.present&&s.reading.total?s.reading.done:'—')+'</strong><small>Lästa texter klara</small></span><span><strong>'+x.events.length+'</strong><small>Detaljsvar i molnet</small></span></div>'+
  '<span class="mh-pupil-link">Öppna elevens översikt <span aria-hidden="true">→</span></span></button>';
 }
 function accuracy(g,d){
@@ -92,10 +93,10 @@ function studentOverview(g,d){
  const hint=recommendation(s,x.events,x.latest);
  return '<div class="mh-student-focus"><div><span class="mh-kicker">'+label(g)+' · levande underlag</span><h2>Det här har registrerats</h2><p>Senaste sparade data: '+fmt(x.latest)+'. Äldre eller lokalt osynkade uppgifter ingår inte.</p></div>'+
  '<button class="mh-secondary" type="button" data-mh="tab" data-tab="pupil">Se elevens innehållsspegel</button></div>'+
- '<div class="mh-metrics">'+meter('Mattemoment påbörjade',s.math.started,s.math.total)+
- meter('Texter avslutade',s.reading.done,s.reading.total)+
- meter('Ord övade',s.vocabulary.started,s.vocabulary.total)+
- meter('Språklektioner påbörjade',s.language.started,s.language.total)+'</div>'+
+ '<div class="mh-metrics">'+meter('Mattemoment påbörjade',s.math.started,s.math.total,'',s.math.present)+
+ meter('Texter avslutade',s.reading.done,s.reading.total,'',s.reading.present)+
+ meter('Ord övade',s.vocabulary.started,s.vocabulary.total,'',s.vocabulary.present)+
+ meter('Språklektioner påbörjade',s.language.started,s.language.total,'',s.language.present)+'</div>'+
  '<section class="mh-insight"><span class="mh-kicker">Pedagogiskt nästa steg · '+(hint.state==='stale'?'äldre underlag':'registrerat underlag')+'</span>'+
  '<h3>'+esc(hint.title)+'</h3><p>'+esc(hint.body)+'</p>'+
  (hint.toStudent?'<div class="mh-feedback"><strong>Feedbackutkast för eleven</strong><p>'+esc(hint.toStudent)+'</p><button class="mh-secondary" type="button" data-mh="copy-feedback">Kopiera text</button><small>Utkastet är inte skickat till eleven.</small></div>':'')+'</section>'+
