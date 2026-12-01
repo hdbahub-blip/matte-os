@@ -11,27 +11,28 @@ async function run(browser,role,provisioned){
  const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block',locale:'sv-SE'});
  await context.route('https://cdn.jsdelivr.net/**',r=>r.fulfill({status:200,contentType:'application/javascript',body:'/* synthetic auth */'}));
  await context.addInitScript(({role,provisioned})=>{
-  let session=null,signupCalls=0,loginCalls=0,profileInsertCalls=0;
+  const saved=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}};
+  let session=saved('matteos-study-auth-v1'),signupCalls=saved('__auth_qa_signup')||0,loginCalls=saved('__auth_qa_login')||0,profileInsertCalls=saved('__auth_qa_insert')||0;
   const uid=role==='mentor'?'11111111-1111-4111-8111-111111111111':'22222222-2222-4222-8222-222222222222';
   const profile=provisioned?{user_id:uid,role,grade:role==='mentor'?null:'grade9',display_name:'Elevtest'}:null;
   const query=table=>({
    select(){return this},eq(){return this},order(){return this},
    async maybeSingle(){return {data:table==='study_profiles'?profile:null,error:null}},
    then(resolve,reject){return Promise.resolve({data:[],error:null}).then(resolve,reject)},
-   insert(){profileInsertCalls++;throw Error('UNTRUSTED PROFILE CREATION');}
+   insert(){profileInsertCalls++;localStorage.setItem('__auth_qa_insert',JSON.stringify(profileInsertCalls));throw Error('UNTRUSTED PROFILE CREATION');}
   });
   window.supabase={createClient:()=>({
    auth:{
     onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),
     async getSession(){return {data:{session},error:null}},
     async signInWithPassword({email,password}){
-     loginCalls++;
+     loginCalls++;localStorage.setItem('__auth_qa_login',JSON.stringify(loginCalls));
      if(password==='unconfirmed')return {data:{session:null},error:{message:'Email not confirmed',code:'email_not_confirmed'}};
      if(!email.includes('@')||password!=='test1234')return {data:{session:null},error:{message:'invalid credentials',code:'invalid_credentials'}};
-     session={user:{id:uid}};return {data:{session},error:null};
+     session={user:{id:uid},access_token:'synthetic-only'};localStorage.setItem('matteos-study-auth-v1',JSON.stringify(session));return {data:{session},error:null};
     },
-    async signUp(){signupCalls++;throw Error('PUBLIC SIGNUP MUST NOT BE CALLED')},
-    async signOut(){session=null;return {error:null}}
+    async signUp(){signupCalls++;localStorage.setItem('__auth_qa_signup',JSON.stringify(signupCalls));throw Error('PUBLIC SIGNUP MUST NOT BE CALLED')},
+    async signOut(){session=null;localStorage.removeItem('matteos-study-auth-v1');return {error:null}}
    },from:query
   })};
   window.__authQa={get signupCalls(){return signupCalls},get profileInsertCalls(){return profileInsertCalls},get loginCalls(){return loginCalls}};
@@ -52,10 +53,11 @@ async function run(browser,role,provisioned){
   await p.locator('#auth button[type=submit]').click();
   if(provisioned){
    if(role==='mentor'){
-    await p.getByText('Dina elever',{exact:true}).waitFor();
-    ok(await p.locator('.study-advanced > summary').count()===1,'mentor invitations safely tucked under advanced controls');
-    ok(await p.locator('[data-action="invite"]').count()===2,'preprovisioned mentor can add future pupils');
-   }else{
+    await p.waitForURL(/\/foralder\/($|[?#])/,{timeout:15000});
+     await p.locator('#mh-root').waitFor();
+     ok(await p.locator('form#unlock,form#setup').count()===0,'mentor directly sees protected hub without extra PIN');
+     ok(await p.locator('.mh-pupil').count()===2,'linked pupil dashboard appears after one login');
+    }else{
     await p.locator('.study-quick-grid').waitFor();
     ok(await p.locator('.study-subject').count()===4,'preprovisioned learner sees four immediate subjects');
     ok(await p.locator('#redeem').count()===1,'new/unlinked learner can use a private invite from advanced help');
