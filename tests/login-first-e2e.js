@@ -33,6 +33,7 @@ for(const width of [320,390,1280]){
  ok(await p.evaluate(()=>typeof window.supabase==='undefined'),'SDK absent on signed-out first visit');
  await p.fill('#pc-email','synthetic@example.test');await p.fill('#pc-pass','wrong');await p.click('#pc-login button');
  await p.waitForFunction(()=>window.__authAttempts===1);
+ await p.waitForFunction(()=>/stämmer inte/.test(document.querySelector('#pc-login-msg')?.textContent||''));
  ok((await p.locator('script[src*="supabase.min.js"]').count())===1,'SDK loaded exactly once on sign-in');
  ok(/stämmer inte/.test(await p.locator('#pc-login-msg').innerText()),'actual invalid-credentials message');await ctx.close();
 }
