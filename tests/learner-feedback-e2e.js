@@ -15,7 +15,7 @@ try{for(const width of [390,1280]){
    ],lessons:{},tests:[],tables:{facts:{},sessions:[]}},
    grade9:{attempts:[],lessons:{},tests:[],tables:{facts:{},sessions:[]}}
   }};
-  localStorage.setItem('matteos.v5',JSON.stringify(data));
+  if(!localStorage.getItem('matteos.v5'))localStorage.setItem('matteos.v5',JSON.stringify(data));
  });
  await context.route('**/study/cloud.js*',r=>r.fulfill({status:200,contentType:'application/javascript',body:"window.MO_STUDY={init:async()=>{},profile:()=>({user_id:'22222222-2222-4222-8222-222222222222',role:'learner',grade:'grade8'}),info:()=>({online:true,status:'synced',waiting:0}),links:async()=>[],canWriteLocal:()=>true};"}));
  const p=await context.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));
