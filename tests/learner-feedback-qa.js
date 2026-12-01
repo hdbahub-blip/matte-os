@@ -24,6 +24,6 @@ ok(F.assess(R({vocab:{attempts:{'sv:ord:meaning':{n:2,at:ago(35),wrong:3,last:fa
 ok(F.assess(R({math:{attempts:[],lessons:{'f8-a':{step:2,done:false,t:now}}}}),now).state!=='empty','recorded lesson steps count as progress even before first answer');
 const html=fs.readFileSync('study/index.html','utf8'),sw=fs.readFileSync('sw.js','utf8'),setup=fs.readFileSync('study/setup.js','utf8');
 ok(html.includes('learner-feedback.js?v=1.0.0')&&sw.includes('./study/learner-feedback.js?v=1.0.0'),'helper mounted and offline precached');
-ok(setup.includes('window.MO_LEARNER_FEEDBACK?.assess')&&!setup.includes('M.summary(report,M.metaFrom(window))'),'feedback not dependent on unloaded curriculum bank');
+ok(setup.includes('F.assess(M.readLocal(g,localStorage))')&&!setup.includes('M.summary(report,M.metaFrom(window))'),'feedback not dependent on unloaded curriculum bank');
 ok(!/localStorage\.setItem|service_role|supabase\.from|fetch\(/.test(fs.readFileSync('study/learner-feedback.js','utf8')),'feedback is a local read-only pure computation');
 console.log('LEARNER FEEDBACK QA '+n+'/'+n+' PASS');
