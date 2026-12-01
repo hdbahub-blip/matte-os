@@ -29,6 +29,15 @@ const cloudMock="window.MO_STUDY_PARENT={\n info:()=>({ready:true,links:[\n {lea
    ok(!(await p.locator('body').innerText()).includes('Vilket bråk är störst?'),'cross-grade isolation');
    await p.locator('.mh-menu [data-mh=tab][data-tab=pupil]').click();
    ok(await p.locator('.mh-device').count()===1,'read-only learner curriculum mirror visible');
+   ok((await p.locator('.mh-device details.mh-answer').count())>0,'mathematics mirror exposes actual authored questions');
+   await p.locator('.mh-subject-sv').click();
+   await p.locator('.mh-device details.mh-answer').first().waitFor();
+   ok((await p.locator('.mh-device').innerText()).includes('Öppna hela lästexten'),'reading mirror exposes complete original passages');
+   await p.locator('.mh-subject-en').click();
+   ok((await p.locator('.mh-device details.mh-answer').count())>0,'English reading questions are inspectable');
+   await p.locator('.mh-subject-vocab').click();
+   ok((await p.locator('.mh-device select[data-mh-filter=book] option').count())>=450,'the whole bilingual word source remains inspectable');
+
    const overflow=await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2);
    ok(!overflow,'layout fits '+width);
    ok(errors.length===0,'no JS exceptions '+errors.join(';'));
