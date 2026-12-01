@@ -33,7 +33,7 @@ function age(last,now=Date.now()){
 function recommendation(s,events,last,now=Date.now()){
  const quality=age(last,now);
  if(quality.stale)return {state:'stale',title:'Kontrollera synken först',body:'Det senast mottagna underlaget är äldre än sju dagar eller saknas. Dra inga slutsatser om aktuell nivå innan elevens enhet har synkat.',toStudent:null};
- const relevant=arr(events).filter(e=>e&&e.is_correct!==null);
+ const relevant=arr(events).filter(e=>e&&typeof e.is_correct==='boolean');
  const errors=relevant.filter(e=>e.is_correct===false);
  if(errors.length>=2){
   const area=SUBS[errors[0].module]||'uppgifterna';

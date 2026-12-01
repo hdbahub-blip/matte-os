@@ -101,6 +101,8 @@ jobs:
           node tests/atelier-content-qa.js
           node tests/color-system-qa.js
           node tests/parent-model-qa.js
+          node tests/mentor-hub-qa.js
+          node --check foralder/mentor-hub.js
           node --check study/cloud.js
           node --check study/setup.js
           node --check foralder/cloud-parent.js
