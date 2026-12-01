@@ -50,6 +50,7 @@ async function load(reset=true){
  state.loading=true;state.error='';
  try{
   state.links=await S.links();state.links.forEach(l=>linked.add(l.learner_id));
+  if(!realtime)subscribe();
   const ids=state.links.map(x=>x.learner_id);
   if(ids.length){
    // Lightweight RLS-authorized change detection on every 20s refresh.
