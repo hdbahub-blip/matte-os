@@ -50,6 +50,7 @@ async function load(reset=true){
  state.loading=true;state.error='';
  try{
   state.links=await S.links();state.links.forEach(l=>linked.add(l.learner_id));
+  // Realtime is an optional accelerator; RLS-authenticated polling must work without it.
   if(!realtime)subscribe();
   const ids=state.links.map(x=>x.learner_id);
   if(ids.length){
@@ -91,12 +92,12 @@ async function load(reset=true){
 }
 function subscribe(){
  const db=S.client(),p=S.profile();
- if(!db||p?.role!=='mentor'||realtime)return;
- realtime=db.channel('study-mentor-'+p.user_id)
+ if(!db||p?.role!=='mentor'||realtime||typeof db.channel!=='function')return;
+ try{realtime=db.channel('study-mentor-'+p.user_id)
  .on('postgres_changes',{event:'INSERT',schema:'public',table:'study_events'},()=>schedule())
  .on('postgres_changes',{event:'*',schema:'public',table:'study_snapshots'},()=>schedule())
  .on('postgres_changes',{event:'INSERT',schema:'public',table:'study_links'},()=>schedule())
- .subscribe();
+ .subscribe();}catch{realtime=null;/* Keep the 20-second authenticated polling fallback. */}
 }
 let queued=false;
 function schedule(){
