@@ -18,6 +18,10 @@ ok(F.assess(R({math:{attempts:[{s:'f8-a',t:ago(1),ok:true,h:0},{s:'f8-a',t:ago(1
 ok(F.assess(R({math:{attempts:[{s:'f8-a',t:ago(1),ok:true,h:3},{s:'f8-a',t:ago(1),ok:true,h:0},{s:'f8-a',t:ago(0),ok:true,h:0}]}}),now).state!=='positive','hint use never labelled fully independent');
 ok(F.assess(R({exam:{attempts:[{finishedAt:now,total:10,correct:4}]}}),now).state==='practice','low recorded practice exam suggests practice not diagnosis');
 ok(F.assess(R({learning:{attempts:[{lesson:'sv-x',at:ago(1),ok:false},{lesson:'sv-y',at:now,ok:false},{lesson:'sv-z',at:now,ok:true}]}}),now).state==='practice','learning attempts evaluated without curriculum metadata');
+
+ok(F.assess(R({math:{attempts:[{s:'f8-a',t:ago(40),ok:false},{s:'f8-a',t:ago(39),ok:false}]},reading:{tasks:{new:{at:now,ok:true,lastOk:true,n:1}}}}),now).state!=='practice','old math errors never overrule fresh reading activity');
+ok(F.assess(R({vocab:{attempts:{'sv:ord:meaning':{n:2,at:ago(35),wrong:3,last:false}}},learning:{attempts:[{lesson:'sv-x',at:now,ok:true}]}}),now).state!=='practice','old vocabulary errors never overrule fresh language activity');
+ok(F.assess(R({math:{attempts:[],lessons:{'f8-a':{step:2,done:false,t:now}}}}),now).state!=='empty','recorded lesson steps count as progress even before first answer');
 const html=fs.readFileSync('study/index.html','utf8'),sw=fs.readFileSync('sw.js','utf8'),setup=fs.readFileSync('study/setup.js','utf8');
 ok(html.includes('learner-feedback.js?v=1.0.0')&&sw.includes('./study/learner-feedback.js?v=1.0.0'),'helper mounted and offline precached');
 ok(setup.includes('window.MO_LEARNER_FEEDBACK?.assess')&&!setup.includes('M.summary(report,M.metaFrom(window))'),'feedback not dependent on unloaded curriculum bank');
