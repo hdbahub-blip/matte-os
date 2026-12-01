@@ -56,7 +56,14 @@ async function run(browser,role,provisioned){
     await p.waitForURL(/\/foralder\/($|[?#])/,{timeout:15000});
      await p.locator('#mh-root').waitFor();
      ok(await p.locator('form#unlock,form#setup').count()===0,'mentor directly sees protected hub without extra PIN');
-     await p.locator('.mh-pupil').first().waitFor();
+     await p.locator('.mh-pupil').first().waitFor({timeout:8000}).catch(async e=>{
+      const diagnostics=await p.evaluate(()=>({
+       profile:window.MO_STUDY?.profile?.(),studyInfo:window.MO_STUDY?.info?.(),
+       cloudInfo:window.MO_STUDY_PARENT?.info?.(),page:document.querySelector('#app')?.innerText?.slice(0,380),
+       scripts:[...document.scripts].map(x=>x.src).filter(x=>x.includes('study/cloud')||x.includes('cloud-parent'))
+      }));
+      throw Error('MENTOR_REDIRECT_DIAG '+JSON.stringify(diagnostics)+' '+e.message);
+     });
      ok(await p.locator('.mh-pupil').count()===2,'mentor dashboard shows both grade cards after data load');
     }else{
     await p.locator('.study-quick-grid').waitFor();
