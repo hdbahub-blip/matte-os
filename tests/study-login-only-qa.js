@@ -18,5 +18,6 @@ ok(page.includes('data-action="invite"')&&page.includes('S.issueInvite(')&&page.
 ok(html.includes('setup.js?v=1.3.2-feedback-evidence')&&sw.includes('./study/setup.js?v=1.3.2-feedback-evidence'),'PWA pre-cache uses updated account UI');
 ok(sw.includes('6.12.5-20261201-feedback'),'old app cache invalidated');
 ok(!/service_role|sb_secret_/.test(page),'no admin API secrets in public page');
+ok(page.includes("window.location.assign('../foralder/')")&&page.includes("signedIn?.role==='mentor'"),'authenticated mentor lands directly in the linked overview');
 ok(page.includes("code==='email_not_confirmed'")&&page.includes('E-postadressen är inte bekräftad i Supabase.'),'user sees actionable email confirmation error');
 console.log('STUDY LOGIN-ONLY QA PASS '+checks+'/'+checks);
