@@ -28,16 +28,17 @@ function save(){
  try{localStorage.setItem(K,JSON.stringify(state));return true}catch{note('Kunde inte spara föräldraöversikten. Kontrollera lagringsutrymmet och försök igen.',true);return false}
 }
 function note(t,error=false){ui.notice=t;ui.error=error;render();}
+function verifiedMentor(){const p=window.MO_STUDY?.profile?.();return p?.role==='mentor'&&!!window.MO_STUDY?.info?.()?.connected;}
 function unlocked(){try{return sessionStorage.getItem(AUTH)==='yes'}catch{return false}}
 function setUnlocked(value){try{if(value)sessionStorage.setItem(AUTH,'yes');else sessionStorage.removeItem(AUTH)}catch{}}
 function mode(){document.documentElement.dataset.mode=ui.theme;const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=ui.theme==='dark'?'#101B17':'#F7F9F5'}
 function header({share=false,locked=false}={}){
  return '<header class="topbar"><div class="topinner"><a class="brand" href="../" aria-label="Till Matte OS"><span class="monogram">M</span><span><b>MATTE OS</b><small>MARBLE · MIN ÖVERSIKT</small></span></a>'+
  '<button type="button" class="tiny" data-action="theme" title="Byt dag- och nattläge" aria-label="'+(ui.theme==='dark'?'Växla till dagläge':'Växla till nattläge')+'">'+(ui.theme==='dark'?'☀':'☾')+'</button>'+
- (locked||share?'':'<button type="button" class="tiny" data-action="lock">Lås</button>')+'</div></header>';
+ (locked||share||verifiedMentor()?'':'<button type="button" class="tiny" data-action="lock">Lås</button>')+'</div></header>';
 }
 function wrap(content,mode){return header(mode)+ '<div class="container wrap">'+(ui.notice?'<div role="status" class="notice'+(ui.error?' error':'')+'">'+esc(ui.notice)+'</div>':'')+content+
- '<footer><strong>Privat översikt på den här enheten.</strong> Ingen automatisk synk, inget konto, inga elevtexter uppladdas. En lokal kod döljer översikten för nyfikna blickar men ersätter inte riktig åtkomstkontroll. Resultaten gäller enbart vad Matte OS faktiskt sparat, inte skolans omdömen eller läxor. <a href="../">Till matematiken</a>.</footer></div>';}
+ '<footer>'+(verifiedMentor()?'<strong>Skyddad mentoröversikt.</strong> Underlaget hämtas automatiskt med din inloggning och bara för kopplade elever. Inga elevresultat skrivs från den här vyn. Utloggning sker via ditt konto.':'<strong>Äldre lokal rapport.</strong> En lokal sexsiffrig kod är endast ett skärmlås, inte ett molnkonto. Inga elevsvar laddas upp från denna vy.')+' <a href="../study/">Mitt konto</a>.</footer></div>';}
 function boxKpi(label,value,sub){return '<div class="kpi"><small>'+esc(label)+'</small><strong>'+esc(value)+'</strong><em>'+esc(sub||'')+'</em></div>'}
 function track(n,all){return '<div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="'+(all||0)+'" aria-valuenow="'+n+'"><i style="width:'+pct(n,all)+'%"></i></div>';}
 function statRow(text,n,all){return '<div class="metric"><div class="metric-head"><span>'+esc(text)+'</span><b>'+digits(n)+' / '+digits(all)+'</b></div>'+track(n,all)+'</div>'}
@@ -205,7 +206,7 @@ function dashboard(){
  '<div class="card" style="margin-top:25px"><div class="card-head"><div><h2>Integritet och inställningar</h2><p>Lokala rapporter sparas på din enhet. Med kopplade elevkonton hämtas deras skyddade molnresultat automatiskt. Ingen elevprofil ändras när du läser översikten.</p></div></div><div class="actions"><button class="btn secondary" data-action="change-pin">Byt åtkomstkod</button><button class="btn warning" data-action="reset-parent">'+(ui.confirmReset?'Bekräfta: radera enbart föräldraöversikten':'Rensa enbart föräldraöversikten')+'</button></div><p class="note">Rensning tar bort din lokala kod och importerade filkopior. Molnkontot och elevernas resultat påverkas inte. Ändra molnkopplingar i Konto & synk.</p></div>');
 }
 function access(){const setup=!state.pin;
- return wrap('<section class="hero"><span class="eyebrow">Marble Green · Personlig översikt</span><h1>En plats för deras framsteg.</h1><p>Följ årskurs 8 och 9 i matematiken, språk, läsning och prov — utan att ändra något i elevprofilerna.</p><span class="hero-tag">Privat på den här enheten</span></section>'+
+ return wrap('<section class="card" style="margin:18px 0 22px"><h2>Ett konto räcker</h2><p>Har du redan ett Matte OS-mentorkonto? Logga in en gång och gå direkt till elevernas översikt – ingen extra kod behövs.</p><a class="btn" href="../study/">Logga in på mitt mentorkonto</a><p class="note">Den lokala sexsiffriga koden nedan används bara för gamla rapportkopior utan molnkonto.</p></section><section class="hero"><span class="eyebrow">Marble Green · Personlig översikt</span><h1>En plats för deras framsteg.</h1><p>Följ årskurs 8 och 9 i matematiken, språk, läsning och prov — utan att ändra något i elevprofilerna.</p><span class="hero-tag">Privat på den här enheten</span></section>'+
  '<form class="card formcard" id="'+(setup?'setup':'unlock')+'"><h2>'+(setup?'Välj en åtkomstkod':'Lås upp din översikt')+'</h2>'+
  '<p class="note">'+(setup?'Skapa en sexsiffrig kod som döljer översikten vid nästa besök. Den lagras inte i klartext.':'Skriv din sexsiffriga kod. Det är ett enkelt skydd på enheten, inte ett personligt konto.')+'</p>'+
  '<div class="field"><label for="pin">Sexsiffrig kod</label><input id="pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" required></div>'+
@@ -225,7 +226,12 @@ function render(){
  if((window.MO_STUDY?.profile?.()||window.MO_STUDY?.offlineProfile?.())?.role==='learner'){
   root.innerHTML=wrap('<section class="card"><h1>Det här är mentoröversikten.</h1><p>Du är inloggad som elev. Dina egna uppgifter finns i din lärmiljö.</p><a class="btn" href="../">Till mina studier</a></section>',{locked:true});return;
  }
- mode();const share=/^#\/dela\/(grade8|grade9)$/.exec(location.hash);
+ mode();
+ if(verifiedMentor()){
+  const hub=window.MO_MENTOR_HUB?.render?.()||'<section class="card"><h2>Mentorvyn kan inte visas</h2><p>Ladda om sidan utan att radera webbplatsdata.</p></section>';
+  root.innerHTML=wrap(hub,{locked:true});return;
+ }
+ const share=/^#\/dela\/(grade8|grade9)$/.exec(location.hash);
  if(share){root.innerHTML=sharePage(share[1]);return;}
  if(!state.pin||!unlocked()){root.innerHTML=access();return;}
  root.innerHTML=dashboard();
@@ -330,7 +336,8 @@ document.addEventListener('change',async e=>{
 });
 window.addEventListener('hashchange',()=>{ui.notice='';render()});
 window.addEventListener('matte-study-status',render);
-window.addEventListener('matte-study-parent-updated',()=>{if(unlocked())render();});
+window.addEventListener('matte-study-parent-updated',()=>{if(unlocked()||verifiedMentor())render();});
+window.addEventListener('matte-mentor-hub-redraw',()=>{if(verifiedMentor())render();});
 window.addEventListener('storage',e=>{if(e.key===K){state=getState();render();}});
 render();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});

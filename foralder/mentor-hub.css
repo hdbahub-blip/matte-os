@@ -1,0 +1,72 @@
+/* Matte OS mentor workspace · quiet editorial design, subject-specific accents. */
+.mh-root{--mh-ink:#18283a;--mh-blue:#244e77;--mh-muted:#5c6975;--mh-line:#dce4ec;--mh-white:#fff;--mh-panel:#f5f8fc;max-width:1220px;margin:0 auto 34px;color:var(--mh-ink);font-family:inherit}
+.mh-root *{box-sizing:border-box}
+.mh-root button,.mh-root select{font:inherit}
+.mh-hero{position:relative;overflow:hidden;padding:clamp(28px,5vw,55px);border-radius:26px;background:linear-gradient(112deg,#183f4e,#143c52 55%,#37536a);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:26px}
+.mh-hero:after{content:"";position:absolute;right:9%;bottom:-110px;width:290px;height:290px;border:1px solid #ffffff36;border-radius:50%;pointer-events:none}
+.mh-kicker{display:block;font-size:.73rem;font-weight:850;letter-spacing:.13em;text-transform:uppercase;opacity:.82}
+.mh-hero h1{font-size:clamp(2rem,4.7vw,3.8rem);line-height:1.04;letter-spacing:-.05em;margin:12px 0 15px;color:#fff}
+.mh-hero h1 em{font-family:Georgia,serif;font-weight:400;letter-spacing:-.035em;color:#d9ece4}
+.mh-hero p{max-width:57ch;margin:0;font-size:1rem;color:#ecf4f3;line-height:1.6}
+.mh-hero-counter{position:relative;z-index:1;flex:0 0 160px;display:grid;place-items:center;padding:24px;border:1px solid #ffffff55;border-radius:18px;background:#ffffff13;text-align:center}
+.mh-hero-counter strong{font-size:3.3rem;line-height:1;font-weight:750}.mh-hero-counter span{font-size:.77rem;line-height:1.5;margin-top:8px}
+.mh-menu{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:20px 0 29px;flex-wrap:wrap}
+.mh-menu nav{display:flex;gap:5px;padding:5px;border:1px solid var(--mh-line);border-radius:14px;background:#f0f4f7;flex-wrap:wrap}
+.mh-menu nav button,.mh-student-select button{border:0;border-radius:10px;padding:10px 15px;color:var(--mh-ink);background:transparent;font-size:.91rem;font-weight:700;cursor:pointer}
+.mh-menu nav button[aria-current=page],.mh-student-select button[aria-pressed=true]{background:#fff;box-shadow:0 2px 6px #17314f1c;color:#214e60}
+.mh-signout{font-size:.85rem;font-weight:700;color:#335a72}
+.mh-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.mh-section-heading{display:flex;justify-content:space-between;align-items:end;gap:18px;margin:0 0 15px}
+.mh-section-heading h2{font-size:clamp(1.35rem,2.4vw,2rem);line-height:1.2;letter-spacing:-.025em;margin:6px 0 0}.mh-section-heading p{color:var(--mh-muted);max-width:34ch;font-size:.91rem}
+.mh-pupil{display:block;text-align:left;position:relative;padding:26px;border-radius:20px;border:1px solid var(--mh-line);background:#fff;color:var(--mh-ink);cursor:pointer;min-height:242px}
+.mh-pupil-grade8{border-top:5px solid #354c83;background:linear-gradient(160deg,#f6f7ff,#fff 60%)}.mh-pupil-grade9{border-top:5px solid #85445f;background:linear-gradient(160deg,#fff6f8,#fff 60%)}
+.mh-pupil:hover{border-color:#6b889b;transform:translateY(-2px);box-shadow:0 9px 24px #1e324719}
+.mh-year{font-size:.78rem;color:#5a6070;font-weight:800}.mh-monogram{position:absolute;right:25px;top:20px;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:#e6e9fa;font-family:Georgia,serif;color:#32466e;font-weight:700;font-size:1.2rem}
+.mh-pupil-grade9 .mh-monogram{background:#f7e3eb;color:#75435a}
+.mh-pupil h3{margin:12px 0 7px;font-size:1.48rem;letter-spacing:-.025em}.mh-pupil p{font-size:.87rem;color:var(--mh-muted);margin:0 0 20px;line-height:1.5}
+.mh-pupil-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;border-top:1px solid var(--mh-line);padding:16px 0}
+.mh-pupil-stats span{display:grid;gap:5px}.mh-pupil-stats strong{font-size:1.25rem}.mh-pupil-stats small{font-size:.69rem;color:var(--mh-muted);line-height:1.35}
+.mh-pupil-link{display:block;margin-top:8px;font-size:.83rem;font-weight:850;color:#254c66}
+.mh-student-focus{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-top:28px}.mh-student-focus h2{margin:8px 0;font-size:1.58rem}.mh-student-focus p{margin:0;color:var(--mh-muted);font-size:.89rem}
+.mh-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:21px 0}.mh-meter{padding:18px 19px;border-radius:14px;background:#fff;border:1px solid var(--mh-line)}
+.mh-meter-head{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:.86rem}.mh-meter-head strong{white-space:nowrap}.mh-meter-track{height:8px;border-radius:20px;background:#e7edf3;overflow:hidden;margin:13px 0}.mh-meter-track i{height:100%;display:block;border-radius:20px;background:linear-gradient(90deg,#2c7883,#65a79b)}.mh-meter small{font-size:.74rem;line-height:1.45;color:var(--mh-muted)}
+.mh-insight{padding:24px;border-radius:18px;border:1px solid #bfd4dc;background:#eff6f6}.mh-insight h3{margin:8px 0;font-size:1.35rem}.mh-insight p{line-height:1.6;color:#385364}
+.mh-feedback{background:#ffffffb8;border:1px solid #cfe0e3;padding:16px;border-radius:12px;margin-top:14px}.mh-feedback small{display:block;margin-top:9px;color:#596b74}
+.mh-two{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:18px}.mh-paper{padding:23px;border:1px solid var(--mh-line);background:#fff;border-radius:17px}
+.mh-paper h2,.mh-paper h3{margin:5px 0 14px}.mh-muted{font-size:.87rem;line-height:1.55;color:var(--mh-muted)}
+.mh-actions,.mh-pagination{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px}
+.mh-root button.mh-primary,.mh-root button.mh-secondary,.mh-bottom button{padding:11px 15px;border-radius:10px;border:1px solid #1d5b68;cursor:pointer;font-weight:750;font-size:.86rem}
+.mh-root button.mh-primary{background:#1d5b68;color:white}.mh-root button.mh-secondary{color:#1d5365;background:white}
+.mh-student-select{display:flex;gap:10px;align-items:center;margin-bottom:20px;flex-wrap:wrap}
+.mh-student-select span{font-size:.79rem;color:var(--mh-muted);font-weight:750}
+.mh-filter{display:block;margin:20px 0 13px;font-size:.8rem;font-weight:800;color:#335265}.mh-filter select{display:block;width:100%;max-width:450px;margin-top:7px;min-height:43px;border:1px solid #b5c5ce;border-radius:9px;padding:8px 11px;background:white;color:#1b344b}
+.mh-answer{margin:10px 0;border:1px solid var(--mh-line);border-radius:12px;background:white;overflow:hidden}
+.mh-answer>summary{list-style:none;padding:17px 18px;display:flex;gap:14px;align-items:center;justify-content:space-between;cursor:pointer}.mh-answer>summary::-webkit-details-marker{display:none}
+.mh-answer>summary span:first-child{min-width:0}.mh-answer>summary small{display:block;font-size:.73rem;color:var(--mh-muted);margin-bottom:6px}.mh-answer>summary strong{font-size:.93rem;line-height:1.45;display:block;font-weight:750}
+.mh-answer-grade{font-size:.73rem;font-weight:800;color:#326275;white-space:nowrap}.mh-answer-body{padding:0 19px 18px;border-top:1px solid var(--mh-line)}
+.mh-answer-body h4{margin:15px 0 7px}.mh-copy{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+.mh-student-answer{padding:13px;border-left:3px solid #4d86a1;background:#edf5fa;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+.mh-empty{margin:20px 0;padding:20px;background:#f4f7fb;border-radius:12px}.mh-empty h3{margin:0 0 5px}
+.mh-mirror{max-width:850px;margin:0 auto}.mh-mirror-head{margin:0 0 20px}.mh-mirror-head h2{font-size:1.8rem;margin:6px 0}.mh-mirror-head p{color:var(--mh-muted);line-height:1.6}
+.mh-device{border:10px solid #263948;border-radius:32px;background:#f5f8fb;box-shadow:0 20px 60px #18283a24;overflow:hidden;max-width:720px}
+.mh-device-top{display:flex;align-items:center;gap:14px;padding:17px;background:#fff;border-bottom:1px solid #dfe7ef;font-size:.9rem}.mh-device-top span:last-child{margin-left:auto;font-size:.76rem;color:#61707d}.mh-device-dot{width:9px;height:9px;border-radius:50%;background:#c08275}
+.mh-device-body{padding:19px}.mh-subjects{display:flex;gap:9px;overflow-x:auto;padding-bottom:8px}
+.mh-subject{border:1px solid #cad7e0;border-radius:12px;padding:10px 13px;font-size:.83rem;white-space:nowrap;cursor:pointer;background:#fff;color:#2e5365}
+.mh-subject[aria-pressed=true]{border-color:#325b82;box-shadow:inset 0 0 0 1px #325b82;font-weight:850}
+.mh-subject-sv{background:#ecf6f2;color:#176055}.mh-subject-en{background:#f0eefa;color:#5e4d8e}.mh-subject-math{background:#e8f0fc;color:#345a8a}.mh-subject-vocab{background:#f7edf6;color:#8d4a84}.mh-subject-learning{background:#fff4e7;color:#935d28}
+.mh-alert{padding:15px;background:#fff0eb;color:#7b3221;border-radius:12px}
+.mh-bottom{margin:26px 0;padding:18px 0;border-top:1px solid var(--mh-line);font-size:.79rem;color:var(--mh-muted)}
+.mh-bottom strong{color:var(--mh-ink)}.mh-bottom p{max-width:70ch;line-height:1.6}.mh-bottom button{margin-right:10px;color:#2b5869;background:white}
+.mh-pagination button{border:1px solid #bccbd5;background:white;border-radius:8px;padding:8px 11px;cursor:pointer}
+.mh-root :focus-visible{outline:3px solid #a25478;outline-offset:3px}
+@media(max-width:700px){.mh-hero{padding:26px;display:block}.mh-hero-counter{max-width:140px;padding:12px;margin-top:22px;display:flex;gap:12px;text-align:left}.mh-hero-counter strong{font-size:2rem}.mh-grid,.mh-two,.mh-metrics{grid-template-columns:1fr}.mh-student-focus,.mh-section-heading{display:block}.mh-student-focus button{margin-top:13px}.mh-menu nav{width:100%;justify-content:space-between}.mh-menu nav button{flex:1;padding:10px 6px;font-size:.78rem}.mh-pupil-stats small{font-size:.67rem}.mh-device{border-width:5px;border-radius:17px}.mh-device-body{padding:13px}.mh-answer>summary{align-items:flex-start;display:block}.mh-answer-grade{display:inline-block;margin-top:10px}}
+@media(prefers-reduced-motion:reduce){.mh-pupil:hover{transform:none}}
+html[data-mode=dark] .mh-root{--mh-ink:#e7eff5;--mh-muted:#c3d0db;--mh-line:#455564;color:#e7eff5}
+html[data-mode=dark] .mh-paper,html[data-mode=dark] .mh-pupil,html[data-mode=dark] .mh-meter,html[data-mode=dark] .mh-answer{background:#22313e;color:#eef6fa}
+html[data-mode=dark] .mh-insight{background:#264450;border-color:#587581}
+html[data-mode=dark] .mh-insight p,html[data-mode=dark] .mh-muted,html[data-mode=dark] .mh-pupil p{color:#c3d1db}
+html[data-mode=dark] .mh-menu nav,html[data-mode=dark] .mh-device-body{background:#1e2b36}
+html[data-mode=dark] .mh-menu nav button[aria-current=page],html[data-mode=dark] .mh-student-select button[aria-pressed=true]{background:#416273;color:#fff}
+html[data-mode=dark] .mh-feedback,html[data-mode=dark] .mh-student-answer{background:#314b5d;color:#eef6fa}
+html[data-mode=dark] .mh-pupil-grade8,html[data-mode=dark] .mh-pupil-grade9{background:#22313e}
+html[data-mode=dark] .mh-device-top{background:#304657;color:#fff}

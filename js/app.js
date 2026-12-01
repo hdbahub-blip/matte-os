@@ -40,7 +40,7 @@
   /* ---------- hjälpare ---------- */
   const signedLearner=()=> (window.MO_STUDY?.profile?.()||window.MO_STUDY?.offlineProfile?.())?.role==='learner';
   const pid = () => { const p=window.MO_STUDY?.profile?.()||window.MO_STUDY?.offlineProfile?.(); return p?.role==='learner'&&['grade8','grade9'].includes(p.grade)?p.grade:E.state().active; };
-  const accountLink = () => signedLearner() ? '<a class="quick-logout" href="study/?logout=1" aria-label="Logga ut från Matte OS">Logga ut</a>' : '<a class="quick-login" href="study/" aria-label="Logga in på elevkonto">Logga in</a>';
+  const accountLink = () => signedLearner() ? '<a class="quick-logout" href="study/?logout=1" aria-label="Logga ut från Matte OS">Logga ut</a>' : window.MO_STUDY?.profile?.()?.role==='mentor'?'<a class="quick-login" href="foralder/" aria-label="Öppna mentoröversikten">Min mentorvy</a>':'<a class="quick-login" href="study/" aria-label="Logga in på Matte OS">Logga in</a>';
   const P = () => CORE.profiles[pid()];
   const go = h => { if (location.hash === h) render(); else location.hash = h; };
   const chName = chId => { for (const p of Object.values(CORE.profiles)) { const c = p.chapters.find(c => c.id === chId); if (c) return c.name; } return ''; };

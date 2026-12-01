@@ -3,3 +3,7 @@
 .study-main:has(#auth) .auth-layout{grid-template-columns:minmax(0,1fr);max-width:520px;margin:0 auto}
 .study-main:has(#auth) .setup-hero{max-width:600px;margin-left:auto;margin-right:auto}
 .study-main:has(#auth) #auth .note{line-height:1.5}
+
+.study-personal-feedback{margin:17px 0 23px;padding:22px;border-radius:17px;background:linear-gradient(125deg,#eaf5f3,#f5f4fc);border:1px solid #c7dddd;color:#28434b}
+.study-personal-feedback>strong{font-size:.77rem;letter-spacing:.05em;color:#356a70}.study-personal-feedback h2{margin:8px 0;font-size:1.28rem;color:#204a56}.study-personal-feedback p{line-height:1.6}.study-personal-feedback small{color:#4d656c;font-size:.75rem}
+html[data-mode=dark] .study-personal-feedback{background:#203a43;border-color:#48737b;color:#e8f4f4}html[data-mode=dark] .study-personal-feedback h2{color:#eefafa}html[data-mode=dark] .study-personal-feedback>strong,html[data-mode=dark] .study-personal-feedback small{color:#b6dbdc}
