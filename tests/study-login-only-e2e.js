@@ -56,7 +56,8 @@ async function run(browser,role,provisioned){
     await p.waitForURL(/\/foralder\/($|[?#])/,{timeout:15000});
      await p.locator('#mh-root').waitFor();
      ok(await p.locator('form#unlock,form#setup').count()===0,'mentor directly sees protected hub without extra PIN');
-     ok(await p.locator('.mh-pupil').count()===2,'linked pupil dashboard appears after one login');
+     await p.locator('.mh-pupil').first().waitFor();
+     ok(await p.locator('.mh-pupil').count()===2,'mentor dashboard shows both grade cards after data load');
     }else{
     await p.locator('.study-quick-grid').waitFor();
     ok(await p.locator('.study-subject').count()===4,'preprovisioned learner sees four immediate subjects');
