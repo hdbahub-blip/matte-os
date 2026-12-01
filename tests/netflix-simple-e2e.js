@@ -50,6 +50,7 @@ const engine=process.argv[3]==='webkit'?'webkit':'chromium';
    await p.locator('.pc-learning-overlay [data-a=choose-profile][data-p=grade9]').click();
    assert.equal(await p.evaluate(()=>window.MOL_ACTIVE()),'grade9');checks++;
    await p.goto(BASE+'lara/#/spel',{waitUntil:'domcontentloaded'});
+    await p.locator('a[href^="../tillsammans/"]').first().waitFor({state:'attached'});
     assert.ok((await p.locator('a[href^="../tillsammans/"]').count())>0,'Group destination remains discoverable');checks++;
     await p.goto(BASE+'tillsammans/',{waitUntil:'domcontentloaded'});
    await p.locator('.ux-together-home').waitFor();checks++;
