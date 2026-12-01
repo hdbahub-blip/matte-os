@@ -102,6 +102,8 @@ jobs:
           node tests/color-system-qa.js
           node tests/parent-model-qa.js
           node tests/mentor-hub-qa.js
+          node tests/learner-feedback-qa.js
+          node --check study/learner-feedback.js
           node --check foralder/mentor-hub.js
           node --check study/cloud.js
           node --check study/setup.js
