@@ -19,7 +19,7 @@ assert.ok((await page.evaluate(()=>document.documentElement.scrollWidth<=window.
 const visible=await page.locator('body').innerText();
 assert.ok(!visible.includes('Synkronisera nu')&&!visible.includes('Uppdatera kopplingar')&&!visible.includes('Koppla min profil'));checks++;
 if(role==='mentor'){assert.equal(await page.locator('.study-grade .done').count(),2);checks++;
- assert.ok(visible.includes('Se deras framsteg'));checks++;
+ assert.ok(visible.includes('Öppna mentoröversikten'));checks++;
  assert.equal(await page.locator('button[data-action="invite"]:visible').count(),0);checks++;}
 else {assert.equal(await page.locator('.study-subject').count(),4);checks++;
  assert.ok(visible.includes('Matematik')&&visible.includes('Svenska')&&visible.includes('Engelska')&&visible.includes('Spela'));checks++;
