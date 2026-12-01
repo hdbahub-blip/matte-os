@@ -70,3 +70,12 @@ html[data-mode=dark] .mh-menu nav button[aria-current=page],html[data-mode=dark]
 html[data-mode=dark] .mh-feedback,html[data-mode=dark] .mh-student-answer{background:#314b5d;color:#eef6fa}
 html[data-mode=dark] .mh-pupil-grade8,html[data-mode=dark] .mh-pupil-grade9{background:#22313e}
 html[data-mode=dark] .mh-device-top{background:#304657;color:#fff}
+
+/* Recorded activity, not inferred learning mastery. Distinct grade accents. */
+.mh-activity{margin-top:17px}.mh-activity-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.mh-activity-heading h3{margin:5px 0 12px}.mh-activity-heading>strong{font-size:.87rem;color:#35566e}
+.mh-activity-bars{height:115px;display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px;border-bottom:1px solid var(--mh-line);margin:14px 0 20px}
+.mh-activity-day{display:grid;grid-template-rows:1fr 16px;justify-items:center;min-width:0}.mh-activity-column{width:100%;height:100%;display:flex;justify-content:center;align-items:end;border-radius:4px;background:#f1f5f8}
+.mh-activity-column i{display:block;width:min(17px,80%);border-radius:3px 3px 0 0;background:#465d89}.mh-activity-grade9 .mh-activity-column i{background:#975572}
+.mh-activity-day small{font-size:.55rem;color:var(--mh-muted);white-space:nowrap;overflow:hidden;text-overflow:clip}.mh-data-coverage{display:block;margin-top:8px;color:var(--mh-muted)}
+html[data-mode=dark] .mh-activity-column{background:#2d414f}html[data-mode=dark] .mh-activity-column i{background:#9daee2}html[data-mode=dark] .mh-activity-grade9 .mh-activity-column i{background:#e2a8c0}
+@media(max-width:480px){.mh-activity-bars{gap:2px}.mh-activity-day small{font-size:.48rem}}

@@ -86,6 +86,17 @@ function accuracy(g,d){
  const correct=tested.filter(a=>a.is_correct).length;
  return meter('Andel korrekta bland registrerade rättade svar',correct,tested.length,'Gäller endast dessa '+tested.length+' registrerade svar, inte hela ämnet.');
 }
+function activityPanel(g,s,last){
+ const days=arr(s?.activity14).slice(-14),present=Object.values(s?.sectionsPresent||{}).filter(Boolean).length;
+ const count=days.reduce((n,x)=>n+(Math.max(0,Number(x?.count)||0)),0);
+ const max=Math.max(1,...days.map(x=>Math.max(0,Number(x?.count)||0)));
+ return '<section class="mh-paper mh-activity mh-activity-'+g+'"><div class="mh-activity-heading"><div><span class="mh-kicker">Registrerad aktivitet</span><h3>Senaste 14 dagarna</h3></div><strong>'+count+' händelser</strong></div>'+
+ (present&&days.length?'<div class="mh-activity-bars" role="img" aria-label="'+esc(days.map(x=>x.day+': '+x.count).join(', '))+'">'+
+ days.map(x=>'<div class="mh-activity-day" title="'+esc(x.day+': '+x.count+' registrerade handlingar')+'"><div class="mh-activity-column"><i style="height:'+(x.count?Math.max(8,Math.round(Number(x.count)/max*100)):0)+'%"></i></div><small>'+esc(x.day?.split(' ')[0]||'')+'</small></div>').join('')+'</div>':
+ '<p class="mh-muted">Inga synkade aktivitetsdatum finns i det mottagna underlaget.</p>')+
+ '<p class="mh-muted">Visar registrerade övningshandlingar, inte betyg eller kunskapsnivå. Data kan saknas från enheter som inte har synkat. '+(age(last).stale?'Underlaget är inte färskt.':'')+'</p>'+
+ '<small class="mh-data-coverage">'+present+' av 6 datakällor mottagna · Senaste registrerade molnuppdatering: '+fmt(last)+'</small></section>';
+}
 function studentOverview(g,d){
  const x=byGrade(g,d),s=x.summary;
  if(!x.exists)return '<section class="mh-paper"><h2>Ingen elev kopplad till '+label(g)+'</h2><p>Kontrollera en befintlig inbjudan eller kontokoppling.</p></section>';
@@ -100,6 +111,7 @@ function studentOverview(g,d){
  '<section class="mh-insight"><span class="mh-kicker">Pedagogiskt nästa steg · '+(hint.state==='stale'?'äldre underlag':'registrerat underlag')+'</span>'+
  '<h3>'+esc(hint.title)+'</h3><p>'+esc(hint.body)+'</p>'+
  (hint.toStudent?'<div class="mh-feedback"><strong>Feedbackutkast för eleven</strong><p>'+esc(hint.toStudent)+'</p><button class="mh-secondary" type="button" data-mh="copy-feedback">Kopiera text</button><small>Utkastet är inte skickat till eleven.</small></div>':'')+'</section>'+
+ activityPanel(g,s,x.latest)+
  '<div class="mh-two"><section class="mh-paper"><h3>Att följa upp</h3>'+
  (arr(s.math.needsSupport).length?'<p>'+arr(s.math.needsSupport).slice(0,3).map(v=>esc(v.title)).join(' · ')+'</p>':'<p class="mh-muted">Inga säkra individuella svagheter kan fastställas från registrerade mattemoment.</p>')+
  '</section><section class="mh-paper"><h3>Rättade svar</h3>'+accuracy(g,d)+'</section></div>'+
