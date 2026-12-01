@@ -113,7 +113,14 @@
     if (!em || !pw) { msg.textContent = 'Ange e-post och lösenord.'; return; }
     const btn = e.target.querySelector('button'); btn.disabled = true; msg.textContent = 'Loggar in …';
     try { await root.MO_STUDY.signIn(em, pw); location.reload(); }
-    catch (_) { msg.textContent = 'E-post eller lösenord stämmer inte. Inga resultat ändrades.'; btn.disabled = false; }
+    catch (err) {
+      const details=String((err&&err.code)||'')+' '+String((err&&err.message)||'');
+      if(/invalid_credentials|invalid login credentials/i.test(details))msg.textContent='E-post eller lösenord stämmer inte. Inga resultat ändrades.';
+      else if(/email_not_confirmed|email not confirmed/i.test(details))msg.textContent='E-postadressen är inte bekräftad. Öppna Konto och synk för hjälp.';
+      else if(/over_request_rate_limit|over_email_send_rate_limit/i.test(details))msg.textContent='För många inloggningsförsök. Försök igen senare.';
+      else msg.textContent='Det gick inte att nå inloggningstjänsten. Kontrollera uppkopplingen eller öppna Konto och synk. Inga resultat ändrades.';
+      btn.disabled=false;
+    }
   });
 
   root.MOProfileChooser = Object.freeze({ render, manage });
