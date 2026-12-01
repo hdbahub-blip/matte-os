@@ -35,7 +35,8 @@ for(const width of [320,390,1280]){
  await p.waitForFunction(()=>window.__authAttempts===1);
  await p.waitForFunction(()=>/stämmer inte/.test(document.querySelector('#pc-login-msg')?.textContent||''));
  ok((await p.locator('script[src*="supabase.min.js"]').count())===1,'SDK loaded exactly once on sign-in');
- ok(/stämmer inte/.test(await p.locator('#pc-login-msg').innerText()),'actual invalid-credentials message');await ctx.close();
+ ok(/stämmer inte/.test(await p.locator('#pc-login-msg').innerText()),'actual invalid-credentials message');
+ ok((await p.locator('#pc-email').inputValue())==='synthetic@example.test','login form remains mounted during SDK initialization');await ctx.close();
 }
 {
  const ctx=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
