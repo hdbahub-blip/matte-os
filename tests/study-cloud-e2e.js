@@ -86,35 +86,34 @@ async function assertVisible(page,locator,label){
   await assertVisible(p,p.locator('#invite-code'),'grade8 invite');
   assert.equal((await p.locator('#invite-code').innerText()).length,32);checks++;
   await p.goto(new URL('foralder/',base).href);
-  await p.locator('#pin').fill('123456');await p.locator('#pin2').fill('123456');
-  await p.locator('form#setup button[type=submit]').click();
-  await assertVisible(p,p.getByText('Molnöversikt · synkar automatiskt'),'mentor cloud panel');
-  const row=p.locator('#cloud-mentor details').filter({hasText:'Varför tvekar Elias?'}).first();
-  await assertVisible(p,row.locator('summary').first(),'linked student event is listed');
-  await row.locator('summary').first().click();
-  await assertVisible(p,p.getByText('Varför tvekar Elias?'),'submitted real question visible after opening');
-  await assertVisible(p,p.getByText('Han tvekar eftersom platsen är upptagen.'),'written answer visible');
-  await assertVisible(p,p.getByText('Öppna hela texten:',{exact:false}).first(),'full original text available');
-  // No repeated large answer or backup downloads when nothing has changed.
-  const beforeRefresh=await p.evaluate(()=>({...window.__studyTest.metrics}));
-  await p.evaluate(()=>window.MO_STUDY_PARENT.load());
-  const afterRefresh=await p.evaluate(()=>({...window.__studyTest.metrics}));
-  assert.deepEqual(afterRefresh,beforeRefresh,'unchanged refresh must use cheap RLS metadata requests only');checks++;
-  await p.evaluate(()=>{
-   const x=JSON.parse(JSON.stringify(window.__studyTest.events[0]));
-   x.event_id='55550000-0000-4000-8000-000000000098';x.question_id='sv:ny:tema';
-   x.question_text='Vad hände efter bussen?';x.passage_title='Ny text efter synk';
-   x.answer={value:'Elevens andra skriftliga svar.'};
-   x.received_at=new Date().toISOString();window.__studyTest.events.unshift(x);
-   return window.MO_STUDY_PARENT.load();
-  });
-  await assertVisible(p,p.locator('#cloud-mentor summary').filter({hasText:'Ny text efter synk'}).first(),'new answer arrived after change');
-  const afterNew=await p.evaluate(()=>window.__studyTest.metrics.fullEventReads);
-  assert.ok(afterNew>afterRefresh.fullEventReads,'new submitted answer must trigger full refresh');checks++;
-  // Revocation must immediately discard all cached raw student answers from mentor view.
-  await p.evaluate(()=>{window.__studyTest.links.length=0;return window.MO_STUDY_PARENT.load();});
-  await assertVisible(p,p.locator('#cloud-mentor .empty'),'mentor screen cleared following revoked link');
-  assert.equal(await p.locator('#cloud-mentor summary').filter({hasText:'Ny text efter synk'}).count(),0);checks++;
+   await p.locator('#mh-root').waitFor();
+   assert.equal(await p.locator('#pin,form#unlock,form#setup').count(),0,'mentor requires NO second PIN');checks++;
+   await p.locator('.mh-menu [data-mh=tab][data-tab=answers]').click();
+   const row=p.locator('#mh-root details.mh-answer').filter({hasText:'Varför tvekar Elias?'}).first();
+   await assertVisible(p,row.locator('summary').first(),'linked learner event in unified mentor archive');
+   await row.locator('summary').first().click();
+   await assertVisible(p,p.getByText('Han tvekar eftersom platsen är upptagen.'),'written answer visible to linked mentor');
+   await assertVisible(p,p.getByText('Visa lästext',{exact:false}).first(),'full reading text available');
+   // Same RLS metadata refresh optimisation, with no repeated private payload download.
+   const beforeRefresh=await p.evaluate(()=>({...window.__studyTest.metrics}));
+   await p.evaluate(()=>window.MO_STUDY_PARENT.load());
+   const afterRefresh=await p.evaluate(()=>({...window.__studyTest.metrics}));
+   assert.deepEqual(afterRefresh,beforeRefresh,'unchanged refresh only reads lightweight RLS metadata');checks++;
+   await p.evaluate(()=>{
+    const x=JSON.parse(JSON.stringify(window.__studyTest.events[0]));
+    x.event_id='55550000-0000-4000-8000-000000000098';x.question_id='sv:ny:tema';
+    x.question_text='Vad hände efter bussen?';x.passage_title='Ny text efter synk';
+    x.answer={value:'Elevens andra skriftliga svar.'};
+    x.received_at=new Date().toISOString();window.__studyTest.events.unshift(x);
+    return window.MO_STUDY_PARENT.load();
+   });
+   await assertVisible(p,p.locator('#mh-root details.mh-answer').filter({hasText:'Vad hände efter bussen?'}).first(),'new submitted answer arrived in one-account mentor archive');
+   const afterNew=await p.evaluate(()=>window.__studyTest.metrics.fullEventReads);
+   assert.ok(afterNew>afterRefresh.fullEventReads,'new submitted answer triggers full refresh');checks++;
+   // Revocation must immediately discard every cached answer from the mentor view.
+   await p.evaluate(()=>{window.__studyTest.links.length=0;return window.MO_STUDY_PARENT.load();});
+   await assertVisible(p,p.locator('#mh-root .mh-empty'),'revoked learner no longer shown in answer archive');
+   assert.equal(await p.locator('#mh-root details.mh-answer').filter({hasText:'Vad hände efter bussen?'}).count(),0);checks++;
   await p.goto(new URL('studera/',base).href);
   await assertVisible(p,p.getByText('Förstå mer, tillsammans.'),'shared study app');
   assert.ok((await p.locator('#study-unit option').allTextContents()).some(x=>x.includes('Geometri')),'all math chapters available');checks++;
