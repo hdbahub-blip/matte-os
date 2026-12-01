@@ -17,6 +17,7 @@ const cloudMock="window.MO_STUDY_PARENT={\n info:()=>({ready:true,links:[\n {lea
    await p.locator('#mh-root').waitFor();
    ok(await p.locator('form#unlock,form#setup').count()===0,'no second PIN for verified mentor');
    ok((await p.locator('.mh-pupil').count())===2,'two linked pupils shown');
+   ok((await p.locator('.mh-pupil-grade9 .mh-pupil-stats strong').first().innerText())==='—','unreceived grade9 snapshot is unknown, not zero progress');
    ok((await p.locator('body').innerText()).includes('Deras lärande'),'mentor home visible');
    ok(!(await p.locator('body').innerText()).includes('CROSS_TENANT_SECRET_NEVER_SHOW'),'unlinked learner cannot leak');
    await p.locator('.mh-menu [data-mh=tab][data-tab=answers]').click();
@@ -24,6 +25,7 @@ const cloudMock="window.MO_STUDY_PARENT={\n info:()=>({ready:true,links:[\n {lea
    ok((await p.locator('.mh-answer').count())===1,'only selected linked learner answers visible');
    ok((await p.locator('body').innerText()).includes('Vilket bråk är störst?'),'archived question visible');
    await p.locator('[data-mh=grade][data-grade=grade9]').first().click();
+   ok((await p.locator('.mh-metrics').innerText()).includes('Inga synkade data'),'unsynced subjects labeled unknown, never zero mastery');
    await p.locator('.mh-menu [data-mh=tab][data-tab=answers]').click();
    ok((await p.locator('body').innerText()).includes('Vad betyder ordet?'),'selected grade9 answer visible');
    ok(!(await p.locator('body').innerText()).includes('Vilket bråk är störst?'),'cross-grade isolation');
