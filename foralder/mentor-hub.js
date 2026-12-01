@@ -131,10 +131,12 @@ function archived(g,d){
 function sourcePreview(g,d){
  const meta=d.model.metaFrom(root),sub=state.subject;
  let items=[];
- if(sub==='math')items=arr(meta.skills?.[g]).map(x=>({title:x.title,desc:x.sub||x.idea||'Undervisningsmoment',questions:[]}));
- if(sub==='sv'||sub==='en')items=arr(meta.books).filter(x=>x.lang===sub).map(x=>({title:x.title,desc:x.genre||'Läsförståelse',questions:arr(x.tasks).map(q=>({question:q.ask||q.prompt||q.id,options:q.options,model:q.why||q.explanation||q.evidence||''}))}));
- if(sub==='vocab')items=arr(meta.words).filter(x=>x.lang==='sv').map(x=>({title:x.word,desc:x.meaning||'',questions:[{question:x.sentence||'',model:x.meaning||''}]}));
- if(sub==='learning')items=arr(meta.miniLessons).map(x=>({title:x.title,desc:x.subject||'Studieteknik',questions:[]}));
+ // Review the same authored example, guided task and independent practice that the pupil sees.
+ const mathQuestion=q=>q&&q.q?{question:q.q,options:arr(q.opts||q.options),model:[q.ans!==undefined?String(q.ans):q.a!==undefined?String(q.a):'',...arr(q.sol).slice(0,4)].filter(Boolean).join(' · ')}:null;
+ if(sub==='math')items=arr(meta.skills?.[g]).map(x=>({title:x.title,desc:x.idea||x.sub||'Undervisningsmoment',questions:[mathQuestion(x.ex),mathQuestion(x.g),...arr(x.p).map(mathQuestion)].filter(Boolean)}));
+ if(sub==='sv'||sub==='en')items=arr(meta.books).filter(x=>x.lang===sub).map(x=>({title:x.title,desc:x.genre||'Läsförståelse',passage:arr(x.paragraphs).filter(v=>typeof v==='string').join('\n\n'),questions:arr(x.tasks).map(q=>({question:q.ask||q.prompt||q.id,options:q.options,model:q.why||q.explanation||q.evidence||''}))}));
+ if(sub==='vocab')items=arr(meta.words).map(x=>({title:(x.lang==='en'?'EN · ':'SV · ')+x.word,desc:x.meaning||'',questions:[{question:x.sentence||'',model:x.meaning||''}]}));
+ if(sub==='learning')items=arr(meta.miniLessons).map(x=>({title:x.title,desc:x.explain||x.goal||x.subject||'Studieteknik',questions:[x.guided,x.solo,x.partner].filter(Boolean).map(q=>({question:q.prompt||'',options:q.options,model:q.model||q.why||''}))}));
  const ix=Math.max(0,Math.min(state.book,items.length-1)),item=items[ix];
  return '<section class="mh-mirror"><div class="mh-mirror-head"><span class="mh-kicker">'+label(g)+' · skrivskyddad förhandsvisning</span>'+
  '<h2>Så är elevens innehåll organiserat</h2><p>Visar uppgifter ur samma publicerade innehållsbank. Det är inte en fjärrstyrd eller pixelidentisk elevsession. Elevens faktiskt inlämnade svar finns i arkivet.</p></div>'+
@@ -142,7 +144,7 @@ function sourcePreview(g,d){
  '<div class="mh-device-body"><div class="mh-subjects">'+[['math','Matematik'],['sv','Svenska'],['en','Engelska'],['vocab','Ord'] ,['learning','Studieteknik']].map(([id,title])=>
  '<button data-mh="subject" data-subject="'+id+'" class="mh-subject mh-subject-'+id+'" aria-pressed="'+(sub===id)+'">'+title+'</button>').join('')+'</div>'+
  '<label class="mh-filter">Välj innehåll <select data-mh-filter="book">'+items.map((x,i)=>'<option value="'+i+'" '+(ix===i?'selected':'')+'>'+esc(x.title)+'</option>').join('')+'</select></label>'+
- (item?'<article class="mh-paper"><span class="mh-kicker">'+(ix+1)+' av '+items.length+'</span><h3>'+esc(item.title)+'</h3><p>'+esc(item.desc)+'</p>'+
+ (item?'<article class="mh-paper"><span class="mh-kicker">'+(ix+1)+' av '+items.length+'</span><h3>'+esc(item.title)+'</h3><p class="mh-copy">'+esc(item.desc)+'</p>'+ (item.passage?'<details class="mh-answer"><summary>Öppna hela lästexten</summary><div class="mh-answer-body"><p class="mh-copy">'+esc(item.passage)+'</p></div></details>':'')+
  arr(item.questions).map((q,i)=>'<details class="mh-answer"><summary><strong>Uppgift '+(i+1)+': '+esc(q.question)+'</strong></summary>'+
  '<div class="mh-answer-body">'+(arr(q.options).length?'<ul>'+q.options.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+
  (q.model?'<p><strong>Förklarings- eller bedömningsstöd:</strong> '+esc(q.model)+'</p>':'<p>Ingen statisk facittext tillgänglig för denna uppgift.</p>')+'</div></details>').join('')+'</article>':
