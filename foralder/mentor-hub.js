@@ -12,7 +12,7 @@ const GRADES=['grade8','grade9'];
 const label=g=>g==='grade8'?'Årskurs 8':'Årskurs 9';
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const arr=x=>Array.isArray(x)?x:[];
-const fmt=t=>{try{const d=new Date(t);return Number.isNaN(d.getTime())?'Okänt':d.toLocaleString('sv-SE',{dateStyle:'medium',timeStyle:'short'});}catch{return 'Okänt';}};
+const fmt=t=>{if(!t)return 'Inte synkat';try{const d=new Date(t);return Number.isNaN(d.getTime())?'Okänt':d.toLocaleString('sv-SE',{dateStyle:'medium',timeStyle:'short'});}catch{return 'Okänt';}};
 const percent=(n,d)=>d?Math.round(100*n/d):0;
 const state={tab:'overview',grade:'grade8',subject:'math',book:0,wordPage:0,answerModule:'all',answerPage:0,notice:''};
 const safety=p=>p?.role==='mentor'&&!!root.MO_STUDY?.info?.()?.connected;

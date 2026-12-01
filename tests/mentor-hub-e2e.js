@@ -19,15 +19,15 @@ const cloudMock="window.MO_STUDY_PARENT={\n info:()=>({ready:true,links:[\n {lea
    ok((await p.locator('.mh-pupil').count())===2,'two linked pupils shown');
    ok((await p.locator('body').innerText()).includes('Deras lärande'),'mentor home visible');
    ok(!(await p.locator('body').innerText()).includes('CROSS_TENANT_SECRET_NEVER_SHOW'),'unlinked learner cannot leak');
-   await p.locator('[data-mh=tab][data-tab=answers]').click();
+   await p.locator('.mh-menu [data-mh=tab][data-tab=answers]').click();
    await p.locator('.mh-answer').first().waitFor();
    ok((await p.locator('.mh-answer').count())===1,'only selected linked learner answers visible');
    ok((await p.locator('body').innerText()).includes('Vilket bråk är störst?'),'archived question visible');
    await p.locator('[data-mh=grade][data-grade=grade9]').first().click();
-   await p.locator('[data-mh=tab][data-tab=answers]').click();
+   await p.locator('.mh-menu [data-mh=tab][data-tab=answers]').click();
    ok((await p.locator('body').innerText()).includes('Vad betyder ordet?'),'selected grade9 answer visible');
    ok(!(await p.locator('body').innerText()).includes('Vilket bråk är störst?'),'cross-grade isolation');
-   await p.locator('[data-mh=tab][data-tab=pupil]').click();
+   await p.locator('.mh-menu [data-mh=tab][data-tab=pupil]').click();
    ok(await p.locator('.mh-device').count()===1,'read-only learner curriculum mirror visible');
    const overflow=await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2);
    ok(!overflow,'layout fits '+width);
