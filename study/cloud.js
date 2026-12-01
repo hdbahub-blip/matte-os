@@ -122,8 +122,26 @@ async function signUp(email,password){
  if(data.session){session=data.session;await refresh();}
  return {confirmationNeeded:!data.session};
 }
+// On the signed-out home screen the auth SDK is not preloaded: request it on login.
+// This affects neither stored answers nor profile identities.
+let signInSDKPromise=null;
+function loadSignInSDK(){
+ if(validClient())return Promise.resolve(true);
+ if(!root.document)return Promise.resolve(false);
+ if(signInSDKPromise)return signInSDKPromise;
+ signInSDKPromise=new Promise((resolve,reject)=>{
+  const script=root.document.createElement('script');
+  script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js';
+  script.async=true;script.crossOrigin='anonymous';
+  script.onload=()=>resolve(!!validClient());
+  script.onerror=()=>reject(Error('Kunde inte nå inloggningstjänsten. Kontrollera uppkopplingen eller öppna Konto och synk.'));
+  root.document.head.appendChild(script);
+ }).finally(()=>{signInSDKPromise=null});
+ return signInSDKPromise;
+}
 async function signIn(email,password){
- await initialize();if(!db)throw Error('Synkklienten är inte tillgänglig.');
+ if(!validClient())await loadSignInSDK();
+ await initialize();if(!db)throw Error('Kunde inte starta inloggningstjänsten. Öppna Konto och synk.');
  const {data,error}=await db.auth.signInWithPassword({email:email.trim().toLowerCase(),password});if(error)throw error;
  session=data.session;await refresh();return member;
 }

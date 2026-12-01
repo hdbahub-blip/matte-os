@@ -832,7 +832,7 @@ function boostCard() {
   E.load();
   E.migrateV4().then(n => { if (n) { toast(`Tidigare framsteg flyttades över (${n} svar).`); render(); } });
   render();
-  let displayedLearner='';window.addEventListener('matte-study-status',()=>{const p=window.MO_STUDY?.profile?.();const next=(p?.role==='learner'?p.user_id+':'+p.grade:'')+'|'+String(window.MO_STUDY?.info?.()?.status||'');if(next!==displayedLearner){displayedLearner=next;render();}});
+  let displayedLearner='';window.addEventListener('matte-study-status',()=>{if(document.querySelector('#pc-login button:disabled'))return;const p=window.MO_STUDY?.profile?.();const next=(p?.role==='learner'?p.user_id+':'+p.grade:'')+'|'+String(window.MO_STUDY?.info?.()?.status||'');if(next!==displayedLearner){displayedLearner=next;render();}});
   // A single consistent profile chooser across Maths and Lärande.
   if (pid() && new URLSearchParams(location.search).get('profiles') === '1') {
     openSheet({ type: 'profile' });

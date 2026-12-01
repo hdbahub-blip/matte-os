@@ -113,7 +113,16 @@
     if (!em || !pw) { msg.textContent = 'Ange e-post och lösenord.'; return; }
     const btn = e.target.querySelector('button'); btn.disabled = true; msg.textContent = 'Loggar in …';
     try { await root.MO_STUDY.signIn(em, pw); location.reload(); }
-    catch (_) { msg.textContent = 'E-post eller lösenord stämmer inte. Inga resultat ändrades.'; btn.disabled = false; }
+    catch (err) {
+      const shownMsg=document.getElementById('pc-login-msg')||msg;
+      const shownButton=document.querySelector('#pc-login button[type="submit"]')||btn;
+      const details=String((err&&err.code)||'')+' '+String((err&&err.message)||'');
+      if(/invalid_credentials|invalid login credentials/i.test(details))shownMsg.textContent='E-post eller lösenord stämmer inte. Inga resultat ändrades.';
+      else if(/email_not_confirmed|email not confirmed/i.test(details))shownMsg.textContent='E-postadressen är inte bekräftad. Öppna Konto och synk för hjälp.';
+      else if(/over_request_rate_limit|over_email_send_rate_limit/i.test(details))shownMsg.textContent='För många inloggningsförsök. Försök igen senare.';
+      else shownMsg.textContent='Det gick inte att nå inloggningstjänsten. Kontrollera uppkopplingen eller öppna Konto och synk. Inga resultat ändrades.';
+      shownButton.disabled=false;
+    }
   });
 
   root.MOProfileChooser = Object.freeze({ render, manage });
