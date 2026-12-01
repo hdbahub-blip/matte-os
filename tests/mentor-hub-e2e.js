@@ -17,6 +17,8 @@ const cloudMock="window.MO_STUDY_PARENT={\n info:()=>({ready:true,links:[\n {lea
    await p.locator('#mh-root').waitFor();
    ok(await p.locator('form#unlock,form#setup').count()===0,'no second PIN for verified mentor');
    ok((await p.locator('.mh-pupil').count())===2,'two linked pupils shown');
+   ok(await p.locator('.mh-activity').count()===1,'14-day evidence-labelled mentor activity panel rendered');
+   ok((await p.locator('.mh-activity').innerText()).includes('datakällor mottagna'),'source coverage disclosed in mentor trend');
    ok((await p.locator('.mh-pupil-grade9 .mh-pupil-stats strong').first().innerText())==='—','unreceived grade9 snapshot is unknown, not zero progress');
    ok((await p.locator('body').innerText()).includes('Deras lärande'),'mentor home visible');
    ok(!(await p.locator('body').innerText()).includes('CROSS_TENANT_SECRET_NEVER_SHOW'),'unlinked learner cannot leak');

@@ -102,6 +102,8 @@ jobs:
           node tests/color-system-qa.js
           node tests/parent-model-qa.js
           node tests/mentor-hub-qa.js
+          node tests/learner-feedback-qa.js
+          node --check study/learner-feedback.js
           node --check foralder/mentor-hub.js
           node --check study/cloud.js
           node --check study/setup.js
@@ -154,6 +156,7 @@ jobs:
           node tests/color-system-e2e.js http://127.0.0.1:8765/
           node tests/parent-dashboard-e2e.js http://127.0.0.1:8765/
           node tests/mentor-hub-e2e.js http://127.0.0.1:8765/
+          node tests/learner-feedback-e2e.js http://127.0.0.1:8765/
           node tests/study-cloud-e2e.js http://127.0.0.1:8765/ chromium
           node tests/study-login-only-e2e.js http://127.0.0.1:8765/ chromium
           node tests/compact-study-login-e2e.js http://127.0.0.1:8765/ chromium

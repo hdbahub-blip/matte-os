@@ -21,5 +21,7 @@ ok(html.includes('mentor-hub.js?v=1.0.0')&&html.includes('mentor-hub.css?v=1.0.0
 ok(html.includes('../study/cloud.js?v=1.2.3-home-login'),'canonical authenticated cloud client');
 ok(app.includes("if(verifiedMentor())")&&app.includes('window.MO_MENTOR_HUB?.render?.()'),'verified mentor bypasses legacy PIN only');
 ok(cloud.includes('if(!realtime)subscribe()')&&cloud.includes('study_snapshots'),'authorized real-time listener connected');
+ok(cloud.includes("typeof db.channel!=='function'")&&cloud.includes('realtime=null;'),'mentor view remains readable when optional Realtime is unavailable');
 ok(!/localStorage\.setItem|service_role|auth\.signIn/.test(read('foralder/mentor-hub.js')),'rendering makes no auth impersonation or persisted raw pupil answer writes');
+ok(read('foralder/mentor-hub.js').includes('activityPanel(g,s,x.latest)')&&read('foralder/mentor-hub.js').includes('inte betyg eller kunskapsnivå'),'recorded trend never becomes claimed educational mastery');
 console.log('MENTOR HUB QA '+n+'/'+n+' PASS');

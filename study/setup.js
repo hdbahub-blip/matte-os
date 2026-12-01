@@ -27,17 +27,17 @@ function createProfile(){
 // Read-only, learner-owned practice tip. Never a mentor message or a grade.
 function learnerProgressNote(g){
  if(S.profile()?.role!=='learner'||S.profile()?.grade!==g||S.canWriteLocal?.()!==true)return '';
- const M=window.MO_PARENT_MODEL;if(!M)return '';
+ const M=window.MO_PARENT_MODEL,F=window.MO_LEARNER_FEEDBACK;
+ if(!M||!F)return '';
  try{
-  const report=M.readLocal(g,localStorage);
-  if(!M.hasActivity(report))return '<section class="study-personal-feedback"><strong>Mitt nästa steg</strong><h2>Välj något att utforska</h2><p>Det finns ännu inte tillräckligt med registrerat arbete på den här enheten för ett personligt övningstips.</p></section>';
-  const s=M.summary(report,M.metaFrom(window)),math=s.math||{},words=s.vocabulary||{};
-  let h='Fortsätt bygga dina kunskaper',t='Välj ett kort pass och förklara hur du tänkte. Det viktiga är att förstå stegen.';
-  if(math.needsSupport?.length){h='Ett mattemoment att stärka';t='Du har påbörjat '+String(math.needsSupport[0].title||'ett mattemoment')+'. Öva med ett exempel och prova sedan själv utan ledtråd.';}
-  else if(words.pending?.length){h='Några ord är redo för repetition';t='Gör en kort ordomgång och försök använda orden i egna meningar.';}
-  else if(s.reading?.started){h='Bygg vidare på läsförståelsen';t='Välj en text och visa var du hittar stöd för ditt svar. Motivera med egna ord.';}
-  else if(s.language?.started){h='Fortsätt din språkträning';t='Välj en kort språklektion och förklara vad du lärde dig utan att titta på exemplet.';}
-  return '<section class="study-personal-feedback"><strong>Mitt nästa steg · Mina sparade övningar</strong><h2>'+esc(h)+'</h2><p>'+esc(t)+'</p><small>Automatiskt tips från egna registrerade lokala framsteg. Inte ett betyg eller ett meddelande från mentorn.</small></section>';
+  // Read only the account-bound compact data already on this device.
+  // This account page intentionally does not download the full curriculum.
+  const advice=F.assess(M.readLocal(g,localStorage));
+  if(!advice)return '';
+  const safeLinks=['../#/trana','../lara/#/studio/sv','../lara/#/studio/en','../lara/#/spel'];
+  const href=safeLinks.includes(advice.href)?advice.href:'../#/trana';
+  return '<section class="study-personal-feedback"><strong>Mitt nästa steg · Mina sparade övningar</strong><h2>'+esc(advice.title)+'</h2><p>'+esc(advice.tip)+'</p>'+
+   '<a class="btn secondary" href="'+href+'">Öva nu</a><small>Bygger endast på dina sparade försök på den här enheten. Inte ett betyg, en diagnos eller ett meddelande från mentorn.</small></section>';
  }catch{return '';}
 }
 function memberView(){
@@ -139,7 +139,7 @@ document.addEventListener('submit',async e=>{
   if(e.target.id==='auth'){
    const email=String(f.get('email')||''),password=String(f.get('password')||'');
    if(!email||!password)throw Error('Ange både e-postadress och lösenord.');
-   await S.signIn(email,password);await updateLinks();S.syncAll();S.flush().catch(()=>{});notice='Välkommen tillbaka!';
+   const signedIn=await S.signIn(email,password);if(signedIn?.role==='mentor'){window.location.assign('../foralder/');return;}await updateLinks();S.syncAll();S.flush().catch(()=>{});notice='Välkommen tillbaka!';
   }
   if(e.target.id==='redeem'){
    const code=String(f.get('invite-code')||'').replace(/\s/g,'');
