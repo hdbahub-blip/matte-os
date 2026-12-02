@@ -33,23 +33,22 @@ function age(last,now=Date.now()){
 function recommendation(s,events,last,now=Date.now()){
  const quality=age(last,now);
  if(quality.stale)return {state:'stale',title:'Kontrollera synken först',body:'Det senast mottagna underlaget är äldre än sju dagar eller saknas. Dra inga slutsatser om aktuell nivå innan elevens enhet har synkat.',toStudent:null};
- const relevant=arr(events).filter(e=>e&&typeof e.is_correct==='boolean');
- const errors=relevant.filter(e=>e.is_correct===false);
- if(errors.length>=2){
-  const area=SUBS[errors[0].module]||'uppgifterna';
-  return {state:'practice',title:'Fokus för nästa övning',body:'Några registrerade uppgifter i '+area+' behöver befästas. Välj ett kort pass med förklaring och ett nytt försök.',toStudent:'Du har arbetat vidare. Välj en av de svårare uppgifterna och prova att förklara hur du tänker.'};
- }
- if(s?.math?.needsSupport?.length){
-  const skill=s.math.needsSupport[0];
-  return {state:'practice',title:'Nästa steg i matematik',body:'Öva mer på '+String(skill.title||'ett påbörjat mattemoment')+' med ett exempel och sedan ett självständigt försök.',toStudent:'Fint att du övar. Prova nästa uppgift utan ledtråd och förklara varför ditt svar stämmer.'};
- }
- if(arr(s?.vocabulary?.pending).length){
-  return {state:'practice',title:'Repetera ord',body:'Ordhistoriken visar ord som ännu inte befästs. Gör en kort repetition och använd orden i egna meningar.',toStudent:'Du har byggt upp din ordträning. Repetera några ord och försök använda dem i egna meningar.'};
- }
- if(relevant.length>=3&&errors.length===0){
-  return {state:'positive',title:'Stärkt självständighet',body:'De senaste registrerade rättade svaren i detta underlag är korrekta. Fortsätt med en lite svårare uppgift.',toStudent:'Bra arbete med de uppgifter som registrerats. Testa nu ett nytt problem och berätta hur du tänker.'};
- }
- return {state:'limited',title:'Fler observationer behövs',body:'Det finns för få detaljerade, aktuella svar för en säker bedömning av utvecklingen. Fortsätt med korta pass och kontrollera synk.',toStudent:null};
+ // Draw on the same per-subject, de-duplicated evidence that the mentor sees.
+ // A self-rated oral/written exercise or five answers to one question is not a diagnosis.
+ const evidence=root.MO_LEARN_INSIGHTS?.forMentor?.(events,now);
+ const urgent=evidence?.priorities?.[0];
+ if(urgent)return {state:'practice',title:'Nästa steg · '+urgent.moduleLabel,
+  body:'Ett möjligt repetitionsbehov inom '+urgent.moduleLabel.toLowerCase()+'. '+urgent.tip+' Föreslå en NY uppgift; samma frågas återförsök räcker inte för en säker bedömning.',
+  toStudent:'Du tog dig vidare i några uppgifter. Prova gärna ett nytt exempel och visa hur du tänker.'};
+ const mathPending=arr(s?.math?.needsSupport),vocabPending=arr(s?.vocabulary?.pending);
+ if(mathPending.length&&vocabPending.length)return {state:'limited',title:'Välj ett nytt kort pass',body:'Både matte- och ordhistorik innehåller äldre repetitionsförslag utan tillräcklig jämförbarhet. Prova nya uppgifter och välj sedan efter aktuellt resultat.',toStudent:null};
+ if(mathPending.length)return {state:'practice',title:'Nästa steg i matematik',body:'Öva mer på '+String(mathPending[0].title||'ett påbörjat mattemoment')+' med ett exempel och sedan ett nytt självständigt försök.',toStudent:'Välj ett nytt exempel och förklara varför metoden fungerar.'};
+ if(vocabPending.length)return {state:'practice',title:'Repetera ord',body:'Sparad ordhistorik visar ett område att pröva med nya ord eller nya meningar.',toStudent:'Använd några ord i egna meningar och förklara varför de passar.'};
+ if(evidence?.uniqueQuestions>=3&&evidence.firstCorrect===evidence.uniqueQuestions)return {
+  state:'positive',title:'Bra resultat i flera olika uppgifter',
+  body:'Minst tre olika registrerade frågor har bedömts rätt vid första försöket. Det är ett positivt tecken men inte ett bevis för självständig eller varaktig behärskning.',
+  toStudent:'Bra jobbat med de senaste uppgifterna. Testa nu något nytt och berätta varför ditt svar stämmer.'};
+ return {state:'limited',title:'Fler observationer behövs',body:'Det finns för få detaljerade, aktuella och jämförbara rättbedömningar för att prioritera en specifik kunskapslucka. Öppna svar kan vara värdefulla även när de inte kan poängsättas automatiskt.',toStudent:null};
 }
 function summary(g,d,learnerId){
  try{
@@ -64,7 +63,7 @@ function byGrade(g,d){
  const learnerId=selected?.learner_id;
  const rows=d.rows.filter(x=>learnerId&&x.learner_id===learnerId&&x.grade===g);
  const events=d.attempts.filter(x=>learnerId&&x.learner_id===learnerId&&x.grade===g);
- const latest=rows.reduce((t,x)=>Date.parse(x.updated_at||0)>Date.parse(t||0)?x.updated_at:t,null);
+ const latest=[...rows.map(x=>x.updated_at),...events.map(x=>x.received_at||x.answered_at)].filter(t=>t&&Number.isFinite(Date.parse(t))).sort((a,b)=>Date.parse(b)-Date.parse(a))[0]||null;
  return {exists:!!selected,learnerId,learnerCount:links.length,learnerIndex:selected?links.indexOf(selected)+1:0,links,rows,events,latest,summary:selected?summary(g,d,learnerId):null};
 }
 function meter(labelText,n,total,sub,present=true){
