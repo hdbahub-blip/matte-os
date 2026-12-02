@@ -78,8 +78,40 @@
   root.MOWayfind = Object.freeze({ subject, apply, grade, svg });
   apply();
   new MutationObserver(apply).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-profile', 'data-exam-grade'] });
-  function watch() { decorate(); new MutationObserver(decorate).observe(document.body, { childList: true, subtree: true }); }
+  function syncNotice() {
+    // A generic "autosave" promise is not a cloud receipt. Every learner area
+    // discloses queued changes without resetting a live answer or exercise.
+    const S=root.MO_STUDY,profile=S?.profile?.()||S?.offlineProfile?.(),info=S?.info?.();
+    const old=document.getElementById('mo-sync-alert');
+    const onAccount=/\/study\/?(?:index\.html)?$/.test(root.location.pathname);
+    const total=Math.max(0,Number(info?.waiting)||0);
+    const broken=['queue-full','storage-full'].includes(info?.status);
+    if(profile?.role!=='learner'||onAccount||(!total&&!broken)){
+      if(old)old.remove();return;
+    }
+    const main=document.querySelector('#app > main, #main, main');
+    if(!main||!main.isConnected)return;
+    const message=broken
+      ? 'Synken har stoppats. Kontrollera lokalt lagringsutrymme och säkerhetskopiera arbetet innan enhetsbyte.'
+      : total+' ändringar väntar på molnsynk. De har inte bekräftats uppladdade.'+(info?.network===false?' Du är offline.':'');
+    const href=/\/(?:lara|prov|foralder|studera|tillsammans|smart|tabell|affischer)\//.test(root.location.pathname)?'../study/':'study/';
+    let el=old;
+    if(!el){
+      el=document.createElement('p');el.id='mo-sync-alert';el.className='mo-sync-alert';el.setAttribute('role','status');
+      el.setAttribute('aria-live','polite');
+      const content=document.createElement('span');content.className='mo-sync-copy';el.appendChild(content);
+      const link=document.createElement('a');link.textContent='Visa synkstatus';link.href=href;el.appendChild(link);
+      main.insertBefore(el,main.firstChild);
+    }else if(el.parentElement!==main)main.insertBefore(el,main.firstChild);
+    const text=el.querySelector('.mo-sync-copy');
+    if(text&&text.textContent!==message)text.textContent=message;
+  }
+  function watch() {
+    decorate();syncNotice();
+    new MutationObserver(()=>{decorate();syncNotice()}).observe(document.body,{childList:true,subtree:true});
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else if (document.body) watch();
+  root.addEventListener('matte-study-status',syncNotice);
   root.addEventListener('hashchange', apply);
   root.addEventListener('popstate', apply);
 })(typeof window !== 'undefined' ? window : globalThis);
