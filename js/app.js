@@ -134,7 +134,20 @@
           <button class="btn block" data-a="nav" data-h="#/l/${pausedSkill.id}/${pausedStep}">Fortsätt · steg ${pausedStep} av 3</button>
         </div></div>`
       : '';
-    const recommendedHero=resumeOutside?hero.replace('class="card hero"','class="card suggested"'):hero;
+    // The paused lesson was calculated previously but never rendered.
+    // Exactly one primary next action: resume first; otherwise a fresh subject
+    // need; otherwise the ordinary maths plan. No competing hero stacks.
+    let crossAdvice=null;
+    try{
+      const study=window.MO_STUDY,model=window.MO_PARENT_MODEL,helper=window.MO_LEARNER_FEEDBACK;
+      if(signedLearner()&&study?.canWriteLocal?.()===true&&model?.readLocal&&helper?.assess)
+        crossAdvice=helper.assess(model.readLocal(p,localStorage));
+    }catch{crossAdvice=null;}
+    const deep=new Set(['../lara/#/studio/sv','../lara/#/studio/en','../lara/#/texter/sv','../lara/#/texter/en','../lara/#/ord/sv','../lara/#/ord/en','../lara/#/spel']);
+    const crossHref=crossAdvice?.state==='practice'&&deep.has(crossAdvice.href)?crossAdvice.href.slice(3):null;
+    const crossArea=/\/en(?:$|\/)/.test(crossHref||'')?'Engelska':/\/sv(?:$|\/)/.test(crossHref||'')?'Svenska':'Språk och ord';
+    const crossHero=crossHref?'<div class="card hero mo-cross-hero"><div class="hero-body"><p class="eyebrow">Aktuellt nästa steg · '+crossArea+'</p><h2>'+esc(crossAdvice.title)+'</h2><p class="mut small">'+esc(crossAdvice.tip)+'</p><a class="btn block" href="'+esc(crossHref)+'">Öppna övningen</a></div></div>':'';
+    const chosenHero=resumeOutside||crossHero||hero;
     const guidance=window.MO_LEARN_INSIGHTS?.forStudent(pr.attempts,E.SKILLS);
     const guidanceCard=guidance?.state==='practice'&&guidance.skillId&&E.SKILLS[guidance.skillId]
       ? `<aside class="mo-study-nudge" aria-label="Personlig repetition"><div><span class="mo-nudge-label">DITT FOKUS JUST NU</span><strong>${esc(guidance.title)}</strong><p>${esc(guidance.body)}</p></div><button type="button" class="btn sm ghost" data-a="${['f8-expressions','f8-equations'].includes(guidance.skillId)?'startMicro':'startTrain'}" data-sid="${esc(guidance.skillId)}">${['f8-expressions','f8-equations'].includes(guidance.skillId)?'Prova 2 nya':'Öva momentet'}</button></aside>` : '';
@@ -142,7 +155,7 @@
       <p class="ux-kicker">Årskurs ${p==="grade8"?"8":"9"} · ${signedLearner()?"Elevkonto":"Utan konto"}</p>
       <h1>${nm ? `Hej, ${esc(nm)}!` : "Vad vill du göra?"}</h1>
       <p class="ux-intro">Välj ett ämne och börja direkt.</p>
-      <div class="mo-home-next">${recommendedHero}${guidanceCard}</div>
+      <div class="mo-home-next">${chosenHero}${resumeOutside&&crossHero?crossHero.replace('class="card hero"','class="card suggested"'):''}${crossHero?'':guidanceCard}</div>
       <div class="ux-tiles">
         <button class="ux-tile ux-math" data-a="nav" data-h="#/trana"><span class="ux-tile-mark" aria-hidden="true">∑</span><strong>Matte</strong><small>Träna och få hjälp</small></button>
         <a class="ux-tile ux-swedish" href="lara/#/studio/sv"><span class="ux-tile-mark" aria-hidden="true">S</span><strong>Svenska</strong><small>Läs och öva</small></a>
