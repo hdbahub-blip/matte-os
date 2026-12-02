@@ -42,6 +42,7 @@ jobs:
           node tests/speaking-wordboost-qa.js
           node tests/platform-ux-qa.js
           node tests/omnisurface-coverage-qa.js
+          node tests/omnisurface-asset-qa.js
           node tests/wayfind-route-qa.js
           node --check tests/platform-ux-e2e.js
           node --check tillsammans/english-context.js
