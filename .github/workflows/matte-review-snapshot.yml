@@ -1,0 +1,32 @@
+name: Matte OS inspectable source bundle
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-bundle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout exactly the PR head under review
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Archive tracked repository files only (no .git, no CI secrets)
+        run: |
+          git archive --format=tar.gz -o matte-os-source-pr.tar.gz HEAD
+          sha256sum matte-os-source-pr.tar.gz > matte-os-source-pr.sha256
+          echo "HEAD: $(git rev-parse HEAD)"
+      - name: Save reproducible source snapshot for independent review
+        uses: actions/upload-artifact@v4
+        with:
+          name: matte-os-source-pr
+          path: |
+            matte-os-source-pr.tar.gz
+            matte-os-source-pr.sha256
+          if-no-files-found: error
+          retention-days: 7
