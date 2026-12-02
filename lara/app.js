@@ -209,7 +209,7 @@ document.addEventListener('change',e=>{if(e.target.name==='answer')ui.answer=e.t
   if(!save()){state=before;toast('Kunde inte återställa på den här enheten.');return;}if(obj.sprak)window.MO_WORKSHOP?.importData?.(obj.sprak);if(obj.ordlek)window.MO_ORDLEK?.importData?.(obj.ordlek);ui.pickProfile=false;toast('Lärandeframstegen återställda. Kontrollera att rätt elev är vald.');}).catch(()=>toast('Filen kunde inte läsas.'));}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.pickProfile){ui.pickProfile=false;render();}});
 window.addEventListener('hashchange',render);
-let displayedLearner='';window.addEventListener('matte-study-status',()=>{const p=window.MO_STUDY?.profile?.();const next=(p?.role==='learner'?p.user_id+':'+p.grade:'')+'|'+String(window.MO_STUDY?.info?.()?.status||'');if(next!==displayedLearner){displayedLearner=next;render();}});
+let displayedLearner='';window.addEventListener('matte-study-status',()=>{const p=window.MO_STUDY?.profile?.();const status=window.MO_STUDY?.info?.()?.status||'';const gate=['workspace-blocked','workspace-changed','grade-mismatch'].includes(status)?status:'ready';const next=(p?.role==='learner'?p.user_id+':'+p.grade:'')+'|'+gate+'|'+(window.MO_STUDY?.needsAccountCheck?.()?'check':'ok');if(next!==displayedLearner){displayedLearner=next;render();}});
 window.addEventListener('beforeunload',()=>{if('speechSynthesis'in window)window.speechSynthesis.cancel();});
 window.MOL_RENDER=render;window.MOL_ACTIVE=active;window.MOL_DEBUG={getState:()=>structuredClone(state),getUi:()=>structuredClone(ui)};
 render();
