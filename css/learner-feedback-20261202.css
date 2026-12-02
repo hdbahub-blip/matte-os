@@ -1,0 +1,29 @@
+/* Matte OS learner-first feedback candidate. Loaded last; changes no grades or auth. */
+.mo-home-next{display:grid;gap:12px;margin:12px 0 18px}
+.mo-home-next>.card{margin:0;box-shadow:0 12px 36px rgba(14,32,63,.07)}
+.mo-study-nudge{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:17px 19px;border:1px solid color-mix(in srgb,var(--wf,#435aa6) 25%,transparent);border-radius:20px;background:color-mix(in srgb,var(--wf,#435aa6) 7%,var(--card,#fff));color:inherit}
+.mo-study-nudge>div{flex:1;min-width:0}
+.mo-nudge-label{display:block;font-size:.68rem;letter-spacing:.11em;font-weight:850;color:var(--wf,#435aa6);margin-bottom:5px}
+.mo-study-nudge strong{display:block;font-size:1.04rem;line-height:1.3}
+.mo-study-nudge p{font-size:.92rem;line-height:1.5;margin:6px 0 0;color:var(--muted,#5b6573)}
+.mo-study-nudge button{flex:none;white-space:nowrap}
+.mo-evidence{margin:18px 0;padding:20px}
+.mo-evidence-numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:16px 0}
+.mo-evidence-numbers span{display:flex;flex-direction:column;gap:4px;padding:13px;border:1px solid rgba(100,110,130,.18);border-radius:15px;min-width:0}
+.mo-evidence-numbers b{font-size:clamp(1.25rem,3vw,2rem);font-variant-numeric:tabular-nums}
+.mo-evidence-numbers small{font-size:.78rem;line-height:1.35}
+.mo-evidence-focus{display:grid;gap:10px;margin-top:12px}
+.mo-evidence-focus h4{margin:0}
+.mo-evidence-item{border-top:1px solid rgba(100,110,130,.16);padding-top:12px}
+.mo-evidence-item p{margin:4px 0}
+.mo-evidence-item small{display:block;line-height:1.45;opacity:.78}
+.mo-evidence-item details{margin-top:8px}
+.mo-work{border:1px solid rgba(102,110,134,.22);border-radius:15px;padding:12px 14px;margin-top:14px}
+.mo-work summary{cursor:pointer;font-size:.93rem;font-weight:700}
+.mo-work-fields{display:grid;gap:11px;padding-top:13px}
+.mo-work-fields label{display:grid;gap:5px;font-weight:650;font-size:.86rem}
+.mo-work-fields input{width:100%;min-height:44px;font:inherit;border:1px solid rgba(102,110,134,.4);border-radius:10px;padding:9px 11px;background:var(--card,#fff);color:inherit}
+.mo-work-fields p{font-size:.81rem;opacity:.75;margin:0}
+.mo-step-result{margin:9px 0 0;font-weight:650}
+@media(max-width:540px){.mo-study-nudge{align-items:stretch;flex-direction:column;gap:10px}.mo-study-nudge button{align-self:flex-start}.mo-evidence{padding:15px}.mo-evidence-numbers small{font-size:.71rem}}
+@media(prefers-reduced-motion:reduce){.mo-home-next *, .mo-study-nudge *{animation:none!important;transition:none!important}}
