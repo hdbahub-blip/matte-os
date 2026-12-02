@@ -1,0 +1,44 @@
+/* Matte OS: evidence/step feedback regression, synthetic data only. node tests/learning-insights-qa.js */
+'use strict';
+const assert=require('node:assert/strict');
+const insights=require('../js/learning-insights.js');
+const steps=require('../js/step-coach.js');
+const engine=require('../js/engine.js');
+const parent=require('../foralder/model.js');
+const now=Date.now(),date=t=>new Date(t).toISOString();
+function evt(qid,ok,delta,working){return {module:'math',question_id:qid,question_text:'Lös 2(x+3)=16.',is_correct:ok,answered_at:date(now+delta),context:{working:working||[]}};}
+const events=[evt('f8-equations:p2',false,-5000,['2x+3=16']),evt('f8-equations:p2',false,-4000),evt('f8-equations:p2',true,-1000,['2x+6=16','2x=10']),evt('f8-equations:p0',true,-1500)];
+const r=insights.forMentor(events,now);
+assert.equal(r.records,4);assert.equal(r.uniqueQuestions,2);
+assert.equal(r.firstCorrect,1);assert.equal(r.lastCorrect,2);
+assert.equal(r.priorities.length,1);assert.equal(r.priorities[0].wrong,2);
+assert.deepEqual(r.priorities[0].working,['2x+6=16','2x=10']);
+const local=[{s:'f8-equations',x:'p2',ok:true,first:false,w:2,m:'solo',t:now}];
+const student=insights.forStudent(local,{'f8-equations':{title:'Ekvationer'}},now);
+assert.equal(student.state,'practice');assert.equal(student.skillId,'f8-equations');
+assert.equal(insights.forStudent([],{},now).state,'empty');
+const fixtures=[
+ ['Lös 2(x+3)=16.',['2x+6=16','2x=10','x=5'],'consistent'],
+ ['Lös 2(x+3)=16.',['2x+3=16'],'deviation'],
+ ['Lös x/3+4=10.',['x/3=6','x=18'],'consistent'],
+ ['Lös x/3+4=10.',['x/3=8'],'deviation'],
+ ['Lös 7-2x=1.',['-2x=-6','x=3'],'consistent'],
+ ['Förenkla 6x-2x+5-3.',['4x+2'],'consistent'],
+ ['Förenkla 6x-2x+5-3.',['8x+2'],'deviation'],
+ ['Förenkla 2x+3x.',['5x²'],'unknown'],
+ ['Lös 4x+7=31.',['4x=24','x=6'],'consistent']
+];for(const [q,work,want] of fixtures)assert.equal(steps.inspect(q,work).status,want,q);
+assert.equal(steps.inspect('Lös 2x=8.',[]).status,'empty');
+// Mastery cannot be earned from the same question repeated or just one short session.
+const p=engine.prof('grade8');
+function a(x,offset,first=true,m='train'){return {s:'f8-equations',x,t:now+offset,ok:true,first,h:0,sol:false,m};}
+p.attempts=[a('p0',-1000),a('p0',-900),a('p0',-800),a('p0',-700)];
+assert.equal(engine.level('grade8','f8-equations'),2);
+p.attempts=[a('p0',-5000),a('p1',-4000),a('p2',-3000),a('p3',-2000)];
+assert.equal(engine.level('grade8','f8-equations'),3);
+p.attempts=[a('p0',-26*3600000),a('p1',-25*3600000),a('p2',-24*3600000),a('p3',-1000),a('p4',-500)];
+assert.equal(engine.level('grade8','f8-equations'),4);
+// Parent compact records retain question keys, and level calculation agrees after spaced evidence.
+const compact=parent.compactModule('math',{profiles:{grade8:{attempts:p.attempts,lessons:{},tests:[],tables:{}}}},'grade8');
+assert.equal(compact.attempts.length,5);assert.equal(compact.attempts[0].x,'p0');
+console.log('learning-insights QA: PASS',fixtures.length,'algebra cases, unique-answer/retry and mastery checks');
