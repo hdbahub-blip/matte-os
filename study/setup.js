@@ -34,7 +34,7 @@ function learnerProgressNote(g){
   // This account page intentionally does not download the full curriculum.
   const advice=F.assess(M.readLocal(g,localStorage));
   if(!advice)return '';
-  const safeLinks=['../#/trana','../lara/#/studio/sv','../lara/#/studio/en','../lara/#/spel'];
+  const safeLinks=['../#/trana','../lara/#/studio/sv','../lara/#/studio/en','../lara/#/spel','../lara/#/texter/sv','../lara/#/texter/en','../lara/#/ord/sv','../lara/#/ord/en'];
   const href=safeLinks.includes(advice.href)?advice.href:'../#/trana';
   return '<section class="study-personal-feedback"><strong>Mitt nästa steg · Mina sparade övningar</strong><h2>'+esc(advice.title)+'</h2><p>'+esc(advice.tip)+'</p>'+
    '<a class="btn secondary" href="'+href+'">Öva nu</a><small>Bygger endast på dina sparade försök på den här enheten. Inte ett betyg, en diagnos eller ett meddelande från mentorn.</small></section>';
