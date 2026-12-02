@@ -28,12 +28,12 @@ function compactModule(section,value,grade){
  }
  case 'learning':{
   const src=value.profiles?p:value;
-  return {attempts:arr(src.attempts).slice(-1500).map(a=>({lesson:ident(a?.lesson),at:time(a?.at),mode:text(a?.mode,10),ok:a?.ok===true,help:a?.help===true})).filter(a=>a.lesson&&a.at),
+  return {attempts:arr(src.attempts).slice(-1500).map(a=>({lesson:ident(a?.lesson),at:time(a?.at),mode:text(a?.mode,10),ok:a?.mode==='self'?null:typeof a?.ok==='boolean'?a.ok:null,help:a?.help===true})).filter(a=>a.lesson&&a.at),
    baseline:Object.fromEntries(Object.entries(obj(src.baseline)).slice(0,100).filter(([k,v])=>ident(k)&&typeof v==='boolean'))};
  }
  case 'reading':{
   const src=value.profiles?p:value;
-  return {tasks:copiedMap(src.tasks,1500,x=>({at:time(x.at),ok:x.ok===true,lastOk:x.lastOk===true,help:x.help===true,self:limited(x.self,20),n:limited(x.n,99)})),
+  return {tasks:copiedMap(src.tasks,1500,x=>({at:time(x.at),ok:typeof x.ok==='boolean'?x.ok:null,lastOk:typeof x.lastOk==='boolean'?x.lastOk:null,help:x.help===true,self:limited(x.self,20),n:limited(x.n,99)})),
    texts:copiedMap(src.texts,140,x=>({started:time(x.started),done:time(x.done),pair:limited(x.pair,999)}))};
  }
  case 'vocab':{
@@ -129,7 +129,7 @@ function mathLevel(attempts){
  return 1;
 }
 function studyLevel(attempts,now){
- const correct=attempts.filter(a=>a.ok),solo=correct.filter(a=>!a.help);
+ const correct=attempts.filter(a=>a.mode!=='self'&&a.ok===true),solo=correct.filter(a=>!a.help);
  if(!correct.length)return attempts.length?1:0;
  if(!solo.length)return 1;
  const days=[...new Set(solo.map(x=>Math.floor(x.at/86400000)))];
