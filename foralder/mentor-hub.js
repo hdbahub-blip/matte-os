@@ -102,6 +102,8 @@ function studentOverview(g,d){
  if(!x.exists)return '<section class="mh-paper"><h2>Ingen elev kopplad till '+label(g)+'</h2><p>Kontrollera en befintlig inbjudan eller kontokoppling.</p></section>';
  if(!s)return '<section class="mh-paper"><h2>Underlaget kunde inte sammanställas</h2><p>Kontrollera anslutningen och källorna.</p></section>';
  const hint=recommendation(s,x.events,x.latest);
+ const evidence=root.MO_LEARN_INSIGHTS?.forMentor(x.events);
+ const evidenceHtml=evidence?.state==='ready'?'<section class="mh-paper mo-evidence"><span class="mh-kicker">Faktiska svar · senaste 14 dagarna</span><h3>Första försöket jämfört med sista</h3><div class="mo-evidence-numbers"><span><b>'+evidence.uniqueQuestions+'</b><small>Olika frågor</small></span><span><b>'+evidence.firstCorrect+'</b><small>Rätt direkt</small></span><span><b>'+evidence.lastCorrect+'</b><small>Rätt senast</small></span></div><p>'+esc(evidence.body)+'</p>'+(evidence.priorities.length?'<div class="mo-evidence-focus"><h4>Förslag på fokus</h4>'+evidence.priorities.slice(0,2).map(p=>'<div class="mo-evidence-item"><strong>'+esc(p.focus)+'</strong><p>'+esc(p.tip)+'</p><small>'+p.tries+' inskickningar på samma fråga; '+p.wrong+' felaktiga försök. '+(p.lastCorrect?'Senast rätt.':'Senast fel.')+'</small>'+(p.working.length?'<details><summary>Registrerade mellanled</summary><ol>'+p.working.map(w=>'<li>'+esc(w)+'</li>').join('')+'</ol></details>':'')+'</div>').join('')+'</div>':'')+'</section>':'';
  return '<div class="mh-student-focus"><div><span class="mh-kicker">'+label(g)+' · levande underlag</span><h2>Det här har registrerats</h2><p>Senaste sparade data: '+fmt(x.latest)+'. Äldre eller lokalt osynkade uppgifter ingår inte.</p></div>'+
  '<button class="mh-secondary" type="button" data-mh="tab" data-tab="pupil">Se elevens innehållsspegel</button></div>'+
  '<div class="mh-metrics">'+meter('Mattemoment påbörjade',s.math.started,s.math.total,'',s.math.present)+
@@ -111,6 +113,7 @@ function studentOverview(g,d){
  '<section class="mh-insight"><span class="mh-kicker">Pedagogiskt nästa steg · '+(hint.state==='stale'?'äldre underlag':'registrerat underlag')+'</span>'+
  '<h3>'+esc(hint.title)+'</h3><p>'+esc(hint.body)+'</p>'+
  (hint.toStudent?'<div class="mh-feedback"><strong>Feedbackutkast för eleven</strong><p>'+esc(hint.toStudent)+'</p><button class="mh-secondary" type="button" data-mh="copy-feedback">Kopiera text</button><small>Utkastet är inte skickat till eleven.</small></div>':'')+'</section>'+
+ evidenceHtml+
  activityPanel(g,s,x.latest)+
  '<div class="mh-two"><section class="mh-paper"><h3>Att följa upp</h3>'+
  (arr(s.math.needsSupport).length?'<p>'+arr(s.math.needsSupport).slice(0,3).map(v=>esc(v.title)).join(' · ')+'</p>':'<p class="mh-muted">Inga säkra individuella svagheter kan fastställas från registrerade mattemoment.</p>')+
