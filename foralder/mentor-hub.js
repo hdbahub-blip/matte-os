@@ -135,6 +135,7 @@ function archived(g,d){
  '<div class="mh-answer-body">'+(a.passage_text?'<details><summary>Visa lästext</summary><p class="mh-copy">'+esc(a.passage_text)+'</p></details>':'')+
  '<h4>Fråga</h4><p class="mh-copy">'+esc(a.question_text||'Endast fråge-ID sparat: '+(a.question_id||''))+'</p>'+
  '<h4>Elevens inskickade svar</h4><p class="mh-student-answer">'+esc(value(a.answer?.value===undefined?a.answer:a.answer.value))+'</p>'+
+ (a.module==='math'&&arr(a.context?.working).some(x=>typeof x==='string'&&x.trim())?'<div class="mo-evidence-item"><h4>Elevens frivilliga mellanled</h4><ol>'+arr(a.context.working).filter(x=>typeof x==='string'&&x.trim()).slice(0,3).map(x=>'<li>'+esc(x.slice(0,140))+'</li>').join('')+'</ol><small>Dessa mellanled är självrapporterade och kan behöva granskas.</small></div>':'')+
  (a.solution_text?'<details><summary>Facit och bedömningsstöd</summary><p class="mh-copy">'+esc(a.solution_text)+'</p></details>':'<p class="mh-muted">Inget facit sparat för just denna händelse.</p>')+
  '<p class="mh-muted">'+(a.help_used?'Ledtråd registrerad':'Ingen ledtråd registrerad')+' · Bara inlämnade svar, aldrig osparade utkast</p></div></details>').join('');
  return '<section class="mh-paper"><span class="mh-kicker">Arkiv · '+label(g)+'</span><h2>Frågor, val och skrivna svar</h2>'+
