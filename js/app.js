@@ -137,7 +137,7 @@
     const recommendedHero=resumeOutside?hero.replace('class="card hero"','class="card suggested"'):hero;
     const guidance=window.MO_LEARN_INSIGHTS?.forStudent(pr.attempts,E.SKILLS);
     const guidanceCard=guidance?.state==='practice'&&guidance.skillId&&E.SKILLS[guidance.skillId]
-      ? `<aside class="mo-study-nudge" aria-label="Personlig repetition"><div><span class="mo-nudge-label">DITT FOKUS JUST NU</span><strong>${esc(guidance.title)}</strong><p>${esc(guidance.body)}</p></div><button type="button" class="btn sm ghost" data-a="startMicro" data-sid="${esc(guidance.skillId)}">Prova 2 nya</button></aside>` : '';
+      ? `<aside class="mo-study-nudge" aria-label="Personlig repetition"><div><span class="mo-nudge-label">DITT FOKUS JUST NU</span><strong>${esc(guidance.title)}</strong><p>${esc(guidance.body)}</p></div><button type="button" class="btn sm ghost" data-a="${['f8-expressions','f8-equations'].includes(guidance.skillId)?'startMicro':'startTrain'}" data-sid="${esc(guidance.skillId)}">${['f8-expressions','f8-equations'].includes(guidance.skillId)?'Prova 2 nya':'Öva momentet'}</button></aside>` : '';
     return shell(`<section class="ux-landing" aria-label="Välj vad du vill studera">
       <p class="ux-kicker">Årskurs ${p==="grade8"?"8":"9"} · ${signedLearner()?"Elevkonto":"Utan konto"}</p>
       <h1>${nm ? `Hej, ${esc(nm)}!` : "Vad vill du göra?"}</h1>
