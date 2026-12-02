@@ -7,3 +7,11 @@
 .study-personal-feedback{margin:17px 0 23px;padding:22px;border-radius:17px;background:linear-gradient(125deg,#eaf5f3,#f5f4fc);border:1px solid #c7dddd;color:#28434b}
 .study-personal-feedback>strong{font-size:.77rem;letter-spacing:.05em;color:#356a70}.study-personal-feedback h2{margin:8px 0;font-size:1.28rem;color:#204a56}.study-personal-feedback p{line-height:1.6}.study-personal-feedback small{color:#4d656c;font-size:.75rem}
 html[data-mode=dark] .study-personal-feedback{background:#203a43;border-color:#48737b;color:#e8f4f4}html[data-mode=dark] .study-personal-feedback h2{color:#eefafa}html[data-mode=dark] .study-personal-feedback>strong,html[data-mode=dark] .study-personal-feedback small{color:#b6dbdc}
+
+/* Reliable save state is visible, not implied by a generic "autosave" promise. */
+.study-autosave{font-size:.875rem;line-height:1.55;border:1px solid var(--cl-line,#dce5ef);background:var(--cl-paper,var(--paper,#fff));border-radius:14px;padding:12px 15px;margin:12px 0 16px}
+.study-autosave[data-sync-state="waiting"]{border-left:4px solid #98671a;background:color-mix(in srgb,#d9a14d 9%,var(--cl-paper,var(--paper,#fff)));color:var(--cl-ink,var(--ink,#24334a))}
+.study-autosave[data-sync-state="synced"]{border-left:4px solid #29765b}
+.study-autosave[data-sync-state="checking"]{border-left:4px solid #577aa6}
+html[data-mode="dark"] .study-autosave[data-sync-state="waiting"]{border-left-color:#e4b974;color:var(--cl-ink,#edf3fc)}
+@media(forced-colors:active){.study-autosave{border:2px solid CanvasText}}
