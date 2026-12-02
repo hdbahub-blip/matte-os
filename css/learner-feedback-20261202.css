@@ -33,3 +33,10 @@
 .mo-micro-input{min-height:54px;width:100%;border:1.5px solid rgba(100,110,130,.45);border-radius:14px;padding:12px 16px;font:inherit;background:var(--card,#fff);color:inherit}
 .mo-micro-end{max-width:520px;margin:25px auto}
 @media(prefers-reduced-motion:reduce){.mo-home-next *, .mo-study-nudge *{animation:none!important;transition:none!important}}
+
+/* Additional linked pupils are selected explicitly; no grade-level data mixing. */
+.mh-learner-select{margin:0 0 16px}
+.mh-learner-options{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.mh-learner-options button{min-height:44px;padding:8px 18px;font:inherit;font-weight:750;border:1px solid currentColor;border-radius:12px;cursor:pointer;background:transparent;color:inherit}
+.mh-learner-options button[aria-pressed="true"]{background:var(--wf,#435aa6);color:#fff;border-color:transparent}
+.mh-learner-options button:focus-visible{outline:3px solid #6b92cf;outline-offset:3px}
