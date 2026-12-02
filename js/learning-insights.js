@@ -29,13 +29,36 @@ function forStudent(attempts,skills,now=Date.now()){
  const top=ranked[0],name=short(obj(skills)[top.id]?.title||'det här momentet',90);
  return {state:'practice',title:'Ett smart nästa steg',body:'Du fick rätt till slut, men några frågor i '+name+' behövde mer än ett försök. Testa en ny liknande uppgift i lugnt tempo.',skillId:top.id,uniqueQuestions:top.count,reviewQuestions:top.needs};
 }
+const MODULES=Object.freeze({
+ math:['Matematik','Pröva en ny uppgift med samma regel och be eleven visa metoden.'],
+ reading:['Läsförståelse','Be eleven peka ut meningar som stöder svaret och förklara varför.'],
+ vocab:['Ordträning','Pröva ordet i en egen mening eller en annan kort kontext.'],
+ learning:['Språklektioner','Be eleven ge ett självständigt exempel och förklara sitt resonemang.'],
+ memory:['Minnesknep','Gör ett nytt, kort återtest efter ett tidsavstånd.'],
+ exam:['Prov','Träna nya uppgifter inom samma område utan tidspress.']
+});
 function forMentor(events,now=Date.now()){
- const valid=arr(events).filter(e=>e&&e.module==='math'&&typeof e.question_id==='string'&&typeof e.is_correct==='boolean'&&time(e.answered_at)&&now-time(e.answered_at)<=14*86400000).sort((a,b)=>time(a.answered_at)-time(b.answered_at));
- const groups=new Map();for(const e of valid){const g=groups.get(e.question_id)||[];g.push(e);groups.set(e.question_id,g)}
- const scored=[...groups.entries()].map(([qid,v])=>{const first=v[0],last=v[v.length-1],wrong=v.filter(x=>!x.is_correct).length,flag=FOCUS[qid];return {questionId:qid,question:short(first.question_text,180),focus:flag?flag[0]:'En tidigare svår uppgift',tip:flag?flag[1]:'Be eleven visa mellanled på en ny, liknande uppgift.',firstCorrect:first.is_correct,lastCorrect:last.is_correct,wrong,tries:v.length,working:arr(last.context?.working).map(x=>short(x,140)).slice(0,3)}});
- const priority=scored.filter(x=>!x.firstCorrect).sort((a,b)=>b.wrong-a.wrong||Number(a.lastCorrect)-Number(b.lastCorrect));
+ // Treat a self-rated or unrated answer as unknown, not as objectively wrong.
+ const valid=arr(events).filter(e=>e&&MODULES[e.module]&&typeof e.question_id==='string'&&e.question_id.length>0&&typeof e.is_correct==='boolean'&&time(e.answered_at)&&time(e.answered_at)<=now+86400000&&now-time(e.answered_at)<=14*86400000).sort((a,b)=>time(a.answered_at)-time(b.answered_at));
+ // Identical question IDs in different modules are different questions.
+ const groups=new Map();for(const e of valid){const key=e.module+'\u0000'+e.question_id,g=groups.get(key)||[];g.push(e);groups.set(key,g)}
+ const scored=[...groups.values()].map(v=>{
+  const first=v[0],last=v[v.length-1],wrong=v.filter(x=>!x.is_correct).length,module=first.module;
+  const flag=module==='math'?FOCUS[first.question_id]:null,label=MODULES[module];
+  return {module,moduleLabel:label[0],questionId:first.question_id,question:short(first.question_text,180),
+   focus:flag?flag[0]:label[0]+' · uppgift att följa upp',tip:flag?flag[1]:label[1],
+   firstCorrect:first.is_correct,lastCorrect:last.is_correct,wrong,tries:v.length,
+   latest:time(last.answered_at),working:module==='math'?arr(last.context?.working).filter(x=>typeof x==='string').map(x=>short(x,140)).slice(0,3):[]};
+ });
+ const byModule=new Map();
+ for(const x of scored){const m=byModule.get(x.module)||{id:x.module,label:x.moduleLabel,uniqueQuestions:0,firstCorrect:0,lastCorrect:0,needsReview:0};
+  m.uniqueQuestions++;if(x.firstCorrect)m.firstCorrect++;if(x.lastCorrect)m.lastCorrect++;if(!x.firstCorrect)m.needsReview++;byModule.set(x.module,m)}
+ const modules=[...byModule.values()].sort((a,b)=>a.label.localeCompare(b.label,'sv'));
+ const priority=scored.filter(x=>!x.firstCorrect).sort((a,b)=>Number(a.lastCorrect)-Number(b.lastCorrect)||b.latest-a.latest||b.wrong-a.wrong);
  const firstCorrect=scored.filter(x=>x.firstCorrect).length,lastCorrect=scored.filter(x=>x.lastCorrect).length;
- return {state:groups.size?'ready':'empty',records:valid.length,uniqueQuestions:groups.size,firstCorrect,lastCorrect,priorities:priority.slice(0,3),title:priority.length?'Det här bör repeteras':'Ingen tydlig lucka i dessa svar',body:priority.length?'Följ upp med nya tal och be eleven visa metoden. Många inskickningar på samma fråga räknas inte som nya kunskapsprov.':'Det behövs nya uppgifter och repetition en annan dag innan ett moment kan bedömas som befäst.'};
+ return {state:groups.size?'ready':'empty',records:valid.length,uniqueQuestions:groups.size,firstCorrect,lastCorrect,
+  modules,priorities:priority.slice(0,3),title:priority.length?'Förslag på uppföljning':'Ingen tydlig lucka i registrerade rättbedömningar',
+  body:priority.length?'Varje ämne bedöms för sig. Pröva nya exempel och fråga hur eleven resonerade. Upprepade svar på samma fråga räknas inte som nya kunskapsprov.':'Fler olika uppgifter och senare återtest behövs innan något kan beskrivas som befäst. Öppna svar utan automatisk bedömning ingår inte i dessa siffror.'};
 }
 return Object.freeze({forStudent,forMentor});
 });
