@@ -18,6 +18,7 @@ ok(F.assess(R({math:{attempts:[{s:'f8-a',x:'p0',first:true,t:ago(1),ok:true,h:0}
 ok(F.assess(R({math:{attempts:[{s:'f8-a',t:ago(1),ok:true,h:3},{s:'f8-a',t:ago(1),ok:true,h:0},{s:'f8-a',t:ago(0),ok:true,h:0}]}}),now).state!=='positive','hint use never labelled fully independent');
 ok(F.assess(R({exam:{attempts:[{finishedAt:now,total:10,correct:4}]}}),now).state==='practice','low recorded practice exam suggests practice not diagnosis');
 ok(F.assess(R({learning:{attempts:[{lesson:'sv-x',at:ago(1),ok:false},{lesson:'sv-y',at:now,ok:false},{lesson:'sv-z',at:now,ok:true}]}}),now).state==='practice','learning attempts evaluated without curriculum metadata');
+ok(F.assess(R({learning:{attempts:[{lesson:'sv-x',at:ago(1),ok:false},{lesson:'sv-x',at:now-1000,ok:false},{lesson:'sv-x',at:now,ok:true}]}}),now).state!=='practice','same language lesson corrected later is not a permanent problem');
 
 ok(F.assess(R({math:{attempts:[{s:'f8-a',t:ago(40),ok:false},{s:'f8-a',t:ago(39),ok:false}]},reading:{tasks:{new:{at:now,ok:true,lastOk:true,n:1}}}}),now).state!=='practice','old math errors never overrule fresh reading activity');
 ok(F.assess(R({vocab:{attempts:{'sv:ord:meaning':{n:2,at:ago(35),wrong:3,last:false}}},learning:{attempts:[{lesson:'sv-x',at:now,ok:true}]}}),now).state!=='practice','old vocabulary errors never overrule fresh language activity');
