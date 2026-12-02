@@ -103,6 +103,10 @@ jobs:
           node tests/parent-model-qa.js
           node tests/mentor-hub-qa.js
           node tests/learner-feedback-qa.js
+          node tests/learning-insights-qa.js
+          node --check js/learning-insights.js
+          node --check js/step-coach.js
+          node --check js/targeted-practice.js
           node --check study/learner-feedback.js
           node --check foralder/mentor-hub.js
           node --check study/cloud.js
