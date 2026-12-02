@@ -97,3 +97,17 @@ html[data-mode="dark"]{
  :where(.card,.mh-paper,.ls-feature,.sp-question){box-shadow:none}
  :where(main a){text-decoration:underline}
 }
+
+/* Cross-app cloud outbox disclosure: only visible while actual work is queued. */
+.mo-sync-alert{
+ display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+ margin:8px auto 15px;padding:12px 14px;max-width:100%;
+ font-size:.875rem;line-height:1.55;border:1px solid #c9a465;border-left:4px solid #98671a;
+ border-radius:14px;background:color-mix(in srgb,#eabf77 11%,var(--paper,var(--ui-surface,#fff)));
+ color:var(--ink,var(--ui-text,#253044));
+}
+.mo-sync-alert a{color:inherit;font-weight:800;min-height:44px;display:inline-flex;align-items:center;text-underline-offset:3px}
+.mo-sync-copy{flex:1;min-width:min(100%,180px)}
+html[data-mode="dark"] .mo-sync-alert{border-color:#b58d52;border-left-color:#edc681;background:color-mix(in srgb,#8a632b 20%,var(--paper,#1d2734));color:var(--ink,#f1f3fd)}
+@media(max-width:360px){.mo-sync-alert{padding:10px 12px;gap:6px}}
+@media(forced-colors:active){.mo-sync-alert{border:2px solid CanvasText}}
