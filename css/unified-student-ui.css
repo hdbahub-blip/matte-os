@@ -23,3 +23,77 @@ body{font-feature-settings:"kern";text-rendering:optimizeLegibility}
  :where(button,a,summary,[role="button"]):focus-visible{outline:3px solid Highlight!important}
  :where(.ls-shelf-card,.ls-game-link,.sp-choice,.flow-choice){border:1px solid CanvasText}
 }
+
+
+/* MATTE OS · Unified finish 2026-12-03.
+ * Purpose: one token language across the 15 existing HTML shells, not a second
+ * page layout or new navigation. Low-specificity selectors respect subject CSS.
+ * Contrast and colours on concrete surfaces still require browser acceptance. */
+:root{
+ --mo-radius-control:12px;
+ --mo-radius-card:20px;
+ --mo-line-height-copy:1.55;
+ --mo-space-safe:env(safe-area-inset-bottom,0px);
+ --mo-ring:var(--apex-keyboard-focus);
+ --mo-subject-accent:var(--wf,var(--acc,var(--accent,#734165)));
+ --mo-border-soft:color-mix(in srgb,var(--mo-subject-accent) 15%,#dfe5ee);
+ --mo-surface-shadow:0 12px 30px rgba(27,39,65,.07);
+}
+html[data-palette="grade8"],html[data-profile="grade8"],html[data-theme="navy"]{
+ --mo-ring:#2f67b0;
+ --mo-subject-accent:var(--wf,var(--acc,#2b4d86));
+}
+html[data-palette="grade9"],html[data-profile="grade9"],html[data-theme="burgundy"]{
+ --mo-ring:#914666;
+ --mo-subject-accent:var(--wf,var(--acc,#813456));
+}
+html[data-mode="dark"]{
+ --mo-ring:#c4b8ff;
+ --mo-border-soft:rgba(222,229,247,.22);
+ --mo-surface-shadow:0 16px 38px rgba(0,0,0,.24);
+}
+:where(main,article,section){min-width:0}
+:where(main p,main li,main label,main small){line-height:var(--mo-line-height-copy)}
+:where(main h1,main h2,main h3){text-wrap:balance;letter-spacing:-.02em}
+:where(main h1){line-height:1.13}
+:where(button,a,summary,[role="button"]){-webkit-tap-highlight-color:transparent}
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),select,textarea){
+ border-radius:var(--mo-radius-control);
+ min-height:44px;
+ font-size:max(16px,1em);
+}
+:where(textarea){resize:vertical;min-height:80px}
+:where(.card,.mh-paper,.ls-feature,.ls-shelf-card,.sp-question,.flow-home-choice){
+ border-radius:var(--mo-radius-card);
+}
+:where(.card,.mh-paper,.ls-feature,.ls-shelf-card,.sp-question){
+ box-shadow:var(--mo-surface-shadow);
+}
+:where(.card,.mh-paper,.ls-feature,.ls-shelf-card,.sp-question,.flow-home-choice){
+ background-clip:padding-box;
+}
+:where(.btn,.button,.ls-button,.sp-btn,.ux-tile,.ls-shelf-card,.ls-game-link,.flow-home-choice):focus-visible{
+ outline-color:var(--mo-ring)!important;
+}
+:where(.bottom,.nav,.mo-dock){
+ padding-bottom:max(6px,var(--mo-space-safe));
+}
+:where(.notice,[role="alert"],.sp-feedback,.ls-feedback){
+ overflow-wrap:anywhere;
+}
+@media (hover:hover) and (pointer:fine){
+ :where(.ls-feature,.ls-shelf-card,.sp-choice,.flow-home-choice,.ux-tile,.mh-pupil){
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+ }
+ :where(.ls-feature,.ls-shelf-card,.sp-choice,.flow-home-choice,.ux-tile,.mh-pupil):hover{
+  transform:translateY(-2px);
+ }
+}
+@media (max-width:360px){
+ :where(main,section,article,.card){overflow-wrap:anywhere}
+ :where(.mh-menu nav,.sp-step-actions,.question-nav){min-width:0}
+}
+@media print{
+ :where(.card,.mh-paper,.ls-feature,.sp-question){box-shadow:none}
+ :where(main a){text-decoration:underline}
+}
