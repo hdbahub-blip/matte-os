@@ -14,7 +14,7 @@ const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const arr=x=>Array.isArray(x)?x:[];
 const fmt=t=>{if(!t)return 'Inte synkat';try{const d=new Date(t);return Number.isNaN(d.getTime())?'Okänt':d.toLocaleString('sv-SE',{dateStyle:'medium',timeStyle:'short'});}catch{return 'Okänt';}};
 const percent=(n,d)=>d?Math.round(100*n/d):0;
-const state={tab:'overview',grade:'grade8',subject:'math',book:0,wordPage:0,answerModule:'all',answerPage:0,notice:''};
+const state={tab:'overview',grade:'grade8',learnerId:null,subject:'math',book:0,wordPage:0,answerModule:'all',answerPage:0,notice:''};
 const safety=p=>p?.role==='mentor'&&!!root.MO_STUDY?.info?.()?.connected;
 function live(){
  if(!safety(root.MO_STUDY?.profile?.()))return null;
@@ -51,19 +51,21 @@ function recommendation(s,events,last,now=Date.now()){
  }
  return {state:'limited',title:'Fler observationer behövs',body:'Det finns för få detaljerade, aktuella svar för en säker bedömning av utvecklingen. Fortsätt med korta pass och kontrollera synk.',toStudent:null};
 }
-function summary(g,d){
+function summary(g,d,learnerId){
  try{
-  const report=d.api.reportForGrade(g)||{v:1,grade:g,sections:{}};
-  return d.model.summary(report,d.model.metaFrom(root));
+  const single=d.all.filter(l=>l.grade===g).length===1;
+  const report=d.api.reportForLearner?.(g,learnerId)||(single?d.api.reportForGrade(g):null);
+  return report?d.model.summary(report,d.model.metaFrom(root)):null;
  }catch{return null;}
 }
 function byGrade(g,d){
  const links=d.all.filter(x=>x.grade===g);
- const ids=new Set(links.map(x=>x.learner_id));
- const rows=d.rows.filter(x=>ids.has(x.learner_id));
- const events=d.attempts.filter(x=>ids.has(x.learner_id));
+ const selected=links.find(x=>x.learner_id===state.learnerId)||links[0]||null;
+ const learnerId=selected?.learner_id;
+ const rows=d.rows.filter(x=>learnerId&&x.learner_id===learnerId&&x.grade===g);
+ const events=d.attempts.filter(x=>learnerId&&x.learner_id===learnerId&&x.grade===g);
  const latest=rows.reduce((t,x)=>Date.parse(x.updated_at||0)>Date.parse(t||0)?x.updated_at:t,null);
- return {exists:!!links.length,rows,events,latest,summary:links.length?summary(g,d):null};
+ return {exists:!!selected,learnerId,learnerCount:links.length,learnerIndex:selected?links.indexOf(selected)+1:0,links,rows,events,latest,summary:selected?summary(g,d,learnerId):null};
 }
 function meter(labelText,n,total,sub,present=true){
  if(!present)return '<div class="mh-meter"><div class="mh-meter-head"><span>'+esc(labelText)+'</span><strong>Inga synkade data</strong></div><small>Aktivitet kan finnas på elevens enhet men är inte tillgänglig för denna rapport.</small></div>';
@@ -194,7 +196,8 @@ if(root.document)root.document.addEventListener('click',e=>{
  const b=e.target.closest('[data-mh]');if(!b||!safety(root.MO_STUDY?.profile?.()))return;
  const a=b.dataset.mh;
  if(a==='tab'){state.tab=b.dataset.tab;state.answerPage=0;}
- if(a==='grade'){if(!GRADES.includes(b.dataset.grade))return;state.grade=b.dataset.grade;state.book=0;state.answerPage=0;state.tab='overview';}
+ if(a==='grade'){if(!GRADES.includes(b.dataset.grade))return;state.grade=b.dataset.grade;state.learnerId=null;state.book=0;state.answerPage=0;state.tab='overview';}
+ if(a==='learner'){const d=live();if(!d||!d.all.some(l=>l.grade===state.grade&&l.learner_id===b.dataset.learner))return;state.learnerId=b.dataset.learner;state.answerPage=0;state.book=0;}
  if(a==='subject'){state.subject=b.dataset.subject;state.book=0;}
  if(a==='prev')state.answerPage=Math.max(0,state.answerPage-1);
  if(a==='next')state.answerPage++;
@@ -210,5 +213,5 @@ if(root.document)root.document.addEventListener('change',e=>{
  if(target.dataset.mhFilter==='module'){state.answerModule=target.value;state.answerPage=0;redraw();}
  if(target.dataset.mhFilter==='book'){state.book=Math.max(0,Number(target.value)||0);redraw();}
 });
-return {render,recommendation,age,live,byGrade,state,reset:()=>{state.tab='overview';state.grade='grade8';state.subject='math';state.book=0;state.answerPage=0;}};
+return {render,recommendation,age,live,byGrade,state,reset:()=>{state.tab='overview';state.grade='grade8';state.learnerId=null;state.subject='math';state.book=0;state.answerPage=0;}};
 });
