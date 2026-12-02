@@ -1,6 +1,8 @@
 /* Matte OS: evidence/step feedback regression, synthetic data only. node tests/learning-insights-qa.js */
 'use strict';
 const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const read=path=>fs.readFileSync(require('node:path').join(__dirname,'..',path),'utf8');
 const insights=require('../js/learning-insights.js');
 const steps=require('../js/step-coach.js');
 const targeted=require('../js/targeted-practice.js');
@@ -59,6 +61,15 @@ for(const [id,key] of [['f8-expressions','p0'],['f8-expressions','p3'],['f8-equa
   generated++;
  }
 }
+// Existing offline PWAs must cache the exact new script URLs loaded by their HTML.
+const entry=read('index.html'),rootSW=read('sw.js'),mentorEntry=read('foralder/index.html'),mentorSW=read('foralder/sw.js');
+for(const [file,assets] of [
+ [entry,['js/learning-insights.js?v=0.1.0','js/step-coach.js?v=0.1.0','js/targeted-practice.js?v=0.1.0','js/app.js?v=7.0.9-feedback-candidate','css/learner-feedback-20261202.css?v=0.1.0']],
+ [rootSW,['js/learning-insights.js?v=0.1.0','js/step-coach.js?v=0.1.0','js/targeted-practice.js?v=0.1.0','js/app.js?v=7.0.9-feedback-candidate','css/learner-feedback-20261202.css?v=0.1.0','foralder/mentor-hub.js?v=1.1.0-feedback-candidate']],
+ [mentorEntry,['mentor-hub.js?v=1.1.0-feedback-candidate','js/learning-insights.js?v=0.1.0','css/learner-feedback-20261202.css?v=0.1.0']],
+ [mentorSW,['mentor-hub.js?v=1.1.0-feedback-candidate','js/learning-insights.js?v=0.1.0','css/learner-feedback-20261202.css?v=0.1.0']]
+])for(const asset of assets)assert(file.includes(asset),'offline release must reference '+asset);
+
 console.log('Targeted practice QA:',generated,'generated tasks with correct/wrong answer checks');
 
 console.log('learning-insights QA: PASS',fixtures.length,'algebra cases, unique-answer/retry and mastery checks');
