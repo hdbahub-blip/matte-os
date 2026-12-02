@@ -36,6 +36,27 @@ const stub=[
    assert.deepEqual(errors,[],'no runtime error '+route+': '+errors.join(';'));checks++;
    await context.close();
   }
+  // A background upload ACK may update the tiny status indicator, but must NOT
+  // redraw the whole learning/prov screen while the pupil is still typing.
+  for(const route of ['', 'lara/#/studio/en', 'prov/']){
+   const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
+   await context.route('**/study/cloud.js*',r=>r.fulfill({status:200,contentType:'application/javascript',body:stub}));
+   await context.route('**/lara/study-cloud.js*',r=>r.fulfill({status:200,contentType:'application/javascript',body:stub}));
+   const page=await context.newPage();await page.goto(base+route);
+   const main=page.locator('#app main, #main, main').first();
+   await main.waitFor({timeout:15000});
+   await page.evaluate(()=>{
+     const form=document.querySelector('#app main, #main, main');
+     const draft=document.createElement('textarea');draft.id='qa-unsent-draft';
+     draft.value='UNSENT_DRAFT_MUST_SURVIVE';form.appendChild(draft);
+     window.__MO_QUEUE.waiting=0;window.__MO_QUEUE.status='synced';
+     window.dispatchEvent(new CustomEvent('matte-study-status'));
+   });
+   assert.equal(await page.locator('#qa-unsent-draft').count(),1,'cloud receipt cannot clear a live unsent draft in '+route);checks++;
+   assert.equal(await page.locator('#qa-unsent-draft').inputValue(),'UNSENT_DRAFT_MUST_SURVIVE');checks++;
+   await context.close();
+  }
+
   console.log('SYNC STATUS E2E '+checks+'/'+checks+' PASS: maths/English, queue, offline, storage-full, receipt and mentor isolation');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1;});
