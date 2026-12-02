@@ -48,7 +48,7 @@ function harness(local,opts={}){
   console,TextEncoder,Uint8Array,Date,Math,JSON,Map,Set,URL,crypto:crypto.webcrypto,
   localStorage:local,navigator:{onLine:opts.online!==false},
   location:{pathname:'/matte-os/',origin:'https://example.test'},
-  supabase:{createClient(){return api;}},MO_PARENT_MODEL:MODEL,
+  supabase:{createClient(){return api;}},MO_PARENT_MODEL:opts.noModel?null:MODEL,
   setTimeout(){return 1},clearTimeout(){},
   dispatchEvent(){},CustomEvent:function(){},
  };
@@ -109,6 +109,16 @@ async function test(){
  assert.equal(await failing.S.flush(),false,'failed upload never reports success');n++;
  assert.equal(failing.S.info().status,'pending');assert.equal(failing.S.info().waitingAnswers,1);n++;
  assert.equal(JSON.parse(failing.local.getItem('matteos.study.outbox.v1')).events.length,1,'failed upload stays in outbox');n++;
+ const missingModel=harness(store({
+   'matteos.study.workspace-owner.v1':user,
+   'matteos.v5':JSON.stringify({v:5,active:'grade8',profiles:{grade8:{attempts:[{s:'f8-equations',x:'p1',t:1762820000000,ok:true}],lessons:{}}}})
+ }),{noModel:true});
+ await missingModel.S.init();
+ missingModel.S.syncAll();
+ assert.ok(missingModel.S.info().waitingProgress>0,'progress without model is queued');n++;
+ assert.equal(await missingModel.S.flush(),false,'cannot claim cloud sync with unavailable compact model');n++;
+ assert.equal(missingModel.S.info().status,'pending');n++;
+ assert.ok(JSON.parse(missingModel.local.getItem('matteos.study.outbox.v1')).dirty.includes('math'),'missing curriculum model must never clear pending source data');n++;
  console.log('STUDY CLOUD QA PASS '+n+'/'+n+' (role-bound capture, exact private response, offline queue, snapshot, isolate sibling, recovery and rollback checkpoint)');
 }
 test().catch(e=>{console.error(e);process.exit(1)});
