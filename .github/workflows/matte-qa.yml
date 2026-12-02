@@ -41,6 +41,7 @@ jobs:
           node tests/speaking-lab-qa.js
           node tests/speaking-wordboost-qa.js
           node tests/platform-ux-qa.js
+          node tests/omnisurface-coverage-qa.js
           node --check tests/platform-ux-e2e.js
           node --check tillsammans/english-context.js
           node --check tests/speaking-lab-e2e.js
