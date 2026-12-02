@@ -86,7 +86,7 @@ function hasLegacy(){try{for(let i=0;i<(root.localStorage?.length||0);i++){if(St
 function canWriteLocal(){const p=member||cache;const owner=get(OWNER);if(owner&&(!p||p.role!=='learner'))return false;return p?.role==='learner'?ownWorkspace():true;}
 
 function dispatch(){try{root.dispatchEvent(new CustomEvent('matte-study-status',{detail:info()}))}catch{}}
-function info(){return {online:!!session,role:member?.role||cache?.role||null,grade:member?.grade||cache?.grade||null,userId:member?.user_id||cache?.user_id||null,status,error:lastError,waiting:pending.events.length,connected:!!member};}
+function info(){return {online:!!session,network:root.navigator?.onLine!==false,role:member?.role||cache?.role||null,grade:member?.grade||cache?.grade||null,userId:member?.user_id||cache?.user_id||null,status,error:lastError,waiting:pending.events.length+pending.dirty.length,waitingAnswers:pending.events.length,waitingProgress:pending.dirty.length,syncing:flushing,connected:!!member};}
 function client(){return db;}
 function profile(){return member;}
 function validClient(){return root.supabase&&typeof root.supabase.createClient==='function'}
@@ -122,8 +122,26 @@ async function signUp(email,password){
  if(data.session){session=data.session;await refresh();}
  return {confirmationNeeded:!data.session};
 }
+// On the signed-out home screen the auth SDK is not preloaded: request it on login.
+// This affects neither stored answers nor profile identities.
+let signInSDKPromise=null;
+function loadSignInSDK(){
+ if(validClient())return Promise.resolve(true);
+ if(!root.document)return Promise.resolve(false);
+ if(signInSDKPromise)return signInSDKPromise;
+ signInSDKPromise=new Promise((resolve,reject)=>{
+  const script=root.document.createElement('script');
+  script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js';
+  script.async=true;script.crossOrigin='anonymous';
+  script.onload=()=>resolve(!!validClient());
+  script.onerror=()=>reject(Error('Kunde inte nå inloggningstjänsten. Kontrollera uppkopplingen eller öppna Konto och synk.'));
+  root.document.head.appendChild(script);
+ }).finally(()=>{signInSDKPromise=null});
+ return signInSDKPromise;
+}
 async function signIn(email,password){
- await initialize();if(!db)throw Error('Synkklienten är inte tillgänglig.');
+ if(!validClient())await loadSignInSDK();
+ await initialize();if(!db)throw Error('Kunde inte starta inloggningstjänsten. Öppna Konto och synk.');
  const {data,error}=await db.auth.signInWithPassword({email:email.trim().toLowerCase(),password});if(error)throw error;
  session=data.session;await refresh();return member;
 }
@@ -185,7 +203,8 @@ function capture(a){
  answer:{value:a.answer===undefined?null:a.answer},solution_text:short(a.solution_text,3000),
  is_correct:typeof a.is_correct==='boolean'?a.is_correct:null,
  help_used:!!a.help_used,
- context:{type:short(a.type,40),mode:short(a.mode,40),level:Number(a.level)||0,criteria:a.criteria||null},
+ context:{type:short(a.type,40),mode:short(a.mode,40),level:Number(a.level)||0,criteria:a.criteria||null,
+  working:a.module==='math'&&Array.isArray(a.working)?a.working.filter(x=>typeof x==='string'&&x.trim()).slice(0,3).map(x=>short(x.replace(/[\r\n]/g,' '),140)):[]},
  answered_at:new Date().toISOString()
  };
  if(pending.events.length>=MAX_EVENTS){lastError='Synkkön är full. Anslut till internet för att skicka dina sparade svar.';status='queue-full';dispatch();return false;}
@@ -245,7 +264,10 @@ async function flush(){
    if(error)throw error;
    pending.dirty=pending.dirty.filter(p=>p!==part);saveQueue();
   }
-  status='synced';lastError='';retryDelay=2500;dispatch();return true;
+  // Never claim a confirmed cloud save while ANY local change remains queued.
+  const allDelivered=pending.events.length===0&&pending.dirty.length===0;
+  status=allDelivered?'synced':'pending';
+  if(allDelivered)lastError='';retryDelay=2500;dispatch();return allDelivered;
  }catch(e){
   status='pending';lastError=e.message||'Kunde inte synkronisera.';dispatch();
   // Retry transient upload failures without losing the on-device queue.
