@@ -16,9 +16,13 @@ function forStudent(attempts,skills,now=Date.now()){
  const recent=arr(attempts).filter(a=>a&&typeof a.s==='string'&&time(a.t)&&now-time(a.t)<=14*86400000);
  if(!recent.length)return {state:'empty',title:'Välj ett kort pass',body:'Efter några uppgifter kan du få ett mer personligt repetitionstips.',skillId:null};
  const bySkill=new Map();
- for(const a of recent){const name=a.s;const x=bySkill.get(name)||new Map();const key=String(a.x||a.t);const old=x.get(key);if(!old||time(a.t)>=time(old.t))x.set(key,a);bySkill.set(name,x)}
+ for(const a of recent){const name=a.s;const x=bySkill.get(name)||new Map();const key=String(a.x||a.t);const old=x.get(key);
+  const needsReview=!!old?.needsReview||a.first===false||Number(a.w)>0||a.ok===false;
+  if(!old||time(a.t)>=time(old.t))x.set(key,{...a,needsReview});
+  else old.needsReview=needsReview;
+  bySkill.set(name,x)}
  const ranked=[...bySkill.entries()].map(([id,map])=>{
-  const values=[...map.values()],needs=values.filter(a=>a.first===false||Number(a.w)>0||a.ok===false);
+  const values=[...map.values()],needs=values.filter(a=>a.needsReview);
   return {id,count:values.length,needs:needs.length,score:needs.length*2+Math.min(3,needs.reduce((n,a)=>n+Math.min(3,Number(a.w)||0),0)),last:Math.max(...values.map(a=>time(a.t)))}
  }).filter(x=>x.needs>0).sort((a,b)=>b.score-a.score||b.last-a.last);
  if(!ranked.length)return {state:'positive',title:'Redo för ett nytt problem',body:'Fortsätt med en ny uppgift och förklara varför metoden fungerar.',skillId:null};
