@@ -20,7 +20,7 @@ function compactModule(section,value,grade){
  case 'math':{
   const src=value.profiles?p:value;
   return {name:text(src.name,30),
-   attempts:arr(src.attempts).slice(-3000).map(a=>({s:ident(a?.s),t:time(a?.t),first:a?.first===true,ok:a?.ok===true,h:limited(a?.h,30),sol:a?.sol===true,m:text(a?.m,20)})).filter(a=>a.s&&a.t),
+   attempts:arr(src.attempts).slice(-3000).map(a=>({s:ident(a?.s),x:ident(a?.x),t:time(a?.t),first:a?.first===true,ok:a?.ok===true,h:limited(a?.h,30),sol:a?.sol===true,m:text(a?.m,20)})).filter(a=>a.s&&a.t),
    lessons:copiedMap(src.lessons,240,x=>({done:x.done===true,step:limited(x.step,50),t:time(x.t)})),
    tests:arr(src.tests).slice(-50).map(t=>({ch:ident(t?.ch),n:limited(t?.n,200),ok:limited(t?.ok,200),t:time(t?.t)})).filter(x=>x.ch&&x.t),
    tables:{facts:copiedMap(src.tables?.facts,100,x=>({attempts:limited(x.attempts,5000),firstCorrect:limited(x.firstCorrect,5000),wrong:limited(x.wrong,5000),score:limited(x.score,500),last:time(x.last)})),
@@ -113,13 +113,19 @@ function mergeImported(current,incoming,at){
 }
 function mathLevel(attempts){
  if(!attempts.length)return 0;
- const ind=a=>a.first&&!a.h&&!a.sol;
- const solo=attempts.filter(a=>a.m!=='guided'&&a.m!=='v4');
- const first=solo.filter(ind),last=solo.slice(-3),mixed=first.some(a=>a.m==='train'||a.m==='test');
- if(first.length>=4&&last.length===3&&last.every(ind)&&mixed)return 4;
+ const all=attempts.slice().sort((a,b)=>(a.t||0)-(b.t||0));
+ const ind=a=>a.ok===true&&a.first===true&&!a.h&&!a.sol;
+ const seen=new Set(),firstByQuestion=[];
+ for(const a of all)if(typeof a.x==='string'&&a.x&&!seen.has(a.x)){seen.add(a.x);firstByQuestion.push(a);}
+ const solo=all.filter(a=>a.m!=='guided'&&a.m!=='v4');
+ const first=firstByQuestion.filter(a=>a.m!=='guided'&&a.m!=='v4'&&ind(a));
+ const last=solo.slice(-3),mixed=first.some(a=>a.m==='train'||a.m==='test');
+ const ts=first.map(a=>Number(a.t)||0).filter(t=>t>0);
+ const spaced=ts.length>=2&&Math.max(...ts)-Math.min(...ts)>=20*60*60*1000;
+ if(first.length>=4&&spaced&&last.length===3&&last.every(ind)&&mixed)return 4;
  const recent=solo.slice(-4);
  if(first.length>=2&&recent.length&&recent.filter(ind).length/recent.length>=.5)return 3;
- if(attempts.some(a=>a.ok||a.first))return 2;
+ if(attempts.some(a=>a.ok))return 2;
  return 1;
 }
 function studyLevel(attempts,now){
