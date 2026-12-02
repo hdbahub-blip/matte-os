@@ -52,4 +52,9 @@ assert(read('study/learner-feedback.js').includes('const needs=[]'),
  'individual practice suggestions must fairly consider other subjects');
 assert(read('js/learning-insights.js').includes('MODULES=Object.freeze'),
  'mentor insight must not be restricted to mathematics');
+// Account and mentor bottom dock must land on canonical studio/game paths.
+const dock=read('js/ux-nav.js');
+for(const route of ['../#/trana','../lara/#/studio/sv','../lara/#/studio/en','../lara/#/spel'])
+ assert(dock.includes('href="'+route+'"'),'account/mentor cross-app dock targets '+route);
+
 console.log('OMNISURFACE COVERAGE QA PASS: '+checked+' entrypoints, '+tested.size+' browser journeys; all known learning areas represented');
