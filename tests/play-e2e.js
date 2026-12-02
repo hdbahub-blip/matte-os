@@ -42,7 +42,10 @@ const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
     const stored = await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('matteos.play.v1'))).sort().join(','));
     ok(stored === 'day,n,seen', width + ' only counts stored: ' + stored);
     // Real exercise: stuck helper next to the hint, opens and closes with Escape, no answer shown.
-    await p.click('.ux-math'); await p.waitForSelector('[data-a="hint"],[data-a="showsol"]', { timeout: 15000 });
+    await p.click('.ux-math');
+    await p.waitForSelector('#main [data-a="startTrain"]');
+    await p.click('#main [data-a="startTrain"]');
+    await p.waitForSelector('[data-a="hint"],[data-a="showsol"]', { timeout: 15000 });
     await p.waitForSelector('[data-pl="stuck"]'); await p.click('[data-pl="stuck"]');
     await p.waitForSelector('.pl-sheet[role="dialog"]'); ok(await p.locator('.pl-steps li').count() === 4, width + ' stuck loop 4 steps');
     ok(await p.evaluate(() => document.activeElement.classList.contains('pl-close')), width + ' focus moved into sheet');
