@@ -23,21 +23,40 @@ function assess(report,now=Date.now()){
  if(!touched)return result('empty','Välj något att utforska','Inga sparade försök finns ännu i din kontokopplade arbetsyta. Välj ett kort ämne och börja där du vill.','../study/','Inget registrerat underlag');
  // Never turn a long-inactive local record into a claim about a learner's current performance.
  if(latest&&now-latest>14*86400000)return result('stale','Börja med ett nytt övningspass','Dina senaste sparade försök är äldre. Testa ett kort nytt pass så att nästa övningstips kan bygga på färskare arbete.','../#/trana','Äldre sparade försök');
+ // A single ranked queue across ALL subjects. Math must not always outrank a
+ // newer reading, vocabulary, language or exam need just because it is checked first.
+ // Only evidence-backed, unresolved practice candidates enter this queue.
+ const needs=[];
+ const offer=(at,title,tip,href,basis)=>{const t=asTime(at);if(t>=cutoff&&t<=now+86400000)needs.push({at:t,note:result('practice',title,tip,href,basis)});};
  const grouped=new Map();
  for(const a of ms){if(asTime(a.t)<cutoff)continue;const ls=grouped.get(a.s)||[];ls.push(a);grouped.set(a.s,ls);}
- const mathNeed=[...grouped.values()].filter(v=>v.length>=2).map(v=>v.slice(-4)).find(v=>v.at(-1)?.ok!==true&&v.filter(a=>a.ok===false).length>=2);
- if(mathNeed)return result('practice','Öva ett mattemoment en gång till','Några sparade försök inom samma mattemoment blev inte rätt. Titta på ett exempel och prova sedan själv utan ledtråd.','../#/trana','Upprepade registrerade matteförsök');
- const readingNeed=rs.filter(a=>asTime(a.at)>=cutoff&&a.lastOk===false&&(Number(a.n)||0)>=2);
- if(readingNeed.length)return result('practice','Hitta stöd i lästexten','Några återförsök i läsningen behöver mer träning. Läs frågan igen, hitta en mening som stödjer svaret och förklara med egna ord.','../lara/#/studio/sv','Upprepade registrerade läsförsök');
- const wordNeed=vs.filter(a=>asTime(a.at)>=cutoff&&Number(a.wrong)>0&&a.last===false);
- if(wordNeed.length)return result('practice','Repetera några ord','Ordhistoriken visar ord som ännu inte satt sig i de sparade försöken. Gör en ny ordomgång och skriv en egen mening.','../lara/#/spel','Sparade ordsvar');
- const lastLang=lang.filter(a=>asTime(a.at)>=cutoff).slice(-5),languageNeed=lastLang.length>=3&&lastLang.filter(a=>a.ok===false).length>=2;
- if(languageNeed)return result('practice','Prova att förklara med egna ord','Flera av de senaste kortlektionernas svar behöver ett nytt försök. Läs exemplet och beskriv själv hur du tänkte.','../lara/#/studio/sv','Senaste registrerade språkförsöken');
+ for(const rows of grouped.values()){
+  const batch=rows.slice(-4);
+  if(batch.length>=2&&batch.at(-1)?.ok===false&&batch.filter(a=>a.ok===false).length>=2)
+   offer(batch.at(-1).t,'Öva ett mattemoment en gång till','Några sparade försök inom samma moment blev inte rätt. Titta på ett exempel och prova på nya tal, utan ledtråd.','../#/trana','Upprepade registrerade matteförsök');
+ }
+ for(const a of rs){
+  if(a.lastOk===false&&(Number(a.n)||0)>=2)
+   offer(a.at,'Hitta stöd i lästexten','En sparad läsuppgift behövde flera försök. Läs frågan igen och hitta en mening som stödjer ditt svar.','../lara/#/studio/sv','Upprepade registrerade läsförsök');
+ }
+ for(const a of vs){
+  if(Number(a.wrong)>0&&a.last===false)
+   offer(a.at,'Repetera några ord','Några ord behövde ett nytt försök. Träna ordens betydelse och använd dem i egna meningar.','../lara/#/spel','Sparade ordsvar');
+ }
+ const lastLang=lang.filter(a=>asTime(a.at)>=cutoff).slice(-5);
+ if(lastLang.length>=3&&lastLang.at(-1)?.ok===false&&lastLang.filter(a=>a.ok===false).length>=2)
+  offer(lastLang.at(-1).at,'Prova att förklara med egna ord','Flera sparade kortlektionssvar behövde nya försök. Läs exemplet och formulera själv vad du förstår.','../lara/#/studio/sv','Senaste registrerade språkförsöken');
  const lastExam=es.filter(a=>asTime(a.finishedAt)>=cutoff).at(-1);
  if(lastExam?.total>=5&&Number(lastExam.correct)/lastExam.total<0.6)
-  return result('practice','Träna på stegen före nästa prov','Det senaste sparade övningsprovet visar uppgifter att repetera. Välj ett område och prova utan tidspress.','../#/trana','Senaste sparade provförsöket');
- const recentMath=ms.filter(a=>asTime(a.t)>=cutoff).slice(-4),unassisted=recentMath.length>=3&&recentMath.every(a=>a.ok===true&&!(Number(a.h)>0)&&a.sol!==true);
- if(unassisted)return result('positive','Du har gjort flera självständiga försök','De senaste sparade matteförsöken blev rätt utan registrerade ledtrådar. Prova gärna ett nytt problem och förklara din lösning.','../#/trana','Senaste sparade matematikförsök');
+  offer(lastExam.finishedAt,'Träna på stegen före nästa prov','Det senaste sparade övningsprovet visar uppgifter att repetera. Välj ett område och prova utan tidspress.','../#/trana','Senaste sparade provförsöket');
+ if(needs.length){needs.sort((a,b)=>b.at-a.at);return needs[0].note;}
+ // Three clicks on one pre-learned question are not three independent wins.
+ // Unknown old keys cannot support a claim about independence.
+ const recentMath=ms.filter(a=>asTime(a.t)>=cutoff).slice(-6);
+ const firsts=new Map();
+ for(const a of recentMath){if(typeof a.x==='string'&&a.x&&!firsts.has(a.s+':'+a.x))firsts.set(a.s+':'+a.x,a);}
+ const independent=[...firsts.values()].filter(a=>a.ok===true&&a.first===true&&!(Number(a.h)>0)&&a.sol!==true);
+ if(independent.length>=3)return result('positive','Du har löst flera olika uppgifter','Tre olika registrerade förstaförsök blev rätt utan appledtrådar. Testa ett nytt problem och förklara metoden.','../#/trana','Skilda registrerade matteuppgifter');
  if(rs.length||readingTitles.length)return result('continue','Fortsätt bygga läsförståelsen','Välj en text och visa var du hittar stöd för svaret. Träna också på att dra en rimlig slutsats.','../lara/#/studio/sv','Sparade läsuppgifter');
  if(lang.length)return result('continue','Fortsätt din språkträning','Välj en kort språklektion och förklara det du lärde dig utan att läsa från exemplet.','../lara/#/studio/sv','Sparade språkförsök');
  if(vs.length)return result('continue','Bygg vidare på ordkunskapen','Välj tio ord, förklara deras betydelse och använd några av dem i egna meningar.','../lara/#/spel','Sparade ordövningar');
