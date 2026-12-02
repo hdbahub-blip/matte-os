@@ -325,7 +325,7 @@ function boostCard() {
   }
 
   /* ================= UPPGIFTSKOMPONENT ================= */
-  function newEx(sid, key, mode) { return { sid, key, mode, hints: 0, wrong: 0, done: false, first: null, ok: false, val: '', valE: '', pick: null, msg: null, note: null, status: null, sol: false, mc: null, recorded: false }; }
+  function newEx(sid, key, mode) { return { sid, key, mode, hints: 0, wrong: 0, done: false, first: null, ok: false, val: '', valE: '', pick: null, msg: null, note: null, status: null, sol: false, mc: null, recorded: false, work: [], workOpen: false, workReview: null }; }
   function exerciseHTML(ex, { label, hideQ, hideVis } = {}) {
     const s = E.SKILLS[ex.sid], x = E.item(ex.sid, ex.key), test = ex.mode === 'test';
     const type = x.type || 'num';
@@ -372,12 +372,16 @@ function boostCard() {
       help = `<div class="helprow">${hb}${solNow}</div>`;
     }
     const checkBtn = ex.done ? '' : `<button type="submit" class="btn block" style="margin-top:12px">${test ? 'Svara' : 'Kontrollera'}</button>`;
+    // The full-speed path remains ONE answer field. Working steps are optional and collapsed.
+    const supportsWorking = !test && /^f8-(expressions|equations)$/.test(ex.sid) && type !== 'choice';
+    const workUI = supportsWorking ? `<details class="mo-work" ${ex.workOpen ? 'open' : ''}><summary>Visa hur du räknar (valfritt)</summary><div class="mo-work-fields"><label for="mo-work-1">Mellanled 1<input id="mo-work-1" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="140" placeholder="Exempel: 2x + 6 = 16" value="${esc(ex.work?.[0] || '')}" ${ex.done ? 'disabled' : ''}></label><label for="mo-work-2">Mellanled 2<input id="mo-work-2" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="140" placeholder="Exempel: 2x = 10" value="${esc(ex.work?.[1] || '')}" ${ex.done ? 'disabled' : ''}></label><p>Du kan hoppa över båda. Om du visar stegen kan vi kontrollera en del vanliga algebraomskrivningar.</p></div></details>` : '';
+    const workFeedback = !test && ex.workReview?.message && ['wrong','correct'].includes(ex.status) ? `<div class="mo-step-result" role="status">${esc(ex.workReview.message)}</div>` : '';
     return `<section class="exercise" aria-label="Uppgift">
       ${label ? `<p class="eyebrow mut">${esc(label)}</p>` : ''}
       ${hideQ ? '' : `<p class="q">${R(x.q)}</p>`}
       ${showVis ? visHTML(x.vis) : ''}
-      <form data-form="answer" novalidate>${input}${checkBtn}</form>
-      <div class="fb" aria-live="polite">${fb}</div>
+      <form data-form="answer" novalidate>${input}${workUI}${checkBtn}</form>
+      <div class="fb" aria-live="polite">${fb}${workFeedback}</div>
       <div class="hints">${hintBlocks.join('')}</div>
       ${help}
     </section>`;
@@ -402,12 +406,16 @@ function boostCard() {
     if (!ex || ex.done) return;
     const x = E.item(ex.sid, ex.key);
     const raw = readAnswer(ex);
+    // Keep typed working on failed attempts and include it only in an authorized math event.
+    const w1 = document.getElementById('mo-work-1'), w2 = document.getElementById('mo-work-2');
+    if (w1 || w2) { ex.work = [w1?.value || '', w2?.value || ''].map(s=>s.slice(0,140)); ex.workOpen = ex.work.some(s=>s.trim()); }
+    ex.workReview = window.MO_STEP_COACH?.inspect(x.q,ex.work)||null;
     const r = M.check(x, raw);
     if (r.status === 'empty' || r.status === 'invalid') { ex.status = r.status; ex.msg = r.msg; return; }
     window.MO_STUDY?.capture({grade:pid(),module:'math',question_id:ex.sid+':'+ex.key,
       question_text:String(x.q||''),answer:raw,solution_text:answerText(x),
       is_correct:!!r.ok,help_used:!!ex.hints||!!ex.sol,type:x.type||'num',mode:ex.mode,
-      content_version:CORE.version});
+      working:ex.work||[],content_version:CORE.version});
     try { window.dispatchEvent(new CustomEvent('mo:answer', { detail: { ok: !!r.ok, mode: ex.mode } })); } catch (_) {}
     if (ex.mode === 'test') {
       ex.done = true; ex.ok = r.ok; ex.first = r.ok; ex.mc = r.ok ? null : r.msg; finishEx(ex); return;
@@ -802,6 +810,7 @@ function boostCard() {
     if (t.id === 'ans' && UI.ex) UI.ex.val = t.value;
     if (t.id === 'ansm' && UI.ex) UI.ex.val = t.value;
     if (t.id === 'anse' && UI.ex) UI.ex.valE = t.value;
+    if (/^mo-work-[12]$/.test(t.id) && UI.ex) { UI.ex.work = UI.ex.work || []; UI.ex.work[Number(t.id.at(-1))-1] = t.value.slice(0,140); UI.ex.workOpen = true; }
     if (t.id === 'fq') { UI.fq = t.value; const q = t.value.trim(); const list = q ? E.search(pid(), q) : E.chapterSkills(pid(), UI.fch); const fl = document.getElementById('flist'); if (fl) fl.innerHTML = list.map(formulaCard).join('') || '<p class="mut">Inga träffar. Prova ett annat ord.</p>'; }
     if (t.id === 'sq' && UI.sheet) { UI.sheet.q = t.value; document.getElementById('sres').innerHTML = searchResults(t.value.trim() ? E.search(pid(), t.value) : [], t.value.trim()); }
   });
