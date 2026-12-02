@@ -40,3 +40,9 @@
 .mh-learner-options button{min-height:44px;padding:8px 18px;font:inherit;font-weight:750;border:1px solid currentColor;border-radius:12px;cursor:pointer;background:transparent;color:inherit}
 .mh-learner-options button[aria-pressed="true"]{background:var(--wf,#435aa6);color:#fff;border-color:transparent}
 .mh-learner-options button:focus-visible{outline:3px solid #6b92cf;outline-offset:3px}
+
+/* Equal-visibility mentor evidence for maths, reading, words, languages, memory and exams. */
+.mo-module-counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;margin:12px 0 16px}
+.mo-module-item{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid var(--ui-border,rgba(100,110,130,.20));border-radius:13px;background:var(--ui-surface,var(--paper,#fff));font-size:.87rem}
+.mo-module-item strong{font-size:.9rem;line-height:1.35}
+.mo-module-item span{font-size:.82rem;line-height:1.4;color:var(--ui-muted,var(--muted,#5b6573))}
