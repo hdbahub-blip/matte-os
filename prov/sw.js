@@ -1,4 +1,4 @@
-const CACHE='matte-prov-v1.3.10-20261126-ux';
+const CACHE='matte-prov-v1.3.11-20261203-cloud';
 const CORE=[
  '../css/unified-student-ui.css?v=1.0.0','../css/joy-study.css?v=1.0.1-quick-logout','../css/surface-harmony.css?v=1.0.0','./','./index.html','./css/app.css?v=1.2.5','./css/atelier.css?v=1.3.0','./css/color-system.css?v=6.1.0','./js/color-runtime.js?v=6.1.0','./js/exam-core.js?v=1.2.5','./js/exam-visuals.js?v=1.2.5','./js/app.js?v=1.3.5-quick-logout','./js/study-model.js?v=1.0.0','./js/study-cloud.js?v=1.2.4-unified-cloud',
  './manifest.webmanifest','./icon.svg',
