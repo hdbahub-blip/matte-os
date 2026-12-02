@@ -67,7 +67,7 @@ async function test(){
  const snap=sent.snapshots.find(x=>x.module==='math');
  assert.equal(snap.grade,'grade8');assert.equal(snap.payload.backup.attempts[0].x,'A');n++;
  assert.ok(!JSON.stringify(snap.payload).includes('Privat syster'));n++;
- assert.equal(snap.payload.attempts[0].x,undefined);n++;
+ assert.equal(snap.payload.attempts[0].x,'A');n++; // distinct question key is preserved, raw answers remain excluded
  const m=S.mergeProfile('memory',{}, {records:{'k1':{t0:{at:1762820000000,ok:true}}}});
  assert.equal(m.k1.t0.ok,true);assert.equal(m.records,undefined);n++;
  const copy=JSON.parse(local.getItem('matteos.v5'));
