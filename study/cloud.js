@@ -86,7 +86,7 @@ function hasLegacy(){try{for(let i=0;i<(root.localStorage?.length||0);i++){if(St
 function canWriteLocal(){const p=member||cache;const owner=get(OWNER);if(owner&&(!p||p.role!=='learner'))return false;return p?.role==='learner'?ownWorkspace():true;}
 
 function dispatch(){try{root.dispatchEvent(new CustomEvent('matte-study-status',{detail:info()}))}catch{}}
-function info(){return {online:!!session,role:member?.role||cache?.role||null,grade:member?.grade||cache?.grade||null,userId:member?.user_id||cache?.user_id||null,status,error:lastError,waiting:pending.events.length,connected:!!member};}
+function info(){return {online:!!session,network:root.navigator?.onLine!==false,role:member?.role||cache?.role||null,grade:member?.grade||cache?.grade||null,userId:member?.user_id||cache?.user_id||null,status,error:lastError,waiting:pending.events.length+pending.dirty.length,waitingAnswers:pending.events.length,waitingProgress:pending.dirty.length,syncing:flushing,connected:!!member};}
 function client(){return db;}
 function profile(){return member;}
 function validClient(){return root.supabase&&typeof root.supabase.createClient==='function'}
@@ -264,7 +264,10 @@ async function flush(){
    if(error)throw error;
    pending.dirty=pending.dirty.filter(p=>p!==part);saveQueue();
   }
-  status='synced';lastError='';retryDelay=2500;dispatch();return true;
+  // Never claim a confirmed cloud save while ANY local change remains queued.
+  const allDelivered=pending.events.length===0&&pending.dirty.length===0;
+  status=allDelivered?'synced':'pending';
+  if(allDelivered)lastError='';retryDelay=2500;dispatch();return allDelivered;
  }catch(e){
   status='pending';lastError=e.message||'Kunde inte synkronisera.';dispatch();
   // Retry transient upload failures without losing the on-device queue.
