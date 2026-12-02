@@ -84,4 +84,17 @@ ok(rootUI.includes('MOProfileChooser.render')&&file('js/profile-chooser.js').inc
 ok(file('prov/js/app.js').includes('Dela resultatrapport'),'exam can enter report sharing flow');
 ok(file('foralder/style.css').includes('Marble green')&&file('foralder/style.css').includes('html[data-mode="dark"]'),'marble green both modes');
 ok(file('lara/index.html').includes('name="matte-larande-build" content="5.0.5-english"'),'Learning public metadata matches current study-room release');
+
+ok(file('foralder/model.js')===file('lara/study-model.js'),
+  'language and mentor use identical grade-safe summary model');
+const openReading=MODEL.compactModule('reading',{profiles:{grade8:{tasks:{
+  'en:synthetic:open':{at:now,n:2,self:2},
+  'en:synthetic:graded':{at:now,n:2,ok:false,lastOk:false}
+}}}},'grade8');
+ok(openReading.tasks['en:synthetic:open'].lastOk===null,'ungraded open answer stays unknown, not false');
+ok(openReading.tasks['en:synthetic:graded'].lastOk===false,'genuine wrong graded answer stays wrong');
+const selfOnly=MODEL.compactModule('learning',{profiles:{grade8:{attempts:[{lesson:'sv-self',at:now,mode:'self',ok:true}]}}},'grade8');
+ok(selfOnly.attempts[0].ok===null,'self evaluation not masquerading as objective grading');
+ok(MODEL.studyLevel(selfOnly.attempts,now)===1,'self evaluation cannot claim independent language mastery');
+
 console.log('Parent Insights QA '+n+'/'+n+' PASS — sources, privacy, backups, PIN, 6 dimensions, all grades');
