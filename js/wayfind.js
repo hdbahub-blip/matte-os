@@ -11,11 +11,19 @@
     if (/debatt\.html$/.test(p)) return /lang=en/.test(q) ? 'en' : 'sv';
     if (/np-muntligt\.html$/.test(p)) return 'sv';
     if (/\/lara\//.test(p)) {
-      if (/^#\/(studio\/sv|sv|svenska)/.test(h)) return 'sv';
-      if (/^#\/(studio\/en|en|engelska)/.test(h)) return 'en';
-      if (/^#\/(spel|ordlek|games)/.test(h)) return 'play';
-      if (/^#\/verkstad\/sv/.test(h)) return 'sv';
-      if (/^#\/verkstad\/en/.test(h)) return 'en';
+      // Classify language subpages by their route segments, not only the hub.
+      // /studio-game/en, /ord/en and /texter/en otherwise wrongly looked like Home.
+      const segments=h.replace(/^#\/?/,'').split('/').filter(Boolean);
+      const primary=segments[0]||'',language=segments[1]||'';
+      if (['studio','studio-game','ord','texter','korta','verkstad'].includes(primary)) {
+        if (['en','engelska','english'].includes(language)) return 'en';
+        if (['sv','svenska','swedish'].includes(language)) return 'sv';
+      }
+      if (/^(sv|svenska)$/.test(primary)) return 'sv';
+      if (/^(en|engelska)$/.test(primary)) return 'en';
+      if (/^(spel|ordlek|games)$/.test(primary)) return 'play';
+      if (primary==='lektion' && /^en[-_]/.test(language)) return 'en';
+      if (primary==='lektion' && /^sv[-_]/.test(language)) return 'sv';
       return 'home';
     }
     if (/\/(study|foralder|studera)\//.test(p)) return 'account';
