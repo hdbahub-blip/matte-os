@@ -27,7 +27,7 @@ function harness(local,opts={}){
     select(){return q},eq(){return q},order(){return q},
     async maybeSingle(){return {data:table==='study_profiles'?p:null,error:null}},
     async limit(){return {data:remote,error:null}},
-    async upsert(payload){sent[table==='study_events'?'events':'snapshots'].push(payload);return {error:null}}
+    async upsert(payload){if(opts.uploadFails)return {error:{message:'Syntetiskt nätverksfel'}};sent[table==='study_events'?'events':'snapshots'].push(payload);return {error:null}}
    };
    return q;
   }
@@ -55,14 +55,17 @@ async function test(){
  const {S,sent}=harness(local);
  await S.init();assert.equal(S.profile().grade,'grade8');n++;
  S.syncAll(); // Only a previously verified owner can explicitly sync this workspace.
+ assert.ok(S.info().waitingProgress>=1,'dirty progress must show as pending before upload');n++;
  assert.equal(S.capture({grade:'grade9',module:'reading',question_id:'blocked',answer:'Other pupil'}),false);n++;
  assert.equal(S.capture({grade:'grade8',module:'reading',question_id:'sv:buss:q1',
    answer:'Min text',question_text:'Vad hände?',passage_title:'Bussen 07.42',passage_text:'En liten text',solution_text:'Svar'}),true);n++;
  assert.equal(S.capture({grade:'grade8',module:'invalid',question_id:'id',answer:'x'}),false);n++;
+ assert.equal(S.info().waitingAnswers,1);assert.equal(S.info().waiting,1+S.info().waitingProgress,'answer and progress both count as pending');n++;
  let events=JSON.parse(local.getItem('matteos.study.outbox.v1')).events;
  assert.equal(events.length,1);assert.equal(events[0].answer.value,'Min text');n++;
  await S.flush();
  assert.equal(sent.events.length,1);assert.equal(JSON.parse(local.getItem('matteos.study.outbox.v1')).events.length,0);n++;
+ assert.equal(S.info().waiting,0);assert.equal(S.info().status,'synced');n++;
  assert.equal(sent.snapshots.some(x=>x.module==='math'),true);n++;
  const snap=sent.snapshots.find(x=>x.module==='math');
  assert.equal(snap.grade,'grade8');assert.equal(snap.payload.backup.attempts[0].x,'A');n++;
@@ -88,6 +91,12 @@ async function test(){
  await offline.S.flush();
  assert.equal(offline.sent.events.length,0);n++;
  assert.equal(JSON.parse(offline.local.getItem('matteos.study.outbox.v1')).events.length,1);n++;
+ assert.equal(offline.S.info().network,false);assert.equal(offline.S.info().waitingAnswers,1);n++;
+ const failing=harness(store(),{uploadFails:true});await failing.S.init();
+ failing.S.capture({grade:'grade8',module:'reading',question_id:'synthetic-failure',answer:'offline buffered'});
+ assert.equal(await failing.S.flush(),false,'failed upload never reports success');n++;
+ assert.equal(failing.S.info().status,'pending');assert.equal(failing.S.info().waitingAnswers,1);n++;
+ assert.equal(JSON.parse(failing.local.getItem('matteos.study.outbox.v1')).events.length,1,'failed upload stays in outbox');n++;
  console.log('STUDY CLOUD QA PASS '+n+'/'+n+' (role-bound capture, exact private response, offline queue, snapshot, isolate sibling, recovery and rollback checkpoint)');
 }
 test().catch(e=>{console.error(e);process.exit(1)});
