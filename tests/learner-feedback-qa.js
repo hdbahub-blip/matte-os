@@ -40,6 +40,15 @@ for(const [kind,title] of [['reading','lästexten'],['vocab','ord'],['learning',
 ok(F.assess(R({math:{attempts:[{s:'f8-a',x:'p0',first:true,t:ago(1),ok:true,h:0},{s:'f8-a',x:'p0',first:true,t:now-1000,ok:true,h:0},{s:'f8-a',x:'p0',first:true,t:now,ok:true,h:0}]}}),now).state!=='positive',
   'repeating the same question cannot imply independent mastery');
 
+// English vs Swedish must lead to the right actual subject, not a hardcoded Swedish page.
+for(const [parts,dest] of [
+ [{reading:{tasks:{'en:article:q1':{at:now,n:2,lastOk:false}}}},'../lara/#/texter/en'],
+ [{reading:{tasks:{'sv:article:q1':{at:now,n:2,lastOk:false}}}},'../lara/#/texter/sv'],
+ [{vocab:{attempts:{'en:word:definition':{n:2,at:now,wrong:2,last:false}}}},'../lara/#/ord/en'],
+ [{vocab:{attempts:{'sv:ord:definition':{n:2,at:now,wrong:2,last:false}}}},'../lara/#/ord/sv'],
+ [{learning:{attempts:[{lesson:'en-a',at:now-1000,ok:false},{lesson:'en-b',at:now,ok:false}]}},'../lara/#/studio/en']
+])ok(F.assess(R(parts),now).href===dest,'personal next action opens correct language and exercise route: '+dest);
+
 const html=fs.readFileSync('study/index.html','utf8'),sw=fs.readFileSync('sw.js','utf8'),setup=fs.readFileSync('study/setup.js','utf8');
 ok(html.includes('learner-feedback.js?v=1.0.0')&&sw.includes('./study/learner-feedback.js?v=1.0.0'),'helper mounted and offline precached');
 ok(setup.includes('F.assess(M.readLocal(g,localStorage))')&&!setup.includes('M.summary(report,M.metaFrom(window))'),'feedback not dependent on unloaded curriculum bank');
