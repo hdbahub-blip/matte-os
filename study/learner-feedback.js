@@ -43,9 +43,11 @@ function assess(report,now=Date.now()){
   if(Number(a.wrong)>0&&a.last===false)
    offer(a.at,'Repetera några ord','Några ord behövde ett nytt försök. Träna ordens betydelse och använd dem i egna meningar.','../lara/#/spel','Sparade ordsvar');
  }
- const lastLang=lang.filter(a=>asTime(a.at)>=cutoff).slice(-5);
- if(lastLang.length>=3&&lastLang.at(-1)?.ok===false&&lastLang.filter(a=>a.ok===false).length>=2)
-  offer(lastLang.at(-1).at,'Prova att förklara med egna ord','Flera sparade kortlektionssvar behövde nya försök. Läs exemplet och formulera själv vad du förstår.','../lara/#/studio/sv','Senaste registrerade språkförsöken');
+ const lastLang=lang.filter(a=>asTime(a.at)>=cutoff).slice(-8);
+ const byLesson=new Map();for(const a of lastLang)byLesson.set(a.lesson,a);
+ const languageNeed=[...byLesson.values()].filter(a=>a.ok===false);
+ if(languageNeed.length>=2){const newest=Math.max(...languageNeed.map(a=>asTime(a.at)));
+  offer(newest,'Prova att förklara med egna ord','Minst två olika sparade språklektioner behöver följas upp. Läs exemplen och formulera nya självständiga svar.','../lara/#/studio/sv','Senaste registrerade språkförsöken');}
  const lastExam=es.filter(a=>asTime(a.finishedAt)>=cutoff).at(-1);
  if(lastExam?.total>=5&&Number(lastExam.correct)/lastExam.total<0.6)
   offer(lastExam.finishedAt,'Träna på stegen före nästa prov','Det senaste sparade övningsprovet visar uppgifter att repetera. Välj ett område och prova utan tidspress.','../#/trana','Senaste sparade provförsöket');
