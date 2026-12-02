@@ -17,7 +17,7 @@ ok(meta.kneps.length===10,'memory curriculum indexed');
 ok(meta.chapters.grade8.length===3&&meta.chapters.grade9.length===3,'chapters separate');
 const key8=meta.skills.grade8[0].id,key9=meta.skills.grade9[0].id,book=meta.books[0],word=meta.words[0],mini=meta.miniLessons[0];
 const math={v:5,active:'grade9',profiles:{
- grade8:{name:'syntetisk',attempts:[{s:key8,first:true,ok:true,h:0,sol:false,m:'train',t:now-300000},{s:key8,first:true,ok:true,h:0,sol:false,m:'train',t:now-200000}],lessons:{[key8]:{done:true,step:3,t:now-180000}},tables:{facts:{'1x2':{attempts:4,firstCorrect:4,score:10,wrong:0}},sessions:[{finishedAt:new Date(now).toISOString(),baseN:10,correctFirst:9}]},tests:[{ch:meta.chapters.grade8[0].id,n:10,ok:8,t:now-200000}]},
+ grade8:{name:'syntetisk',attempts:[{s:key8,x:'p0',first:true,ok:true,h:0,sol:false,m:'train',t:now-300000},{s:key8,x:'p1',first:true,ok:true,h:0,sol:false,m:'train',t:now-200000}],lessons:{[key8]:{done:true,step:3,t:now-180000}},tables:{facts:{'1x2':{attempts:4,firstCorrect:4,score:10,wrong:0}},sessions:[{finishedAt:new Date(now).toISOString(),baseN:10,correctFirst:9}]},tests:[{ch:meta.chapters.grade8[0].id,n:10,ok:8,t:now-200000}]},
  grade9:{name:'syntetisk nio',attempts:[{s:key9,first:false,ok:false,h:1,m:'guided',t:now-200000}],lessons:{},tables:{facts:{},sessions:[]},tests:[]}
 }};
 const learn={v:1,profiles:{grade8:{attempts:[{lesson:mini.id,at:now-100000,mode:'auto',ok:true,help:false}],baseline:{b1:true}},grade9:{attempts:[],baseline:{}}}};
