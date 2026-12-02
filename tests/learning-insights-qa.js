@@ -72,4 +72,23 @@ for(const [file,assets] of [
 
 console.log('Targeted practice QA:',generated,'generated tasks with correct/wrong answer checks');
 
+
+// One question key is not unique across curricula. Never merge math with reading.
+const crossArea=[
+ {module:'math',question_id:'same',question_text:'Math question',is_correct:false,answered_at:date(now-100000)},
+ {module:'math',question_id:'same',question_text:'Math question',is_correct:true,answered_at:date(now-90000)},
+ {module:'reading',question_id:'same',question_text:'Reading question',is_correct:false,answered_at:date(now-70000)},
+ {module:'vocab',question_id:'word',question_text:'Word question',is_correct:true,answered_at:date(now-60000)},
+ {module:'learning',question_id:'open',question_text:'Self-checked',is_correct:null,answered_at:date(now-30000)},
+ {module:'exam',question_id:'exam1',question_text:'Maths assessment',is_correct:false,answered_at:date(now-15000)}
+];
+const cross=insights.forMentor(crossArea,now);
+assert.equal(cross.uniqueQuestions,4,'same ID across subjects is not the same question');
+assert.equal(cross.records,5,'unassessed self-evaluation must not be included as right or wrong');
+assert.equal(cross.modules.length,4,'all assessed curricular modules show separately');
+assert.deepEqual(cross.modules.map(x=>x.id).sort(),['exam','math','reading','vocab']);
+assert.equal(cross.firstCorrect,1);assert.equal(cross.lastCorrect,2);
+assert.equal(cross.priorities[0].module,'exam','most recent unresolved assessed question comes first');
+assert.equal(cross.priorities[1].module,'reading','reading issues must not be suppressed by maths');
+
 console.log('learning-insights QA: PASS',fixtures.length,'algebra cases, unique-answer/retry and mastery checks');
