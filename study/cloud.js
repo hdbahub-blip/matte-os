@@ -258,7 +258,13 @@ async function flush(){
    pending.events=pending.events.filter(x=>!sent.has(x.event_id));saveQueue();
   }
   for(const part of pending.dirty.slice()){
-   const val=compact(part);if(!val){pending.dirty=pending.dirty.filter(p=>p!==part);continue;}
+   const val=compact(part);
+   if(!val){
+    // Missing model/code is not proof that queued local progress was delivered.
+    // Discard a dirty marker only when the corresponding source genuinely no longer exists.
+    if(get(PARTS[part]))throw Error('Sparade framsteg i '+part+' kunde inte sammanställas. Kontrollera appversionen innan du byter enhet.');
+    pending.dirty=pending.dirty.filter(p=>p!==part);saveQueue();continue;
+   }
    const payload={learner_id:member.user_id,grade:member.grade,module:part,device_id:device,payload:val,updated_at:new Date().toISOString()};
    const {error}=await db.from('study_snapshots').upsert(payload,{onConflict:'learner_id,module,device_id'});
    if(error)throw error;
