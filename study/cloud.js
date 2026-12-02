@@ -203,7 +203,8 @@ function capture(a){
  answer:{value:a.answer===undefined?null:a.answer},solution_text:short(a.solution_text,3000),
  is_correct:typeof a.is_correct==='boolean'?a.is_correct:null,
  help_used:!!a.help_used,
- context:{type:short(a.type,40),mode:short(a.mode,40),level:Number(a.level)||0,criteria:a.criteria||null},
+ context:{type:short(a.type,40),mode:short(a.mode,40),level:Number(a.level)||0,criteria:a.criteria||null,
+  working:a.module==='math'&&Array.isArray(a.working)?a.working.filter(x=>typeof x==='string'&&x.trim()).slice(0,3).map(x=>short(x.replace(/[\r\n]/g,' '),140)):[]},
  answered_at:new Date().toISOString()
  };
  if(pending.events.length>=MAX_EVENTS){lastError='Synkkön är full. Anslut till internet för att skicka dina sparade svar.';status='queue-full';dispatch();return false;}
