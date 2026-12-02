@@ -28,7 +28,7 @@ const BASE=(process.argv[2]||'http://127.0.0.1:8765/').replace(/\/?$/,'/');
    await detail.locator('#mo-work-1').fill('2x+3=16');
    await page.locator('#ans').fill(String(item.a));
    await page.locator('form[data-form=answer] [type=submit]').click();
-   assert.match(await page.locator('.fb').innerText(),/Rätt|Prova ett steg till|Obs/);checks++;
+   assert.match(await page.locator('.fb').innerText(),/Rätt|Prova ett steg till|Obs/i);checks++;
    const feedback=await page.locator('.fb').innerText();
    assert(/Mellanled|tolka|matematiskt|kontrollera/i.test(feedback),'working feedback is explicit and bounded');checks++;
    await page.goto(BASE+'#/');
