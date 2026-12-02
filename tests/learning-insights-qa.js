@@ -3,6 +3,8 @@
 const assert=require('node:assert/strict');
 const insights=require('../js/learning-insights.js');
 const steps=require('../js/step-coach.js');
+const targeted=require('../js/targeted-practice.js');
+const math=require('../js/math.js');
 const engine=require('../js/engine.js');
 const parent=require('../foralder/model.js');
 const now=Date.now(),date=t=>new Date(t).toISOString();
@@ -41,4 +43,22 @@ assert.equal(engine.level('grade8','f8-equations'),4);
 // Parent compact records retain question keys, and level calculation agrees after spaced evidence.
 const compact=parent.compactModule('math',{profiles:{grade8:{attempts:p.attempts,lessons:{},tests:[],tables:{}}}},'grade8');
 assert.equal(compact.attempts.length,5);assert.equal(compact.attempts[0].x,'p0');
+
+const localHistory=[
+ {s:'f8-equations',x:'p1',ok:true,first:false,w:2,m:'solo',t:now-6000},
+ {s:'f8-equations',x:'p1',ok:true,first:true,w:0,m:'train',t:now-1000}
+];
+const stillNeeds=insights.forStudent(localHistory,{'f8-equations':{title:'Ekvationer'}},now);
+assert.equal(stillNeeds.state,'practice','A successful retry must not erase the first struggle');
+let generated=0;
+for(const [id,key] of [['f8-expressions','p0'],['f8-expressions','p3'],['f8-equations','p1'],['f8-equations','p2']]){
+ for(let seed=0;seed<200;seed++){
+  const item=targeted.make(id,key,seed);assert.ok(item&&item.id);
+  assert.equal(math.check(item,String(item.a)).ok,true,'Generated answer must be accepted: '+item.q);
+  assert.equal(math.check(item,item.type==='expr'?'100x+1000':String(item.a+1)).ok,false,'Wrong answer must fail: '+item.q);
+  generated++;
+ }
+}
+console.log('Targeted practice QA:',generated,'generated tasks with correct/wrong answer checks');
+
 console.log('learning-insights QA: PASS',fixtures.length,'algebra cases, unique-answer/retry and mastery checks');
