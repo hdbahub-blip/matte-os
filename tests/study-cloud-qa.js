@@ -8,10 +8,11 @@ const script=fs.readFileSync('study/cloud.js','utf8');
 // All subjects and the exam share one audited security/sync implementation.
 // Three physical PWA copies exist because each offline scope is independent.
 // Every byte must match the canonical security/sync implementation.
-for(const copy of ['lara/study-cloud.js','prov/js/study-cloud.js'])
+for(const copy of ['lara/study-cloud.js','prov/js/study-cloud.js','foralder/study-cloud.js'])
  assert.equal(fs.readFileSync(copy,'utf8'),script,copy+' must match canonical Study Cloud');
 for(const [file,url] of [
  ['lara/index.html','study-cloud.js?v=1.2.4-unified-cloud'],
+ ['lara/np-muntligt.html','study-cloud.js?v=1.2.4-unified-cloud'],
  ['lara/sw.js','study-cloud.js?v=1.2.4-unified-cloud'],
  ['prov/index.html','study-cloud.js?v=1.2.5-exam-parity'],
  ['prov/sw.js','study-cloud.js?v=1.2.5-exam-parity']
