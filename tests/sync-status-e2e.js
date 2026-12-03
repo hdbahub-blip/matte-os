@@ -17,6 +17,7 @@ const stub=[
    const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
    await context.route('**/study/cloud.js*',r=>r.fulfill({status:200,contentType:'application/javascript',body:stub}));
    await context.route('**/lara/study-cloud.js*',r=>r.fulfill({status:200,contentType:'application/javascript',body:stub}));
+   await context.route('**/prov/js/study-cloud.js*',r=>r.fulfill({status:200,contentType:'application/javascript',body:stub}));
    const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(String(e)));
    await page.goto(base+route);
    const p=page.locator('#mo-sync-alert');
@@ -42,6 +43,7 @@ const stub=[
    const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
    await context.route('**/study/cloud.js*',r=>r.fulfill({status:200,contentType:'application/javascript',body:stub}));
    await context.route('**/lara/study-cloud.js*',r=>r.fulfill({status:200,contentType:'application/javascript',body:stub}));
+   await context.route('**/prov/js/study-cloud.js*',r=>r.fulfill({status:200,contentType:'application/javascript',body:stub}));
    const page=await context.newPage();await page.goto(base+route);
    const main=page.locator('#app main, #main, main').first();
    await main.waitFor({timeout:15000});
