@@ -1,6 +1,9 @@
 name: NP private study regression
 
 on:
+  push:
+    branches:
+      - main
   pull_request:
     paths:
       - 'lara/np-*.js'
