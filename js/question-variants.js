@@ -39,12 +39,12 @@ function make(id,index){
  let x=null;
  switch(id){
  case 'f8-fractions-compare':{
-  const den=4+(i%21),top=1+((i*3+1)%(den-1)),dec=round(top/den+((i%2)?0.04:-0.04),2),fracName=f(top,den);
+  const den=8+Math.floor(i/2),top=1+((i*3+1)%(den-1)),dec=round(top/den+((i%2)?0.04:-0.04),2),fracName=f(top,den);
   const win=(top/den)>dec?fracName:sv(dec);
   x=choice('Vilket tal är störst: '+fracName+' eller '+sv(dec)+'?',[fracName,sv(dec)],win,'Skriv bråket som ett decimaltal och jämför med '+sv(dec)+'.');break;
  }
  case 'f8-fractions-add':{
-  const den=4+(i%13),an=1+(i%Math.max(1,den-1)),bn=1+((i*3)%Math.max(1,den-1));
+  const den=5+Math.floor(i/2),an=1+(i%Math.max(1,den-1)),bn=1+((i*3)%Math.max(1,den-1));
   if(v<2)x=num('Beräkna '+f(an,den)+' + '+f(bn,den)+'.','('+an+'+'+bn+')/'+den,(an+bn)/den,{start:'Lika nämnare: lägg ihop täljarna och behåll nämnaren.'});
   else x=num('Beräkna '+f(an+bn,den)+' − '+f(bn,den)+'.','('+((an+bn)-bn)+')/'+den,an/den,{start:'Lika nämnare: subtrahera bara täljarna.'});break;
  }
@@ -132,7 +132,7 @@ function make(id,index){
   x=num('Ett klot har radien '+rad+' cm. Bestäm volymen. Avrunda till två decimaler.','(4*Math.PI*'+rad+'**3/3)',4*Math.PI*rad**3/3,{u:'cm³',dec:2,vis:{t:'sphere',d:2*rad},start:'Volymen = 4 · π · r³ / 3.'});break;
  }
  case 'f8-surface-area':{
-  const side=3+i%71,h=2+(i*7)%37;
+  const side=3+i%193,h=2+(i*7)%37;
   if(v===0)x=num('En kub har sidan '+side+' cm. Bestäm begränsningsarean.','(6*'+side+'**2)',6*side*side,{u:'cm²',start:'En kub har sex lika stora kvadratiska sidor.'});
   else if(v===1)x=num('Ett rätblock har måtten '+side+' cm, '+k+' cm och '+h+' cm. Bestäm begränsningsarean.','(2*('+side+'*'+k+'+'+side+'*'+h+'+'+k+'*'+h+'))',2*(side*k+side*h+k*h),{u:'cm²',start:'Räkna de tre olika sidytorna och multiplicera summan med 2.'});
   else x=num('Ett klot har radien '+side+' cm. Bestäm begränsningsarean. Avrunda till två decimaler.','(4*Math.PI*'+side+'**2)',4*Math.PI*side*side,{u:'cm²',dec:2,start:'Klotets area = 4 · π · r².'});break;
@@ -187,11 +187,11 @@ function make(id,index){
   else x=num('Skriv '+coefficient+' · 10^(−'+exponent+') som decimaltal.','('+coefficient+'*10**(-'+exponent+'))',coefficient*10**(-exponent),{start:'En negativ tiopotens flyttar kommatecknet åt vänster.'});break;
  }
  case 'f8-primes':{
-  const primes=[2,3,5,7,11,13,17,19,23,29,31],prime=pick(i,primes),factor=3+i%61;
+  const primes=[2,3,5,7,11,13,17,19,23,29,31],prime=pick(i,primes);
   const largerPrimes=[37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127,131,137,139,149,151,157,163,167,173,179,181,191,193,197,199,211,223];
   if(v%2===0){const value=prime*prime*pick(Math.floor(i/2),largerPrimes);
    x=num('Vilket är det minsta primtalet som delar '+value+'?','('+prime+')',prime,{start:'Pröva delbarhet med primtalen i stigande ordning.'});}
-  else {const val=prime*factor;x=choice('Är '+val+' ett primtal?',['ja','nej'],'nej','Talet '+val+' = '+prime+' · '+factor+', alltså har det fler än två delare.');}break;
+  else {const pa=i+11,pb=i+13,val=pa*pb;x=choice('Är '+val+' ett primtal?',['ja','nej'],'nej','Talet '+val+' = '+pa+' · '+pb+', alltså har det fler än två delare.');}break;
  }
  case 'f8-order':{
   const aa=3+i%83,bb=2+(i*3)%21,cc=2+(i*7)%13;
