@@ -176,7 +176,8 @@ function make(id,index){
   x=expr('Förenkla ('+aa+'x + '+bb+')('+aa+'x − '+bb+').',(aa*aa)+'x^2-'+(bb*bb),'expanded','Använd konjugatregeln: (a+b)(a−b)=a²−b².');break;
  }
  case 'f8-factor':{
-  const factor=2+i%19,aa=2+(i*3)%15,bb=1+(i*7)%17;
+  const factor=2+i%19,aa=2+(i*3)%15,gcd=(a,b)=>b?gcd(b,a%b):a;
+  let bb=1+(i*7)%17;while(gcd(aa,bb)>1)bb++;
   if(v%2===0)x=expr('Faktorisera '+(factor*aa)+'x + '+(factor*bb)+' fullständigt.',factor+'('+aa+'x+'+bb+')','factored','Bryt ut den största gemensamma faktorn.');
   else x=expr('Faktorisera '+(factor*aa)+'x − '+(factor*bb)+' fullständigt.',factor+'('+aa+'x-'+bb+')','factored','Bryt ut den största gemensamma faktorn.');break;
  }
@@ -222,7 +223,7 @@ function make(id,index){
  case 's9-scientific':{
   const m=round(1+(i%73)/10,1),e=3+(i*7)%9;
   if(v%2===0)x=sci('Skriv talet '+Math.round(m*10**e)+' i grundpotensform.',m,e);
-  else x=sci('Skriv '+sv(m*10**(-e))+' i grundpotensform.',m,-e);break;
+  else x=sci('Skriv '+(m*10**(-e)).toFixed(e+1).replace(/0+$/,'').replace(/\.$/,'').replace('.',',')+' i grundpotensform.',m,-e);break;
  }
  case 's9-powers':{
   const base=2+i%13,exp=2+i%5;
