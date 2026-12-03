@@ -4,6 +4,7 @@ on:
   pull_request:
   push:
     branches:
+      - main
       - fix/saamiya-tal-book-first-20261028
       - feature/burgundy-posters-20261028
       - feature/grade8-navy-burgundy-posters-20261028
