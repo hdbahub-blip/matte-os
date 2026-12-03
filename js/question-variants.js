@@ -181,7 +181,7 @@ function make(id,index){
   else x=expr('Faktorisera '+(factor*aa)+'x − '+(factor*bb)+' fullständigt.',factor+'('+aa+'x-'+bb+')','factored','Bryt ut den största gemensamma faktorn.');break;
  }
  case 'f8-powers-ten':{
-  const exponent=2+i%7,coefficient=1+(Math.floor(i/7)%9);
+  const exponent=1+i%5,coefficient=1+(Math.floor(i/5)%9);
   if(v%2===0)x=num('Skriv '+coefficient+' · 10^'+exponent+' som ett vanligt heltal.','('+coefficient+'*10**'+exponent+')',coefficient*10**exponent,{start:'Multiplicera koefficienten med en tiopotens.'});
   else x=num('Skriv '+coefficient+' · 10^(−'+exponent+') som decimaltal.','('+coefficient+'*10**(-'+exponent+'))',coefficient*10**(-exponent),{start:'En negativ tiopotens flyttar kommatecknet åt vänster.'});break;
  }
@@ -271,7 +271,7 @@ function make(id,index){
   else x=num('Hur många gånger sammanfaller en regelbunden '+sides+'-hörning med sig själv under ett helt varv?','('+sides+')',sides,{start:'Det är figurens rotationsordning.'});break;
  }
  case 's9-space-diagonal':{
-  const scale=1+i%36,tri=pick(i,[[3,4,12,13],[2,3,6,7],[1,2,2,3]]),aa=tri[0]*scale,bb=tri[1]*scale,cc=tri[2]*scale,dd=tri[3]*scale;
+  const scale=1+Math.floor(i/3)%80,tri=pick(i,[[3,4,12,13],[2,3,6,7],[1,2,2,3]]),aa=tri[0]*scale,bb=tri[1]*scale,cc=tri[2]*scale,dd=tri[3]*scale;
   x=num('Ett rätblock har sidmåtten '+aa+' cm, '+bb+' cm och '+cc+' cm. Bestäm rymddiagonalen.','Math.sqrt('+aa+'**2+'+bb+'**2+'+cc+'**2)',dd,{u:'cm',vis:{t:'spaceDiag',l:aa,b:bb,h:cc},start:'Använd d² = längd² + bredd² + höjd².'});break;
  }
  case 's9-percent-share':{
