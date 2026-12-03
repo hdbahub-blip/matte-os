@@ -128,7 +128,7 @@ function make(id,index){
   x=num('En kon har radien '+rad+' cm och höjden '+h+' cm. Bestäm volymen. Avrunda till två decimaler.','(Math.PI*'+rad+'**2*'+h+'/3)',Math.PI*rad*rad*h/3,{u:'cm³',dec:2,vis:{t:'cone',d:2*rad,h},start:'Volymen = π · r² · h / 3.'});break;
  }
  case 'f8-sphere':{
-  const rad=2+i%71;
+  const rad=2+i%193;
   x=num('Ett klot har radien '+rad+' cm. Bestäm volymen. Avrunda till två decimaler.','(4*Math.PI*'+rad+'**3/3)',4*Math.PI*rad**3/3,{u:'cm³',dec:2,vis:{t:'sphere',d:2*rad},start:'Volymen = 4 · π · r³ / 3.'});break;
  }
  case 'f8-surface-area':{
@@ -182,13 +182,15 @@ function make(id,index){
   else x=expr('Faktorisera '+(factor*aa)+'x − '+(factor*bb)+' fullständigt.',factor+'('+aa+'x-'+bb+')','factored','Bryt ut den största gemensamma faktorn.');break;
  }
  case 'f8-powers-ten':{
-  const exponent=1+i%5,coefficient=1+(Math.floor(i/5)%9);
+  const exponent=1+i%5,coefficient=1+(Math.floor(i/5)%97);
   if(v%2===0)x=num('Skriv '+coefficient+' · 10^'+exponent+' som ett vanligt heltal.','('+coefficient+'*10**'+exponent+')',coefficient*10**exponent,{start:'Multiplicera koefficienten med en tiopotens.'});
   else x=num('Skriv '+coefficient+' · 10^(−'+exponent+') som decimaltal.','('+coefficient+'*10**(-'+exponent+'))',coefficient*10**(-exponent),{start:'En negativ tiopotens flyttar kommatecknet åt vänster.'});break;
  }
  case 'f8-primes':{
   const primes=[2,3,5,7,11,13,17,19,23,29,31],prime=pick(i,primes),factor=3+i%61;
-  if(v%2===0)x=num('Vilket är det minsta primtalet som delar '+(prime*prime)+'?','('+prime+')',prime,{start:'Pröva delbarhet med primtalen i stigande ordning.'});
+  const largerPrimes=[37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127,131,137,139,149,151,157,163,167,173,179,181,191,193,197,199,211,223];
+  if(v%2===0){const value=prime*prime*pick(Math.floor(i/2),largerPrimes);
+   x=num('Vilket är det minsta primtalet som delar '+value+'?','('+prime+')',prime,{start:'Pröva delbarhet med primtalen i stigande ordning.'});}
   else {const val=prime*factor;x=choice('Är '+val+' ett primtal?',['ja','nej'],'nej','Talet '+val+' = '+prime+' · '+factor+', alltså har det fler än två delare.');}break;
  }
  case 'f8-order':{
@@ -231,7 +233,7 @@ function make(id,index){
   else x=num('Beräkna ('+base+'²)^'+exp+'.','('+base+'**(2*'+exp+'))',base**(2*exp),{start:'När en potens upphöjs till en potens multipliceras exponenterna.'});break;
  }
  case 's9-sqrt':{
-  const side=2+i%91;
+  const side=2+i%193;
   x=num('Beräkna √'+side*side+'.','Math.sqrt('+side*side+')',side,{start:'Vilket positivt tal i kvadrat blir talet under roten?'});break;
  }
  case 's9-number-sets':{
@@ -284,7 +286,7 @@ function make(id,index){
   x=num('Hur mycket är '+pct+' % av '+total+'?','('+pct+'/100*'+total+')',part,{start:'Skriv procenten som decimaltal och multiplicera med det hela.'});break;
  }
  case 's9-percent-whole':{
-  const whole=20*(2+i%81),pct=pick(i,[5,10,20,25,40,50,60,75,80]),part=whole*pct/100;
+  const whole=20*(2+i%193),pct=pick(i,[5,10,20,25,40,50,60,75,80]),part=whole*pct/100;
   x=num(part+' är '+pct+' % av vilket tal?','('+part+'/('+pct+'/100))',whole,{start:'Dela delen med procentandelen i decimalform.'});break;
  }
  case 's9-change-factor':{
