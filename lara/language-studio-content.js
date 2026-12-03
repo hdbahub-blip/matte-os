@@ -83,6 +83,26 @@ const sequence={
   {title:'Prepare a presentation',items:['Choose a clear purpose','Plan two key points','Create short speaking notes','Practise with a partner','End with a conclusion']}
  ]
 };
+sequence.sv.push(
+ {title:'Ta reda på om en uppgift stämmer',items:['Skriv ned exakt vad som påstås','Ta reda på vem som står bakom','Kontrollera när uppgiften publicerades','Jämför med en oberoende källa','Skriv vad som går att styrka']},
+ {title:'Förklara en slutsats',items:['Läs frågan noga','Markera den viktigaste ledtråden','Sök ytterligare ett belägg','Formulera en försiktig slutsats','Förklara hur ledtrådarna stöder den']},
+ {title:'Sammanfatta en saktext',items:['Läs rubriken och inledningen','Hitta textens huvudidé','Markera två bärande detaljer','Skriv sammanfattningen med egna ord','Ta bort sådant som inte behövs']},
+ {title:'Förbättra ett stycke',items:['Läs igenom hela stycket','Markera det otydliga','Välj en tydligare formulering','Skriv om meningen','Läs om och kontrollera sammanhanget']},
+ {title:'Genomför en intervju',items:['Bestäm vad intervjun ska handla om','Skriv öppna frågor','Ställ en fråga och lyssna','Be om ett konkret exempel','Sammanfatta vad personen faktiskt sa']},
+ {title:'Läs en dikt',items:['Läs dikten högt','Markera ord eller bilder som återkommer','Beskriv vilken stämning som skapas','Pröva en möjlig tolkning','Hänvisa till diktrader som stöd']},
+ {title:'Granska en nyhetsbild',items:['Beskriv vad bilden faktiskt visar','Kontrollera bildtextens påstående','Undersök vem som publicerade bilden','Jämför med en trovärdig originalkälla','Skilj det säkra från det osäkra']},
+ {title:'Öva inför ett muntligt svar',items:['Läs frågan och ringa in nyckelord','Skriv tre korta stödord','Säg ditt svar högt','Lägg till ett tydligt exempel','Förtydliga avslutningen']}
+);
+sequence.en.push(
+ {title:'Check a source',items:['Write down the exact claim','Identify who published it','Check the publication date','Compare with an independent source','Explain what the evidence supports']},
+ {title:'Explain an inference',items:['Read the question carefully','Find a strong clue','Look for a second detail','Make a cautious inference','Explain how the evidence supports it']},
+ {title:'Summarise an article',items:['Read the headline and introduction','Identify the main point','Highlight two key details','Write the summary in your own words','Remove unnecessary details']},
+ {title:'Improve a paragraph',items:['Read the whole paragraph','Find the unclear sentence','Choose a clearer expression','Rewrite that sentence','Reread for coherence']},
+ {title:'Carry out an interview',items:['Decide what you want to learn','Prepare open questions','Ask and listen carefully','Request a concrete example','Summarise the actual answer']},
+ {title:'Read a poem',items:['Read the poem aloud','Notice repeated images or words','Describe the mood','Suggest a possible interpretation','Support it with lines from the poem']},
+ {title:'Check a photograph',items:['Describe what the picture actually shows','Identify the caption’s claim','Find the original publisher','Compare it with independent reporting','Separate verified facts from uncertainty']},
+ {title:'Practise a spoken answer',items:['Read the question and identify key words','Write three short speaking notes','Give your answer aloud','Add a concrete example','Finish with a clear point']}
+);
 function validate(){
  const ids=new Set();
  for(const u of units){
