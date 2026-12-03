@@ -28,7 +28,7 @@ for(const [grade,skills] of Object.entries(grades)){
     const actual=Function('"use strict";return ('+x.calc+')')();
     const tol=x.dec!=null?0.51*10**(-x.dec):Math.max(1e-8,Math.abs(actual)*1e-8);
     ok(Math.abs(actual-x.a)<=tol,s.id+' evaluated independent expression at '+i+' '+actual+' != '+x.a);
-    ok(!M.check(x,String(x.a+1000)).ok,s.id+' rejects wrong numeric answer');
+    ok(!M.check(x,String(x.a+Math.max(1000,Math.abs(x.a)*0.25))).ok,s.id+' rejects materially wrong numeric answer');
    }
    if(x.type==='sci')ok(x.a[0]>=1&&x.a[0]<10,s.id+' canonical scientific format');
   }

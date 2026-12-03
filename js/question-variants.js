@@ -64,7 +64,7 @@ function make(id,index){
   else x=num('Beräkna '+sv(round(aa*bb,2))+' ÷ '+sv(bb)+'.','('+round(aa*bb,2)+'/'+bb+')',round(aa,2),{start:'Gör om divisorn till ett heltal genom samma multiplikation i båda talen.'});break;
  }
  case 'f8-powers':{
-  const base=2+i%59,exp=2+(i*7)%11;
+  const base=2+i%19,exp=2+(Math.floor(i/19)%6);
   if(v===0)x=num('Beräkna '+base+'^'+exp+'.','('+base+'**'+exp+')',base**exp,{start:'Multiplicera basen med sig själv exponenten antal gånger.'});
   else x=num('Beräkna '+base+'² + '+(2+(i*7)%83)+'².','('+base+'**2+'+(2+(i*7)%83)+'**2)',base*base+(2+(i*7)%83)**2,{start:'Räkna potenserna före additionen.'});break;
  }
