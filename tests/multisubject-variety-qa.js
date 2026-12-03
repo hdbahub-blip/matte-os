@@ -49,6 +49,12 @@ for(const t of [...SV,...EN]){
 }
 ok(extras>=400,'at least 400 new reading challenges across the real texts, got '+extras);
 const t=SV[0],g='grade8',prefix=t.lang+':'+t.id;
+const partial=X.empty();
+partial.profiles[g].texts[prefix]={started:Date.now()-10000,pair:0};
+partial.profiles[g].tasks[prefix+':'+t.tasks[0].id]={at:Date.now()-8000,n:1,mode:'solo',help:false};
+X.setStore(partial);
+const resumed=X.freshReadDeck(t,g);
+ok(resumed.length===10&&!resumed.some(x=>x.id===t.tasks[0].id),'an interrupted reading session resumes with unseen questions');
 const state=X.empty();
 state.profiles[g].texts[prefix]={started:Date.now()-10000,done:Date.now()-9000,pair:0};
 for(const k of t.tasks)state.profiles[g].tasks[prefix+':'+k.id]={at:Date.now()-9000,n:1,mode:'solo',help:false};
