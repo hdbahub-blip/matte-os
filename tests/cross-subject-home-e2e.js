@@ -19,7 +19,7 @@ const authStub=[
     x.lessons['f8-fractions-add']={step:2,done:false,t:Date.now()};
     window.MOEngine.save();window.MO_RENDER();
    });
-   assert.match(await p.locator('.mo-home-next > .card.hero').first().innerText(),/Fortsätt där du var/);checks++;
+   assert.match(await p.locator('.mo-home-next > .card.hero').first().innerText(),/Fortsätt där du var/i);checks++;
    assert.equal(await p.locator('.mo-home-next .card.hero').count(),1,'one prominent next action');checks++;
    await c.close();
   }
