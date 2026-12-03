@@ -63,12 +63,16 @@ async function answer(page,info){
   ok(mine.length===total,'every task recorded once');ok(st.profiles.grade9.tasks['sv:buss:t2'].help===true,'hint recorded as support');
   ok(!raw.includes(SECRET)&&!raw.includes('vågar sätta'),'free-text answer is never stored');
   ok(Object.keys(st.profiles.grade8.tasks).length===0,'other profile untouched');
-  /* restart the same text: first attempt stays the evidence */
+  /* Revisit: fresh grounded prompt while original first-attempt evidence survives. */
   await page.goto(base+'#/sv');await (await bus(page)).click();await page.locator('[data-mode=solo]').click();await page.locator('[data-w=start-tasks]').click();
-  const w=await solveCurrent(page,{wrong:true});await answer(page,w);await page.locator('[data-w=check]').click();await page.locator('.wk-feedback.try').waitFor();
-  const again=JSON.parse(await page.evaluate(()=>localStorage.getItem('matteos.sprak.v3'))).profiles.grade9.tasks['sv:buss:t1'];
-  ok(again.ok===true&&again.n===2,'repeat does not overwrite the first individual result');
-  ok((await page.locator('.wk-feedback.try').innerText()).includes('Rätt svar'),'wrong answer shows the correct one with reason');
+  const freshQuestion=await page.locator('.wk-card h2').first().innerText();
+  ok(freshQuestion.includes('Sammanfatta')&&freshQuestion.includes('stycke 1'),'repeat delivers NEW source-grounded reflection');
+  await page.locator('[data-w=open-done]').click();
+  await page.locator('[data-w-crit="0"]').check();
+  await page.locator('[data-w=open-next]').click();
+  const again=JSON.parse(await page.evaluate(()=>localStorage.getItem('matteos.sprak.v3'))).profiles.grade9.tasks;
+  ok(again['sv:buss:t1'].ok===true&&again['sv:buss:t1'].n===1,'first authored result never overwritten by new questions');
+  ok(again['sv:buss:extra-p0-main']?.self===1,'new open question saved as self-assessment, not automatically graded');
   await page.goto(base+'#/sv');ok((await (await bus(page,' .wk-chip')).innerText()).includes('Klarad själv'),'library shows independent result');
   ok((await page.locator('.wk-feature h2').innerText())==='Regler för lån av skoldator','next recommendation is a NEW text on the same level');
   ok((await page.locator('.wk-skilllist li').count())>=4,'skill evidence listed');
@@ -89,12 +93,12 @@ async function answer(page,info){
   await page.goto(base+'#/installningar');
   const [dl]=await Promise.all([page.waitForEvent('download'),page.locator('[data-a="export"]').click()]);
   const file=path.join(os.tmpdir(),'sprak3-backup-'+process.pid+'.json');await dl.saveAs(file);
-  const backup=JSON.parse(fs.readFileSync(file,'utf8'));ok(backup.sprak&&backup.sprak.v3&&Object.keys(backup.sprak.v3.profiles.grade9.tasks).length===total,'backup contains workshop progress');
+  const backup=JSON.parse(fs.readFileSync(file,'utf8'));ok(backup.sprak&&backup.sprak.v3&&Object.keys(backup.sprak.v3.profiles.grade9.tasks).length===total+1,'backup contains original and new comprehension tasks');
   ok(!JSON.stringify(backup).includes(SECRET),'backup contains no free text');
   await page.locator('[data-a="reset-one"]').click();await page.locator('[data-a="reset-one"]').click();
   ok(Object.keys(JSON.parse(await page.evaluate(()=>localStorage.getItem('matteos.sprak.v3'))).profiles.grade9.tasks).length===0,'reset clears workshop progress for this profile');
   page.once('dialog',d=>d.accept());await page.setInputFiles('#importfile',file);await page.waitForTimeout(400);
-  ok(Object.keys(JSON.parse(await page.evaluate(()=>localStorage.getItem('matteos.sprak.v3'))).profiles.grade9.tasks).length===total,'import restores workshop progress');
+  ok(Object.keys(JSON.parse(await page.evaluate(()=>localStorage.getItem('matteos.sprak.v3'))).profiles.grade9.tasks).length===total+1,'import restores original and fresh reading tasks');
   fs.unlinkSync(file);
   await page.goto(base+'#/verkstad/sv/skarmbild/2');ok((await page.locator('main').innerText()).includes('ersatts'),'old 2.0 link is explained');
   await ctx.close();
