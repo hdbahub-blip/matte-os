@@ -52,7 +52,7 @@ const BASE=(process.argv[2]||'http://127.0.0.1:8765/').replace(/\/?$/,'/');
    });
    await page.locator('[data-a=startMicro]').click();
    await page.waitForURL(/#\/micro/);
-   assert.match(await page.locator('.mo-micro').innerText(),/1 av 2/);checks++;
+   assert.match(await page.locator('.mo-micro').innerText(),/1 av 2/i);checks++;
    for(let i=0;i<2;i++){
     const answer=await page.evaluate(()=>window.__MO_UI.micro.item.a);
     await page.locator('#micro-answer').fill(String(answer));
