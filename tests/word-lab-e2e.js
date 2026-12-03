@@ -81,14 +81,14 @@ const name=process.argv[3]==='webkit'?'webkit':'chromium',engine=name==='webkit'
  await p.goto(base+'lara/#/ord/en',{waitUntil:'networkidle'});
  await p.evaluate(()=>navigator.serviceWorker.ready);
  const cache=await p.evaluate(async()=>{
-  const keys=await caches.keys(),key=keys.find(k=>k==='matte-os-larande-5.8.2-20261203-np-cloud');
+  const keys=await caches.keys(),key=keys.find(k=>k==='matte-os-larande-5.9.0-20261203-variety');
   if(!key)return null;
   const items=(await (await caches.open(key)).keys()).map(x=>x.url);
   return {key,items};
  });
  ok(cache&&cache.items.some(x=>x.includes('word-lab-content.js')),'contextual vocab offline precached');
  ok(cache.items.some(x=>x.includes('ordlab.css')),'new visual styles precached');
- ok(cache.items.some(x=>x.includes('ordlek.js?v=2.0.0')),'new engine precached');
+ ok(cache.items.some(x=>x.includes('ordlek.js?v=2.1.0-no-repeat')),'new engine precached');
  if(name==='chromium'){
   await c.setOffline(true);
   await p.reload({waitUntil:'domcontentloaded'});
