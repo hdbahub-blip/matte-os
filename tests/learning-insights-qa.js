@@ -91,4 +91,7 @@ assert.equal(cross.firstCorrect,1);assert.equal(cross.lastCorrect,2);
 assert.equal(cross.priorities[0].module,'exam','most recent unresolved assessed question comes first');
 assert.equal(cross.priorities[1].module,'reading','reading issues must not be suppressed by maths');
 
+const uiSource=read('js/app.js');
+assert(uiSource.includes('l|run|prov|micro'),'PWA upgrade must defer reload during targeted micro practice');
+
 console.log('learning-insights QA: PASS',fixtures.length,'algebra cases, unique-answer/retry and mastery checks');
