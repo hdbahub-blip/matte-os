@@ -66,6 +66,27 @@ const BASE=(process.argv[2]||'http://127.0.0.1:8765/').replace(/\/?$/,'/');
    assert.deepEqual(errors,[],'no browser runtime errors '+errors.join(';'));checks++;
    await context.close();
   }
+  // Grade 9 numerical working is equally optional, with NO fabricated automatic
+  // judgement on percentages, geometry or other unsupported calculations.
+  const c9=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block',reducedMotion:'reduce'});
+  const p9=await c9.newPage();
+  await p9.goto(BASE);
+  await p9.locator('.pc-onboarding .pc-grade9').click();
+  await p9.goto(BASE+'#/k/s9-procent');
+  await p9.locator('[data-a=startTrain][data-sid=s9-percent-share]').click();
+  await p9.waitForURL(/#\/run/);
+  const w9=p9.locator('details.mo-work');
+  assert.equal(await w9.count(),1,'grade9 numeric answer has optional working');checks++;
+  assert.match(await w9.innerText(),/bedöms inte automatiskt/i);checks++;
+  assert.match(await w9.innerText(),/kopplade mentor/i);checks++;
+  await w9.locator('summary').click();
+  await w9.locator('#mo-work-1').fill('10% av 200 = 20');
+  const a9=await p9.evaluate(()=>window.MOEngine.item(window.__MO_UI.ex.sid,window.__MO_UI.ex.key).a);
+  await p9.locator('#ans').fill(String(a9));
+  await p9.locator('form[data-form=answer] [type=submit]').click();
+  assert.match(await p9.locator('.mo-step-result').innerText(),/bedöms inte automatiskt/i);checks++;
+  await c9.close();
+
   console.log('LEARNER-FIRST E2E '+checks+'/'+checks+' PASS: responsive, optional algebra working, correct feedback, two generated practice tasks, navigation');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1;});
