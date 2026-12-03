@@ -32,7 +32,7 @@ for(const [grade,skills] of Object.entries(grades)){
    }
    if(x.type==='sci')ok(x.a[0]>=1&&x.a[0]<10,s.id+' canonical scientific format');
   }
-  ok(unique.size>=70,s.id+' >=70 genuinely distinct question wordings; got '+unique.size);
+  ok(unique.size>=100,s.id+' >=100 genuinely distinct question wordings among first 145; got '+unique.size);
   ok(!G.make(s.id,-1).q.includes('undefined'),s.id+' safe invalid index');
  }
 }
