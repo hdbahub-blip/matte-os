@@ -11,11 +11,11 @@ const script=fs.readFileSync('study/cloud.js','utf8');
 for(const copy of ['lara/study-cloud.js','prov/js/study-cloud.js','foralder/study-cloud.js'])
  assert.equal(fs.readFileSync(copy,'utf8'),script,copy+' must match canonical Study Cloud');
 for(const [file,url] of [
- ['lara/index.html','study-cloud.js?v=1.2.4-unified-cloud'],
- ['lara/np-muntligt.html','study-cloud.js?v=1.2.4-unified-cloud'],
- ['lara/sw.js','study-cloud.js?v=1.2.4-unified-cloud'],
- ['prov/index.html','study-cloud.js?v=1.2.5-exam-parity'],
- ['prov/sw.js','study-cloud.js?v=1.2.5-exam-parity']
+ ['lara/index.html','study-cloud.js?v=1.2.6-question-replay'],
+ ['lara/np-muntligt.html','study-cloud.js?v=1.2.6-question-replay'],
+ ['lara/sw.js','study-cloud.js?v=1.2.6-question-replay'],
+ ['prov/index.html','study-cloud.js?v=1.2.6-question-replay'],
+ ['prov/sw.js','study-cloud.js?v=1.2.6-question-replay']
 ])assert(fs.readFileSync(file,'utf8').includes(url),file+' must reference the audited client');
 
 const user='55550000-0000-4000-8000-000000000002';

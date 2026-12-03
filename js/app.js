@@ -505,7 +505,7 @@ function boostCard() {
   }
   const STEP_NAMES = ['Förstå', 'Extra exempel', 'Prova med stöd', 'Gör själv', 'Klart'];
   function lessonFor(sid, step) {
-    if (!UI.lesson || UI.lesson.sid !== sid) UI.lesson = { sid, reveal: 0, given: false, find: false, rule: null, ruleOk: false, soloIdx: 0, solo: E.soloSet(E.SKILLS[sid]), soloRes: [] };
+    if (!UI.lesson || UI.lesson.sid !== sid) UI.lesson = { sid, reveal: 0, given: false, find: false, rule: null, ruleOk: false, soloIdx: 0, solo: E.soloFresh(pid(),sid), soloRes: [] };
     const L = UI.lesson; L.step = step; return L;
   }
   function viewLesson(sid, step) {
@@ -695,6 +695,9 @@ function boostCard() {
     applyTheme();
     if (!pid()) { app.innerHTML = viewOnboarding(); return; }
     const h = location.hash.replace(/^#\/?/, '');
+    // Opening the same lesson anew must draw new solo questions. Keep current
+    // questions only while the learner is moving between steps in that lesson.
+    if (/^l\//.test(h) && (!lastRoute || !/^l\//.test(lastRoute))) { UI.lesson = null; UI.ex = null; }
     if (/^l\//.test(h) && lastRoute && !/^l\//.test(lastRoute)) UI.lessonFrom = '#/' + lastRoute;
     const parts = h.split('/').filter(Boolean);
     let html = '';

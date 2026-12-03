@@ -301,6 +301,7 @@ function mergeProfile(part,local,cloud){
  const a=mapObj(local),b=mapObj(cloud);
  if(part==='math'){
   return {...a,name:a.name||b.name||'',attempts:mergedList(a.attempts,b.attempts,3000),
+  practiceNext:Object.fromEntries(Object.keys({...mapObj(b.practiceNext),...mapObj(a.practiceNext)}).map(k=>[k,Math.max(0,Number(a.practiceNext?.[k])||0,Number(b.practiceNext?.[k])||0)]).slice(0,100)),
   lessons:{...mapObj(b.lessons),...mapObj(a.lessons)},
   rests:{...mapObj(b.rests),...mapObj(a.rests)},
   tests:mergedList(a.tests,b.tests,50).sort((x,y)=>(x.t||0)-(y.t||0)),
@@ -322,7 +323,7 @@ function mergeProfile(part,local,cloud){
  if(part==='vocab'){
   const attempts={...mapObj(b.attempts)};for(const [key,x] of Object.entries(mapObj(a.attempts)))
    if(!attempts[key]||(x.at||0)>=(attempts[key].at||0))attempts[key]=x;
-  return {...a,attempts,rounds:{sv:Math.max(a.rounds?.sv||0,b.rounds?.sv||0),en:Math.max(a.rounds?.en||0,b.rounds?.en||0)}};
+  return {...a,attempts,rounds:{sv:Math.max(a.rounds?.sv||0,b.rounds?.sv||0),en:Math.max(a.rounds?.en||0,b.rounds?.en||0)},drawn:Object.fromEntries(Object.keys({...mapObj(b.drawn),...mapObj(a.drawn)}).map(k=>[k,Math.max(0,Number(a.drawn?.[k])||0,Number(b.drawn?.[k])||0)]).slice(0,1300))};
  }
  if(part==='memory'){
   const fromCloud=mapObj(b.records);const fromLocal=mapObj(a.records);const clean={...a};

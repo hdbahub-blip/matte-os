@@ -55,5 +55,8 @@ ok(d.units.every(x=>x.quiz.grade8.prompt!==x.quiz.grade9.prompt),'every module g
 ok(app.render('#/studio/en/unit/en-listen-gist','grade8').includes('data-ls="listen-example"'),'English listening offers playable example');
 ok(app.render('#/spel','grade9').includes('ls-game-grid'),'common games hub');
 ok(!/NP-|nationella prov|national test/i.test(d.units.map(x=>x.title+' '+x.teach).join(' ')),'student-facing lessons are ordinary curriculum');
-ok(!/localStorage|sessionStorage|fetch\(|XMLHttpRequest|WebSocket|indexedDB/.test(fs.readFileSync(path.join(__dirname,'../lara/language-studio.js'),'utf8')),'new games leave account/personal answers untouched');
+const studioSource=fs.readFileSync(path.join(__dirname,'../lara/language-studio.js'),'utf8');
+ok(studioSource.includes("const ROUND_KEY='matteos.lstudio.round.v1'")&&studioSource.includes('setItem(ROUND_KEY,JSON.stringify(clean))'),'only a bounded, profile-scoped round counter is stored for fresh questions');
+ok(!/fetch\(|XMLHttpRequest|WebSocket|indexedDB|MediaRecorder/.test(studioSource),'language rounds make no network or audio recording requests');
+ok(!/localStorage\.setItem\(['"]matteos\.larande|localStorage\.setItem\(['"]matteos\.sprak/.test(studioSource),'language games do not overwrite learner answer history');
 console.log('LANGUAGE STUDIO CONTENT '+checks+'/'+checks+' PASS: '+JSON.stringify(stats));

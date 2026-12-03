@@ -7,6 +7,8 @@
 (function(root,factory){const o=factory(root);if(typeof module==='object'&&module.exports)module.exports=o;root.MO_WORKSHOP=o;})(typeof window!=='undefined'?window:globalThis,function(root){
 'use strict';
 const BANK=(root.MO_BANK3||[]).slice();
+const EXTRA=root.MO_READING_VARIANTS||(typeof require==='function'?require('./reading-variety.js'):null);
+const EXTRA_TASKS=new Map(BANK.map(t=>[t.lang+':'+t.id,EXTRA?.questions?.(t)||[]]));
 const ENGINE='3.0.0';
 const STORE='matteos.sprak.v3', OLD_STORE='matteos.sprak.v2';
 const PROFILES=['grade8','grade9'];
@@ -71,7 +73,8 @@ function code(t){return t.lang.toUpperCase()+'-'+t.id.toUpperCase()+' · v'+t.ve
 function words(t){return t.paragraphs.join(' ').trim().split(/\s+/).length;}
 function minutes(t){return Math.max(2,Math.round(words(t)/(t.lang==='en'?110:150)+t.tasks.length*1.2));}
 function getText(lang,id){return BANK.find(t=>t.lang===lang&&t.id===id);}
-function tasksFor(t,mode){return mode==='listen'?t.tasks.filter(k=>k.type!=='evidence'):t.tasks.slice();}
+function tasksFor(t,mode){if(mode==='solo'&&Array.isArray(ui?.deck)&&ui.deck.length)return ui.deck;
+ return mode==='listen'?t.tasks.filter(k=>k.type!=='evidence'):t.tasks.slice();}
 function norm(x){return String(x??'').normalize('NFC').toLocaleLowerCase('sv-SE').replace(/[’`´]/g,"'").replace(/\s+/g,' ').trim().replace(/^[„”"']+|[.?!,;:„”"']+$/g,'');}
 function isAuto(k){return k.type!=='open';}
 
@@ -86,7 +89,7 @@ function evaluate(t,k,ans){
 
 /* ---------- storage: one key, both profiles separate ---------- */
 const KNOWN_TEXTS=new Set(BANK.map(t=>t.lang+':'+t.id));
-const KNOWN_TASKS=new Map();BANK.forEach(t=>t.tasks.forEach(k=>KNOWN_TASKS.set(t.lang+':'+t.id+':'+k.id,{t,k})));
+const KNOWN_TASKS=new Map();BANK.forEach(t=>[...t.tasks,...(EXTRA_TASKS.get(t.lang+':'+t.id)||[])].forEach(k=>KNOWN_TASKS.set(t.lang+':'+t.id+':'+k.id,{t,k})));
 function emptyProfile(){return {tasks:{},texts:{}};}
 function empty(){return {v:3,engine:ENGINE,profiles:{grade8:emptyProfile(),grade9:emptyProfile()}};}
 function validAt(x){return Number.isFinite(x)&&x>1600000000000&&x<Date.now()+DAY;}
@@ -140,8 +143,22 @@ function recommend(p,lang){const pool=BANK.filter(t=>t.lang===lang);
 
 /* ---------- UI state (memory only) ---------- */
 let ui=fresh('');
-function fresh(key){return {key,mode:null,view:'intro',i:0,sel:null,typed:'',picks:[],checked:false,res:null,help:0,showText:false,listenReady:false,voice:'',open:'',self:[],modelShown:false,pair:null,solo:{auto:0,indep:0,helped:0,open:0},focus:true};}
+function fresh(key){return {key,mode:null,view:'intro',i:0,sel:null,typed:'',picks:[],checked:false,res:null,help:0,showText:false,listenReady:false,voice:'',open:'',self:[],modelShown:false,pair:null,deck:null,solo:{auto:0,indep:0,helped:0,open:0},focus:true};}
 function pairState(){return {turn:0,phase:'answer',ans:[null,null],help:[0,0],res:[null,null],score:[0,0],peer:[[],[]],peerTurn:0};}
+function freshReadDeck(t,p){
+ // First encounter retains the author's complete story and original reading questions.
+ // After finishing the text, review an unseen, source-grounded written challenge.
+ const data=profileData(p),textKey=t.lang+':'+t.id,done=!!data.texts[textKey]?.done;
+ const attempted=t.tasks.some(k=>!!data.tasks[textKey+':'+k.id]);
+ if(!done&&!attempted)return t.tasks.slice();
+ // Resume interrupted reading with unanswered authored tasks; after finishing,
+ // prefer unseen text-anchored questions. Peer/guest mode remains reproducible.
+ const extras=EXTRA_TASKS.get(textKey)||[];
+ const all=done?[...extras,...t.tasks]:[...t.tasks,...extras];
+ const ranked=all.map((k,i)=>{const a=data.tasks[textKey+':'+k.id];return{k,i,seen:!!a,at:a?.lastAt||a?.at||0}})
+ .sort((a,b)=>Number(a.seen)-Number(b.seen)||a.at-b.at||a.i-b.i);
+ return ranked.slice(0,Math.min(10,ranked.length)).map(x=>x.k);
+}
 function resetTask(){ui.sel=null;ui.typed='';ui.picks=[];ui.checked=false;ui.res=null;ui.help=0;ui.open='';ui.self=[];ui.modelShown=false;ui.focus=true;if(ui.pair){ui.pair.turn=0;ui.pair.phase='answer';ui.pair.ans=[null,null];ui.pair.help=[0,0];ui.pair.res=[null,null];ui.pair.peer=[[],[]];ui.pair.peerTurn=0;}}
 const first=i=>i%2; /* who answers first alternates every task */
 function playerNow(){return (first(ui.i)+ui.pair.turn)%2;}
@@ -281,7 +298,7 @@ function speak(t){const msg=t.lang==='en'?'Ingen engelsk röst hittades på enhe
 function stopSpeech(){try{if('speechSynthesis' in root)root.speechSynthesis.cancel();}catch{}}
 function handle(action,el){const t=current();if(!t)return;const active=activeProfile();const list=tasksFor(t,ui.mode||'solo');const k=list[ui.i];
  switch(action){
- case 'mode':ui.mode=['solo','pair','listen','guest'].includes(el.dataset.mode)?el.dataset.mode:'solo';ui.view='read';ui.i=0;ui.pair=ui.mode==='pair'?pairState():null;ui.solo={auto:0,indep:0,helped:0,open:0};resetTask();if(ui.mode!=='pair'&&ui.mode!=='guest')markText(active,t,'started');break;
+ case 'mode':ui.mode=['solo','pair','listen','guest'].includes(el.dataset.mode)?el.dataset.mode:'solo';ui.view='read';ui.i=0;ui.pair=ui.mode==='pair'?pairState():null;ui.deck=ui.mode==='solo'?freshReadDeck(t,active):null;ui.solo={auto:0,indep:0,helped:0,open:0};resetTask();if(ui.mode!=='pair'&&ui.mode!=='guest')markText(active,t,'started');break;
  case 'listen-done':stopSpeech();ui.listenReady=true;ui.view='task';ui.i=0;resetTask();break;
  case 'start-tasks':stopSpeech();ui.view='task';ui.i=0;resetTask();break;
  case 'tts':speak(t);return;
@@ -337,8 +354,8 @@ function importData(obj){if(!obj||typeof obj!=='object')return false;let changed
  if(obj.v2&&obj.v2.v===2){try{storage().setItem(OLD_STORE,JSON.stringify(obj.v2));changed=true;}catch{}}
  return changed;}
 function resetProfile(p){if(!PROFILES.includes(p))return;store.profiles[p]=emptyProfile();save();ui=fresh('');}
-const audit=()=>({texts:BANK.length,perLang:Object.fromEntries(Object.keys(LANG).map(l=>[l,BANK.filter(t=>t.lang===l).length])),tasks:BANK.reduce((a,t)=>a+t.tasks.length,0),store:STORE,engine:ENGINE});
+const audit=()=>({texts:BANK.length,perLang:Object.fromEntries(Object.keys(LANG).map(l=>[l,BANK.filter(t=>t.lang===l).length])),tasks:BANK.reduce((a,t)=>a+t.tasks.length,0),extraOpenTasks:[...EXTRA_TASKS.values()].reduce((a,t)=>a+t.length,0),store:STORE,engine:ENGINE});
 return {library,page,mistakes,audit,exportData,importData,resetProfile,STORE,OLD_STORE,ENGINE,
- _test:{BANK,hash,permutation,displayOrder,sentences,sentenceList,evaluate,sanitize,empty,norm,skillStatus,recommend,textStats,code,words,tasksFor,setStore:s=>{store=sanitize(s);},getStore:()=>JSON.parse(JSON.stringify(store)),SKILLS,LEVEL},
+ _test:{BANK,hash,permutation,displayOrder,sentences,sentenceList,evaluate,sanitize,empty,norm,skillStatus,recommend,textStats,code,words,tasksFor,setStore:s=>{store=sanitize(s);},getStore:()=>JSON.parse(JSON.stringify(store)),SKILLS,LEVEL,freshReadDeck,EXTRA_TASKS},
  _debug:()=>({ui:JSON.parse(JSON.stringify(ui)),store:JSON.parse(JSON.stringify(store))})};
 });
