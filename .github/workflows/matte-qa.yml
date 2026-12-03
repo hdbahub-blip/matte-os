@@ -69,6 +69,11 @@ jobs:
         run: |
           node --check js/question-variants.js
           node tests/question-variety-qa.js
+      - name: Language, reading and vocabulary no-repeat QA
+        run: |
+          node --check lara/reading-variety.js
+          node --check lara/language-studio.js
+          node tests/multisubject-variety-qa.js
       - name: Together guest and local session contract
         run: |
           node --check tillsammans/model.js
