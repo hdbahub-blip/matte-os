@@ -93,5 +93,7 @@ assert.equal(cross.priorities[1].module,'reading','reading issues must not be su
 
 const uiSource=read('js/app.js');
 assert(uiSource.includes('l|run|prov|micro'),'PWA upgrade must defer reload during targeted micro practice');
+assert(uiSource.includes('forStudent(E.prof(p).attempts,E.SKILLS)'),
+  'home guidance must consume real learner attempts, not the static curriculum profile');
 
 console.log('learning-insights QA: PASS',fixtures.length,'algebra cases, unique-answer/retry and mastery checks');
