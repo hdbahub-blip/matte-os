@@ -12,9 +12,10 @@ const num=(q,calc,answer,options={})=>({
  type:'num',q:qtext(q),a:options.dec==null?answer:round(answer,options.dec),
  calc, given:options.given||[qtext(q)],find:options.find||'det sökta värdet',
  start:options.start||'Välj rätt formel eller räknesätt och sätt in värdena.',
- sol:options.sol||['Ställ upp beräkningen och räkna i rätt ordning.','Svar: '+sv(options.dec==null?answer:round(answer,options.dec))+(options.u?' '+options.u:'')],
+ sol:options.sol||[options.start||'Skriv upp sambandet och sätt in de givna värdena.', 'Beräkningen ger '+sv(options.dec==null?answer:round(answer,options.dec))+(options.u?' '+options.u:'')+'.'],
  ...(options.u?{u:options.u}:{}),...(options.dec!=null?{dec:options.dec}:{}),
  ...(options.mustFraction?{mustFraction:options.mustFraction}:{}),
+ ...(options.radical?{radical:options.radical}:{}),
  ...(options.vis?{vis:options.vis}:{}),
  ...(options.form?{form:options.form}:{}),
  ...(options.unitSkill?{unitSkill:true}:{}),
@@ -186,7 +187,7 @@ function make(id,index){
  }
  case 'f8-primes':{
   const primes=[2,3,5,7,11,13,17,19,23,29,31],prime=pick(i,primes),factor=3+i%61;
-  if(v%2===0)x=num('Vilket är det minsta primtalet som delar '+(prime*factor)+' om '+prime+' är det minsta primtal som delar talet?','('+prime+')',prime,{start:'Ett primtal har exakt två positiva delare.'});
+  if(v%2===0)x=num('Vilket är det minsta primtalet som delar '+(prime*prime)+'?','('+prime+')',prime,{start:'Pröva delbarhet med primtalen i stigande ordning.'});
   else {const val=prime*factor;x=choice('Är '+val+' ett primtal?',['ja','nej'],'nej','Talet '+val+' = '+prime+' · '+factor+', alltså har det fler än två delare.');}break;
  }
  case 'f8-order':{
