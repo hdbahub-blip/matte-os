@@ -695,6 +695,9 @@ function boostCard() {
     applyTheme();
     if (!pid()) { app.innerHTML = viewOnboarding(); return; }
     const h = location.hash.replace(/^#\/?/, '');
+    // Opening the same lesson anew must draw new solo questions. Keep current
+    // questions only while the learner is moving between steps in that lesson.
+    if (/^l\//.test(h) && (!lastRoute || !/^l\//.test(lastRoute))) { UI.lesson = null; UI.ex = null; }
     if (/^l\//.test(h) && lastRoute && !/^l\//.test(lastRoute)) UI.lessonFrom = '#/' + lastRoute;
     const parts = h.split('/').filter(Boolean);
     let html = '';
