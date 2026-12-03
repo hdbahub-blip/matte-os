@@ -16,7 +16,7 @@ const authStub=[
    await p.goto(base);await p.locator('.pc-onboarding .pc-grade8').click();await p.locator('.ux-landing').waitFor();
    await p.evaluate(()=>{
     const x=window.MOEngine.prof('grade8');
-    x.lessons['f8-equations']={step:2,done:false,t:Date.now()};
+    x.lessons['f8-fractions-add']={step:2,done:false,t:Date.now()};
     window.MOEngine.save();window.MO_RENDER();
    });
    assert.match(await p.locator('.mo-home-next > .card.hero').first().innerText(),/Fortsätt där du var/);checks++;
