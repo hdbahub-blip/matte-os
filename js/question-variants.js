@@ -12,7 +12,7 @@ const num=(q,calc,answer,options={})=>({
  type:'num',q:qtext(q),a:options.dec==null?answer:round(answer,options.dec),
  calc, given:options.given||[qtext(q)],find:options.find||'det sökta värdet',
  start:options.start||'Välj rätt formel eller räknesätt och sätt in värdena.',
- sol:options.sol||[options.start||'Skriv upp sambandet och sätt in de givna värdena.', 'Beräkningen ger '+sv(options.dec==null?answer:round(answer,options.dec))+(options.u?' '+options.u:'')+'.'],
+ sol:options.sol||[options.start||'Skriv upp sambandet och sätt in de givna värdena.', 'Svar: '+(options.mustFraction?options.mustFraction.join('/'):(options.radical?(options.radical[0]===1?'':String(options.radical[0]))+'√'+options.radical[1]:sv(options.dec==null?answer:round(answer,options.dec))))+(options.u?' '+options.u:'')+'.'],
  ...(options.u?{u:options.u}:{}),...(options.dec!=null?{dec:options.dec}:{}),
  ...(options.mustFraction?{mustFraction:options.mustFraction}:{}),
  ...(options.radical?{radical:options.radical}:{}),
