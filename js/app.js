@@ -148,7 +148,7 @@
     const crossArea=/\/en(?:$|\/)/.test(crossHref||'')?'Engelska':/\/sv(?:$|\/)/.test(crossHref||'')?'Svenska':'Språk och ord';
     const crossHero=crossHref?'<div class="card hero mo-cross-hero"><div class="hero-body"><p class="eyebrow">Aktuellt nästa steg · '+crossArea+'</p><h2>'+esc(crossAdvice.title)+'</h2><p class="mut small">'+esc(crossAdvice.tip)+'</p><a class="btn block" href="'+esc(crossHref)+'">Öppna övningen</a></div></div>':'';
     const chosenHero=resumeOutside||crossHero||hero;
-    const guidance=window.MO_LEARN_INSIGHTS?.forStudent(pr.attempts,E.SKILLS);
+    const guidance=window.MO_LEARN_INSIGHTS?.forStudent(E.prof(p).attempts,E.SKILLS);
     const guidanceCard=guidance?.state==='practice'&&guidance.skillId&&E.SKILLS[guidance.skillId]
       ? `<aside class="mo-study-nudge" aria-label="Personlig repetition"><div><span class="mo-nudge-label">DITT FOKUS JUST NU</span><strong>${esc(guidance.title)}</strong><p>${esc(guidance.body)}</p></div><button type="button" class="btn sm ghost" data-a="${['f8-expressions','f8-equations'].includes(guidance.skillId)?'startMicro':'startTrain'}" data-sid="${esc(guidance.skillId)}">${['f8-expressions','f8-equations'].includes(guidance.skillId)?'Prova 2 nya':'Öva momentet'}</button></aside>` : '';
     return shell(`<section class="ux-landing" aria-label="Välj vad du vill studera">
