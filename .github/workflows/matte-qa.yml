@@ -156,6 +156,9 @@ jobs:
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/matte-server.log 2>&1 &
           sleep 2
+          node tests/learner-first-e2e.js http://127.0.0.1:8765/
+          node tests/cross-subject-home-e2e.js http://127.0.0.1:8765/
+          node tests/sync-status-e2e.js http://127.0.0.1:8765/
           node tests/book-first-e2e.js http://127.0.0.1:8765/ test-screenshots
           node tests/posters-e2e.js http://127.0.0.1:8765/ test-screenshots
           node tests/paper-lessons-e2e.js http://127.0.0.1:8765/ test-screenshots
@@ -187,9 +190,6 @@ jobs:
           node tests/platform-ux-e2e.js http://127.0.0.1:8765/
           node tests/login-first-e2e.js http://127.0.0.1:8765/
           node tests/play-e2e.js http://127.0.0.1:8765/
-          node tests/learner-first-e2e.js http://127.0.0.1:8765/
-          node tests/cross-subject-home-e2e.js http://127.0.0.1:8765/
-          node tests/sync-status-e2e.js http://127.0.0.1:8765/
           node tests/wayfind-e2e.js http://127.0.0.1:8765/
           node tests/ordlek-night-e2e.js http://127.0.0.1:8765/ chromium
           node tests/word-lab-e2e.js http://127.0.0.1:8765/ chromium
