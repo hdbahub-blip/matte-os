@@ -6,7 +6,7 @@ const E=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt
 const validLang=x=>x==='en'?'en':'sv';
 const validGrade=x=>x==='grade9'?'grade9':'grade8';
 const words={sv:{title:'Svenska',back:'Tillbaka',home:'Alla ämnen',games:'Spelstudio',solo:'Spela själv',pair:'Spela tillsammans',next:'Nästa',again:'Spela igen',correct:'Rätt! Bra tänkt.',try:'Inte riktigt än.',why:'Så tänker du',tap:'Välj ett alternativ',continue:'Fortsätt',finished:'Bra jobbat!'},en:{title:'English',back:'Back',home:'All subjects',games:'Game studio',solo:'Play solo',pair:'Play together',next:'Next',again:'Play again',correct:'Correct! Well done.',try:'Not quite yet.',why:'Why it works',tap:'Choose an answer',continue:'Continue',finished:'Well done!'}};
-const ui={key:'',qIndex:0,selected:null,checked:false,score:0,matchTerm:null,matched:[],matchMessage:'',picks:[],orderChecked:false,draft:'',showChecklist:false,talkIndex:0,roundStamp:0};
+const ui={key:'',qIndex:0,selected:null,checked:false,score:0,matchTerm:null,matched:[],matchMessage:'',picks:[],orderChecked:false,draft:'',showChecklist:false,talkIndex:0,roundStamp:0,gradeStamp:null};
 const ROUND_KEY='matteos.lstudio.round.v1';
 function hash32(s){let n=2166136261>>>0;for(const c of s)n=Math.imul(n^c.charCodeAt(0),16777619)>>>0;return n>>>0;}
 function shuffle(items,key){const a=items.slice();let n=hash32(key)||1;for(let i=a.length-1;i>0;i--){n^=n<<13;n^=n>>>17;n^=n<<5;const j=(n>>>0)%(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
@@ -30,7 +30,7 @@ function nextRound(path,grade){
   return round;
  }catch{return 0;}
 }
-function resetFor(path,grade){if(ui.key===path)return;ui.key=path;ui.qIndex=0;ui.selected=null;ui.checked=false;ui.score=0;ui.matchTerm=null;ui.matched=[];ui.matchMessage='';ui.picks=[];ui.orderChecked=false;ui.draft='';ui.showChecklist=false;ui.talkIndex=0;ui.roundStamp=nextRound(path,grade);}
+function resetFor(path,grade){if(ui.key===path&&ui.gradeStamp===grade)return;ui.key=path;ui.gradeStamp=grade;ui.qIndex=0;ui.selected=null;ui.checked=false;ui.score=0;ui.matchTerm=null;ui.matched=[];ui.matchMessage='';ui.picks=[];ui.orderChecked=false;ui.draft='';ui.showChecklist=false;ui.talkIndex=0;ui.roundStamp=nextRound(path,grade);}
 
 function list(lang){return DATA.units.filter(u=>u.lang===lang);}
 function groupUnits(lang,group){return list(lang).filter(u=>u.group===group);}
@@ -201,7 +201,7 @@ function gameDeck(lang,grade,mode){
  const baseUnits=shuffle(list(lang),lang+grade+mode+'20261122');
  const offset=(ui.roundStamp*5)%baseUnits.length;
  return Array.from({length:Math.min(5,baseUnits.length)},(_,i)=>baseUnits[(offset+i)%baseUnits.length]).map(u=>{
-  const qs=quizQuestions(u,grade),q=qs[0];
+  const qs=quizQuestions(u,grade),q=qs[(ui.roundStamp%2)];
   return {unit:u,question:q,kind:'quiz'};
  });
 }
@@ -351,5 +351,5 @@ function click(event){
  return false;
 }
 if(root.document)root.document.addEventListener('click',e=>{if(e.target.closest('[data-ls]'))click(e);});
-return Object.freeze({version:'1.0.0',render,click,readRoute,quizQuestions,matchDeck,orderDeck,gameDeck,shuffle,unitCount:DATA?.units.length||0,_debug:()=>JSON.parse(JSON.stringify(ui))});
+return Object.freeze({version:'1.1.0',render,click,readRoute,quizQuestions,matchDeck,orderDeck,gameDeck,shuffle,unitCount:DATA?.units.length||0,_debug:()=>JSON.parse(JSON.stringify(ui))});
 });
