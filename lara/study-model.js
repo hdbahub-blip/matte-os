@@ -22,6 +22,7 @@ function compactModule(section,value,grade){
   return {name:text(src.name,30),
    attempts:arr(src.attempts).slice(-3000).map(a=>({s:ident(a?.s),x:ident(a?.x),t:time(a?.t),first:a?.first===true,ok:a?.ok===true,h:limited(a?.h,30),sol:a?.sol===true,m:text(a?.m,20)})).filter(a=>a.s&&a.t),
    lessons:copiedMap(src.lessons,240,x=>({done:x.done===true,step:limited(x.step,50),t:time(x.t)})),
+   practiceNext:copiedMap(src.practiceNext,100,x=>limited(x,1000000)),
    tests:arr(src.tests).slice(-50).map(t=>({ch:ident(t?.ch),n:limited(t?.n,200),ok:limited(t?.ok,200),t:time(t?.t)})).filter(x=>x.ch&&x.t),
    tables:{facts:copiedMap(src.tables?.facts,100,x=>({attempts:limited(x.attempts,5000),firstCorrect:limited(x.firstCorrect,5000),wrong:limited(x.wrong,5000),score:limited(x.score,500),last:time(x.last)})),
     sessions:arr(src.tables?.sessions).slice(-120).map(x=>({finishedAt:text(x?.finishedAt,40),baseN:limited(x?.baseN,100),correctFirst:limited(x?.correctFirst,100)}))}};

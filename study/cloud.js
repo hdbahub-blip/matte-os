@@ -301,6 +301,7 @@ function mergeProfile(part,local,cloud){
  const a=mapObj(local),b=mapObj(cloud);
  if(part==='math'){
   return {...a,name:a.name||b.name||'',attempts:mergedList(a.attempts,b.attempts,3000),
+  practiceNext:Object.fromEntries(Object.keys({...mapObj(b.practiceNext),...mapObj(a.practiceNext)}).map(k=>[k,Math.max(0,Number(a.practiceNext?.[k])||0,Number(b.practiceNext?.[k])||0)]).slice(0,100)),
   lessons:{...mapObj(b.lessons),...mapObj(a.lessons)},
   rests:{...mapObj(b.rests),...mapObj(a.rests)},
   tests:mergedList(a.tests,b.tests,50).sort((x,y)=>(x.t||0)-(y.t||0)),

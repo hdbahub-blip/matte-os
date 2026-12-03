@@ -5,6 +5,7 @@
   const CORE = root.MO_CORE || (typeof require !== 'undefined' ? require('./core.js') : null);
   const S9 = root.MO_CONTENT9 || (typeof require !== 'undefined' ? require('./content9.js') : []);
   const S8 = root.MO_CONTENT8 || (typeof require !== 'undefined' ? require('./content8.js') : []);
+  const VAR = root.MO_QUESTION_VARIANTS || (typeof require !== 'undefined' ? require('./question-variants.js') : null);
 
   /* ---------- Innehållsindex ---------- */
   const SKILLS = {};
@@ -18,7 +19,10 @@
   });
   const skillsOf = pid => byProfile[pid] || [];
   const chapterSkills = (pid, chId) => skillsOf(pid).filter(s => s.ch === chId);
-  const item = (sid, key) => { const s = SKILLS[sid]; if (!s) return null; return key === 'g' ? s.g : s.p[+String(key).slice(1)]; };
+  const item = (sid, key) => { const s = SKILLS[sid]; if (!s) return null;
+    if(/^v(0|[1-9]\d{0,6})$/.test(String(key)))return VAR?.make?.(sid,Number(String(key).slice(1)))||null;
+    return key === 'g' ? s.g : /^p\d+$/.test(String(key)) ? s.p[Number(String(key).slice(1))]||null : null;
+  };
 
   /* De tre "Gör själv"-uppgifterna: A → variation → baklänges/igenkänning. Resten (D/F) sparas till träning och prov. */
   function soloSet(s) {
@@ -32,7 +36,7 @@
   /* ---------- Lagring ---------- */
   const KEY = 'matteos.v5';
   const blankTables = () => ({ v: 1, facts: {}, sessions: [] });
-  const blankProfile = () => ({ name: '', attempts: [], lessons: {}, rests: {}, tests: [], tables: blankTables() });
+  const blankProfile = () => ({ name: '', attempts: [], lessons: {}, rests: {}, tests: [], tables: blankTables(), practiceNext: {} });
   const defaultState = () => ({ v: 5, active: null, profiles: { grade9: blankProfile(), grade8: blankProfile() }, settings: {}, created: new Date().toISOString() });
   let mem = null;
   function safeGet() { try { return root.localStorage ? root.localStorage.getItem(KEY) : null; } catch (e) { return null; } }
@@ -49,6 +53,7 @@
         lessons: p.lessons && typeof p.lessons === 'object' ? p.lessons : {},
         rests: p.rests && typeof p.rests === 'object' ? p.rests : {},
         tests: Array.isArray(p.tests) ? p.tests.slice(-50) : [],
+        practiceNext: Object.fromEntries(Object.entries(p.practiceNext||{}).filter(([id,v])=>!!SKILLS[id]&&SKILLS[id].profile===pid&&Number.isSafeInteger(v)&&v>=0&&v<=1000000).slice(0,100)),
         tables: p.tables && typeof p.tables === 'object'
           ? { v: 1, facts: p.tables.facts && typeof p.tables.facts === 'object' ? p.tables.facts : {}, sessions: Array.isArray(p.tables.sessions) ? p.tables.sessions.slice(-120) : [] }
           : blankTables()
@@ -206,24 +211,47 @@
   /* ---------- Träningsurval ---------- */
   function shuffle(a, seed) { const r = a.slice(); let s = seed || Date.now(); for (let i = r.length - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; const j = Math.floor(s / 233280 * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; }
   function lastSeen(pid, sid, key) { const A = prof(pid).attempts; for (let i = A.length - 1; i >= 0; i--) if (A[i].s === sid && A[i].x === key) return A[i].t; return 0; }
+  // A draw is an exposure, not a graded attempt: do not fake mastery or erase history.
+  function variantDraw(pid,sid,n=1) {
+    const s=SKILLS[sid],p=prof(pid),out=[];
+    if(!s||s.profile!==pid||!VAR?.supports?.(sid))return out;
+    let cursor=Math.max(0,Number(p.practiceNext?.[sid])||0);
+    for(const a of p.attempts)if(a.s===sid&&/^v\d+$/.test(a.x))cursor=Math.max(cursor,Number(a.x.slice(1))+1);
+    cursor=Math.min(cursor,999999);
+    for(let i=0;i<n&&cursor<=1000000;i++,cursor++)out.push({s:sid,key:'v'+cursor});
+    p.practiceNext[sid]=cursor;
+    return out;
+  }
   function trainingSet(pid, opts) {
-    const n = (opts && opts.n) || 5;
-    let pool = opts && opts.skill ? [SKILLS[opts.skill]] : chapterSkills(pid, opts.chapter);
-    const { week, phase } = schoolWeek();
-    if (!(opts && opts.skill) && phase === 'term') { const taught = pool.filter(s => s.w[0] <= week); if (taught.length >= 2) pool = taught; }
-    // svagast först, men blanda moment (interleaving)
-    const ranked = pool.map(s => ({ s, l: level(pid, s.id), t: Math.max(0, ...s.p.map(p => lastSeen(pid, s.id, p.key))) }))
-      .sort((a, b) => a.l - b.l || a.t - b.t).slice(0, Math.max(3, Math.min(n, pool.length)));
-    const picks = [];
-    for (let round = 0; picks.length < n && round < 10; round++) {
-      for (const { s } of ranked) {
-        if (picks.length >= n) break;
-        const items = [...s.p].sort((a, b) => lastSeen(pid, s.id, a.key) - lastSeen(pid, s.id, b.key) || (b.lv > a.lv ? 1 : -1));
-        const it = items.find(x => !picks.some(p => p.s === s.id && p.key === x.key));
-        if (it) picks.push({ s: s.id, key: it.key });
+    const n=Math.max(1,Math.min(30,Number(opts?.n)||5));
+    let pool=opts?.skill?[SKILLS[opts.skill]].filter(Boolean):chapterSkills(pid,opts?.chapter);
+    const {week,phase}=schoolWeek();
+    if(!opts?.skill&&phase==='term'){const taught=pool.filter(s=>s.w[0]<=week);if(taught.length>=2)pool=taught;}
+    // Weak/due skills take priority. Within each one choose a fresh, mathematically
+    // checked variant, not the original static p0..p4 again.
+    const ranked=pool.map(s=>({s,l:level(pid,s.id),
+      t:Math.max(0,...prof(pid).attempts.filter(a=>a.s===s.id).map(a=>a.t||0))}))
+      .sort((a,b)=>a.l-b.l||a.t-b.t).slice(0,Math.max(1,Math.min(n,pool.length)));
+    const picks=[];
+    while(picks.length<n&&ranked.length){
+      let advanced=false;
+      for(const {s} of ranked){
+        if(picks.length>=n)break;
+        const fresh=variantDraw(pid,s.id,1)[0];
+        if(fresh){picks.push(fresh);advanced=true;continue;}
+        const items=[...s.p].sort((a,b)=>lastSeen(pid,s.id,a.key)-lastSeen(pid,s.id,b.key));
+        const old=items.find(a=>!picks.some(x=>x.s===s.id&&x.key===a.key));
+        if(old){picks.push({s:s.id,key:old.key});advanced=true;}
       }
+      if(!advanced)break;
     }
-    return shuffle(picks, Date.now() % 9973).slice(0, n);
+    if(picks.some(x=>x.key.startsWith('v')))save();
+    return shuffle(picks,Date.now()%9973);
+  }
+  function soloFresh(pid,sid) {
+    const keys=variantDraw(pid,sid,3);
+    if(keys.length===3){save();return keys.map(x=>item(x.s,x.key));}
+    return soloSet(SKILLS[sid]);
   }
   function testSet(pid, chId, n) {
     const sk = chapterSkills(pid, chId);
@@ -280,7 +308,7 @@
   }
   function resetProfile(pid) { load().profiles[pid] = { ...blankProfile(), name: prof(pid).name }; save(); }
 
-  const API = { CORE, SKILLS, skillsOf, chapterSkills, item, soloSet, state, prof, save, load, sanitize, migrateV4, record, level, levelInfo, LEVELS, chapterStats, lessonState, setLesson, isoWeek, schoolWeek, upcomingExam, restInfo, recommend, trainingSet, testSet, search, exportData, importData, resetProfile, daysUntil, now, independent, _reset: () => { mem = null; } };
+  const API = { CORE, SKILLS, skillsOf, chapterSkills, item, soloSet, soloFresh, variantDraw, state, prof, save, load, sanitize, migrateV4, record, level, levelInfo, LEVELS, chapterStats, lessonState, setLesson, isoWeek, schoolWeek, upcomingExam, restInfo, recommend, trainingSet, testSet, search, exportData, importData, resetProfile, daysUntil, now, independent, _reset: () => { mem = null; } };
   root.MOEngine = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);
