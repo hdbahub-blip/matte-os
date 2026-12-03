@@ -2,7 +2,7 @@
    - Allt appinnehåll förcachas vid installation → fungerar offline.
    - Nätverk först för allt (färsk version när nätet finns), cache som reserv.
    - Ny version: CACHE-namnet byts → gamla cachar raderas vid aktivering. */
-const VERSION = '6.13.1-20261203-omnisurface';
+const VERSION = '6.13.2-20261203-all-subject-parity';
 const CACHE = 'matte-os-' + VERSION;
 const CORE = ['./', './index.html', './css/unified-student-ui.css?v=1.0.0', './manifest.webmanifest', './icon.svg', './icon-180.png', './icon-512.png',
   './css/joy-study.css?v=1.0.4-simple-entry', './css/clarity-20261122.css?v=1.0.0', './css/play.css?v=1.1.0', './css/wayfind.css?v=1.1.0', './js/wayfind.js?v=1.1.0', './js/play.js?v=1.1.0', './js/smart-content.js?v=1.0.0', './smart/', './smart/smart.css?v=1.1.0', './smart/smart.js?v=1.1.0', './css/refined-ui.css?v=1.0.0', './css/surface-harmony.css?v=1.0.0', './css/app.css?v=5.5.9-fullspec', './css/atelier.css?v=6.2.0-parent', './css/color-system.css?v=6.1.0', './css/profile-chooser.css?v=1.0.3-simple-entry', './css/flow-home.css?v=1.0.0', './css/study-room-v2.css?v=1.0.0', './css/simple-navigation.css?v=1.0.0', './js/color-runtime.js?v=6.1.0', './js/math.js?v=5.5.6', './js/visuals.js?v=5.5.6', './js/core.js?v=5.5.6',
