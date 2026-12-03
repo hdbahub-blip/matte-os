@@ -6,7 +6,8 @@ const E=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt
 const validLang=x=>x==='en'?'en':'sv';
 const validGrade=x=>x==='grade9'?'grade9':'grade8';
 const words={sv:{title:'Svenska',back:'Tillbaka',home:'Alla ämnen',games:'Spelstudio',solo:'Spela själv',pair:'Spela tillsammans',next:'Nästa',again:'Spela igen',correct:'Rätt! Bra tänkt.',try:'Inte riktigt än.',why:'Så tänker du',tap:'Välj ett alternativ',continue:'Fortsätt',finished:'Bra jobbat!'},en:{title:'English',back:'Back',home:'All subjects',games:'Game studio',solo:'Play solo',pair:'Play together',next:'Next',again:'Play again',correct:'Correct! Well done.',try:'Not quite yet.',why:'Why it works',tap:'Choose an answer',continue:'Continue',finished:'Well done!'}};
-const ui={key:'',qIndex:0,selected:null,checked:false,score:0,matchTerm:null,matched:[],matchMessage:'',picks:[],orderChecked:false,draft:'',showChecklist:false,talkIndex:0};
+const ui={key:'',qIndex:0,selected:null,checked:false,score:0,matchTerm:null,matched:[],matchMessage:'',picks:[],orderChecked:false,draft:'',showChecklist:false,talkIndex:0,roundStamp:0};
+const ROUND_KEY='matteos.lstudio.round.v1';
 function hash32(s){let n=2166136261>>>0;for(const c of s)n=Math.imul(n^c.charCodeAt(0),16777619)>>>0;return n>>>0;}
 function shuffle(items,key){const a=items.slice();let n=hash32(key)||1;for(let i=a.length-1;i>0;i--){n^=n<<13;n^=n>>>17;n^=n<<5;const j=(n>>>0)%(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
 function readRoute(path){const p=String(path||'').replace(/^#?\/?/,'').split('/').map(x=>{try{return decodeURIComponent(x)}catch{return ''}});
@@ -15,7 +16,22 @@ function readRoute(path){const p=String(path||'').replace(/^#?\/?/,'').split('/'
  if(p[0]==='studio-game'&&['sv','en'].includes(p[1]))return {kind:'game',lang:p[1],section:p[2]||'',id:p[3]||'',mode:p[4]||''};
  return null;
 }
-function resetFor(path){if(ui.key===path)return;ui.key=path;ui.qIndex=0;ui.selected=null;ui.checked=false;ui.score=0;ui.matchTerm=null;ui.matched=[];ui.matchMessage='';ui.picks=[];ui.orderChecked=false;ui.draft='';ui.showChecklist=false;ui.talkIndex=0;}
+function nextRound(path,grade){
+ const r=readRoute(path);if(!r)return 0;
+ if(!((r.kind==='studio'&&r.section==='quiz')||(r.kind==='game'&&['quiz','match','order','talk'].includes(r.section)&&['solo','pair'].includes(r.id))))return 0;
+ const uid=String(root.MO_STUDY?.profile?.()?.user_id||'local').slice(0,80),key=uid+'|'+validGrade(grade)+'|'+r.kind+'|'+r.lang+'|'+r.section+'|'+r.id;
+ try{
+  const prev=JSON.parse(root.localStorage?.getItem(ROUND_KEY)||'{}');
+  const data=prev&&typeof prev==='object'&&!Array.isArray(prev)?prev:{};
+  const round=Math.max(0,Math.min(99999,Math.floor(Number(data[key])||0)));
+  data[key]=round+1;
+  const clean=Object.fromEntries(Object.entries(data).slice(-180));
+  if(root.MO_STUDY?.canWriteLocal?.()!==false)root.localStorage?.setItem(ROUND_KEY,JSON.stringify(clean));
+  return round;
+ }catch{return 0;}
+}
+function resetFor(path,grade){if(ui.key===path)return;ui.key=path;ui.qIndex=0;ui.selected=null;ui.checked=false;ui.score=0;ui.matchTerm=null;ui.matched=[];ui.matchMessage='';ui.picks=[];ui.orderChecked=false;ui.draft='';ui.showChecklist=false;ui.talkIndex=0;ui.roundStamp=nextRound(path,grade);}
+
 function list(lang){return DATA.units.filter(u=>u.lang===lang);}
 function groupUnits(lang,group){return list(lang).filter(u=>u.group===group);}
 function findUnit(lang,id){return list(lang).find(u=>u.id===id);}
@@ -98,20 +114,33 @@ function unitView(lang,grade,id){
  +'</div><p class="ls-quiet">'+(lang==='sv'?'Du behöver inte vara snabb. Förståelsen kommer först.':'No rush. Understanding comes first.')+'</p></div>';
 }
 function quizQuestions(u,grade){
- const q=u.quiz[grade];
- const terms=u.terms,chosen=terms[(grade==='grade9'?1:0)%terms.length],others=terms.filter(x=>x!==chosen);
- // Exactly one objective definition. The optional fourth distractor comes from a different module.
- const cross=list(u.lang).filter(x=>x.id!==u.id).flatMap(x=>x.terms).find(x=>!terms.some(v=>v[1]===x[1])&&!others.some(v=>v[1]===x[1]));
- const options=[chosen[1],...others.map(x=>x[1])].slice(0,4);
- if(options.length<4&&cross)options.push(cross[1]);
- const mix=shuffle(options,u.id+grade+'term');
- const isSv=u.lang==='sv';
+ if(!u)return [];
+ const q=u.quiz[grade],isSv=u.lang==='sv',round=ui.roundStamp||0;
  const primaryOrder=shuffle([0,1,2,3],u.id+'|'+grade+'|primary');
  const primary={...q,options:primaryOrder.map(i=>q.options[i]),answer:primaryOrder.indexOf(q.answer),why:u.why,topic:u.title};
- return [
-  primary,
-  {prompt:(isSv?'Vad betyder ”':'What does “')+chosen[0]+(isSv?'”?':'” mean?'),options:mix,answer:mix.indexOf(chosen[1]),why:(isSv?'Rätt betydelse: ':'Correct meaning: ')+chosen[0]+' — '+chosen[1]+'.',topic:u.title}
- ];
+ // Only authored word/definition pairs from this same learning area are admissible.
+ const pairs=[],seen=new Set(),meanings=new Set();
+ for(const mod of groupUnits(u.lang,u.group))for(const pair of mod.terms){
+  const key=pair[0].toLowerCase();if(seen.has(key)||meanings.has(pair[1].toLowerCase()))continue;
+  seen.add(key);meanings.add(pair[1].toLowerCase());pairs.push(pair);
+ }
+ const all=pairs.length?pairs:u.terms;
+ function termQuestion(index){
+  const ix=Math.max(0,index),chosen=all[ix%all.length],reverse=Math.floor(ix/all.length)%2===1,word=chosen[0],meaning=chosen[1];
+  const field=reverse?0:1,correct=chosen[field],pool=[correct];
+  for(const z of shuffle(all,u.id+'|'+grade+'|'+index+'|distractors')){
+   if(z===chosen||pool.includes(z[field]))continue;pool.push(z[field]);if(pool.length===4)break;
+  }
+  if(pool.length<4)for(const mod of list(u.lang))for(const p of mod.terms){
+   if(pool.length>=4)break;if(!pool.includes(p[field]))pool.push(p[field]);
+  }
+  const opts=shuffle(pool,u.id+'|'+grade+'|'+index+'|options');
+  return {prompt:reverse?(isSv?'Vilket begrepp betyder ”':'Which term means “')+meaning+(isSv?'”?':'”?'):
+    (isSv?'Vad betyder ”':'What does “')+word+(isSv?'”?':'” mean?'),
+   options:opts,answer:opts.indexOf(correct),why:(isSv?'Rätt koppling: ':'Correct link: ')+word+' — '+meaning+'.',topic:u.title};
+ }
+ if(round===0)return [primary,termQuestion(0)];
+ return [termQuestion(1+(round-1)*2),termQuestion(2+(round-1)*2)];
 }
 function gradeQuiz(lang,grade,id){
  const u=findUnit(lang,id);if(!u)return hub(lang,grade);
@@ -170,7 +199,8 @@ function gamePick(lang,mode,grade){
 function playerLabel(pair,index,lang){return pair?(lang==='sv'?'Spelare ':'Player ')+(index%2+1):lang==='sv'?'Du spelar själv':'Solo round';}
 function gameDeck(lang,grade,mode){
  const baseUnits=shuffle(list(lang),lang+grade+mode+'20261122');
- return baseUnits.slice(0,5).map(u=>{
+ const offset=(ui.roundStamp*5)%baseUnits.length;
+ return Array.from({length:Math.min(5,baseUnits.length)},(_,i)=>baseUnits[(offset+i)%baseUnits.length]).map(u=>{
   const qs=quizQuestions(u,grade),q=qs[0];
   return {unit:u,question:q,kind:'quiz'};
  });
@@ -197,10 +227,10 @@ function gameEnd(lang,grade,pair,length){
  +'<button class="ls-button" type="button" data-ls="restart">'+words[lang].again+'</button>'
  +plainLink(base(lang),lang==='sv'?'Till språkämnet':'Back to subject','', '↶')+'</div>';
 }
-function matchDeck(lang,grade){const units=shuffle(list(lang),lang+grade+'match2026').slice(0,4);
- return shuffle(units.flatMap(u=>u.terms.slice(0,2).map((pair,i)=>({id:u.id+':'+i,term:pair[0],meaning:pair[1]}))),lang+grade+'matchset').slice(0,6);}
+function matchDeck(lang,grade){const base=shuffle(list(lang),lang+grade+'match2026');const units=Array.from({length:Math.min(4,base.length)},(_,i)=>base[(ui.roundStamp*4+i)%base.length]);
+ return shuffle(units.flatMap(u=>u.terms.map((pair,i)=>({id:u.id+':'+i,term:pair[0],meaning:pair[1]}))),lang+grade+'matchset|'+ui.roundStamp).slice(0,6);}
 function matchScreen(lang,grade,pair){
- const d=matchDeck(lang,grade),done=new Set(ui.matched),terms=shuffle(d,lang+'terms'+grade),definitions=shuffle(d,lang+'meanings'+grade);
+ const d=matchDeck(lang,grade),done=new Set(ui.matched),terms=shuffle(d,lang+'terms'+grade+'|'+ui.roundStamp),definitions=shuffle(d,lang+'meanings'+grade+'|'+ui.roundStamp);
  const finished=done.size===d.length;
  return '<div class="ls-root" data-ls-screen="match">'+back(gameBase(lang)+'/match',words[lang].back)
  +backdrop(lang,grade,lang==='sv'?'Para ihop':'Match it',lang==='sv'?'Tryck på ett ord, sedan på rätt förklaring.':'Pick a word, then the matching meaning.')
@@ -211,11 +241,11 @@ function matchScreen(lang,grade,pair){
  +'<p class="ls-feedback-inline" role="status">'+E(ui.matchMessage||'')+'</p>')
  +'<p class="ls-quiet">'+(lang==='sv'?'Inga tidsgränser och inga minuspoäng.':'No timer and no penalties.')+'</p></div>';
 }
-function orderDeck(lang,grade){return shuffle(DATA.sequence[lang],lang+grade+'order2026').slice(0,3);}
+function orderDeck(lang,grade){const pool=shuffle(DATA.sequence[lang],lang+grade+'order2026');return Array.from({length:Math.min(3,pool.length)},(_,i)=>pool[(ui.roundStamp*3+i)%pool.length]);}
 function orderScreen(lang,grade,pair){
  const deck=orderDeck(lang,grade);
  if(ui.qIndex>=deck.length)return gameEnd(lang,grade,pair,deck.length);
- const q=deck[ui.qIndex],shuffled=shuffle(q.items,q.title+grade),remaining=shuffled.filter(x=>!ui.picks.includes(x)),right=q.items.every((x,i)=>ui.picks[i]===x);
+ const q=deck[ui.qIndex],shuffled=shuffle(q.items,q.title+grade+'|'+ui.roundStamp),remaining=shuffled.filter(x=>!ui.picks.includes(x)),right=q.items.every((x,i)=>ui.picks[i]===x);
  return '<div class="ls-root" data-ls-screen="order">'+back(gameBase(lang)+'/order',words[lang].back)
  +'<div class="ls-game-head"><span>'+E(playerLabel(pair,ui.qIndex,lang))+'</span><span>'+(ui.qIndex+1)+' / '+deck.length+'</span></div>'
  +backdrop(lang,grade,q.title,lang==='sv'?'Tryck på stegen i rätt ordning. Du kan ångra.':'Tap each step in the correct order. You can undo.')
@@ -241,7 +271,7 @@ const EN_SOLO_TALK=Object.freeze({
  'en-revise':'Read a paragraph you have written. Choose one sentence, improve its clarity and explain the change.'
 });
 function talkPrompt(u,lang,pair){return lang==='en'&&!pair&&EN_SOLO_TALK[u.id]?EN_SOLO_TALK[u.id]:u.talk;}
-function talkDeck(lang,grade){return shuffle(list(lang),lang+grade+'talk2026').slice(0,6);}
+function talkDeck(lang,grade){const pool=shuffle(list(lang),lang+grade+'talk2026');return Array.from({length:Math.min(6,pool.length)},(_,i)=>pool[(ui.roundStamp*6+i)%pool.length]);}
 function gameTalk(lang,grade,pair){
  const deck=talkDeck(lang,grade);
  if(ui.qIndex>=deck.length)return '<div class="ls-root">'+back(base(lang),words[lang].back)+'<div class="ls-finish"><h1>'+words[lang].finished+'</h1><p>'+(lang==='sv'?'Att förklara för varandra är också lärande.':'Explaining to each other is part of learning.')+'</p></div><button class="ls-button" data-ls="restart">'+words[lang].again+'</button></div>';
@@ -256,7 +286,7 @@ function gameTalk(lang,grade,pair){
 function render(path,grade){
  if(!DATA)return '';
  const r=readRoute(path);if(!r)return '';
- grade=validGrade(grade);const lang=validLang(r.lang);resetFor(path);
+ grade=validGrade(grade);const lang=validLang(r.lang);resetFor(path,grade);
  if(r.kind==='games-hub')return gamesHub(grade);
  if(r.kind==='studio'){
   if(r.section==='area')return area(lang,grade,r.id);
@@ -284,7 +314,7 @@ function click(event){
  if(cmd==='next'){
   ui.qIndex++;ui.selected=null;ui.checked=false;ui.matchTerm=null;ui.matchMessage='';ui.picks=[];ui.orderChecked=false;changed=true;
  }
- if(cmd==='restart'){const key=ui.key;resetFor(key+'-restart');ui.key=key;changed=true;}
+ if(cmd==='restart'){const key=ui.key;ui.key='';resetFor(key,grade);changed=true;}
  if(cmd==='match-term'){ui.matchTerm=b.dataset.id;ui.matchMessage='';changed=true;}
  if(cmd==='match-meaning'&&ui.matchTerm){
   if(b.dataset.id===ui.matchTerm){ui.matched=[...new Set([...ui.matched,ui.matchTerm])];ui.matchMessage=lang==='sv'?'Rätt par!':'Correct pair!';}
