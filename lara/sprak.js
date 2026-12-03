@@ -149,8 +149,12 @@ function freshReadDeck(t,p){
  // First encounter retains the author's complete story and original reading questions.
  // After finishing the text, review an unseen, source-grounded written challenge.
  const data=profileData(p),textKey=t.lang+':'+t.id,done=!!data.texts[textKey]?.done;
- if(!done)return t.tasks.slice();
- const all=[...(EXTRA_TASKS.get(textKey)||[]),...t.tasks];
+ const attempted=t.tasks.some(k=>!!data.tasks[textKey+':'+k.id]);
+ if(!done&&!attempted)return t.tasks.slice();
+ // Resume interrupted reading with unanswered authored tasks; after finishing,
+ // prefer unseen text-anchored questions. Peer/guest mode remains reproducible.
+ const extras=EXTRA_TASKS.get(textKey)||[];
+ const all=done?[...extras,...t.tasks]:[...t.tasks,...extras];
  const ranked=all.map((k,i)=>{const a=data.tasks[textKey+':'+k.id];return{k,i,seen:!!a,at:a?.lastAt||a?.at||0}})
  .sort((a,b)=>Number(a.seen)-Number(b.seen)||a.at-b.at||a.i-b.i);
  return ranked.slice(0,Math.min(10,ranked.length)).map(x=>x.k);
