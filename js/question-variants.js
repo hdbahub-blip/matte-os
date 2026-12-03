@@ -64,9 +64,9 @@ function make(id,index){
   else x=num('Beräkna '+sv(round(aa*bb,2))+' ÷ '+sv(bb)+'.','('+round(aa*bb,2)+'/'+bb+')',round(aa,2),{start:'Gör om divisorn till ett heltal genom samma multiplikation i båda talen.'});break;
  }
  case 'f8-powers':{
-  const base=2+i%17,exp=2+i%3;
+  const base=2+i%59,exp=2+(i*7)%11;
   if(v===0)x=num('Beräkna '+base+'^'+exp+'.','('+base+'**'+exp+')',base**exp,{start:'Multiplicera basen med sig själv exponenten antal gånger.'});
-  else x=num('Beräkna '+base+'² + '+k+'².','('+base+'**2+'+k+'**2)',base*base+k*k,{start:'Räkna potenserna före additionen.'});break;
+  else x=num('Beräkna '+base+'² + '+(2+(i*7)%83)+'².','('+base+'**2+'+(2+(i*7)%83)+'**2)',base*base+(2+(i*7)%83)**2,{start:'Räkna potenserna före additionen.'});break;
  }
  case 'f8-negative':{
   const z=4+i%113,t=2+i%17;
@@ -181,9 +181,9 @@ function make(id,index){
   else x=expr('Faktorisera '+(factor*aa)+'x − '+(factor*bb)+' fullständigt.',factor+'('+aa+'x-'+bb+')','factored','Bryt ut den största gemensamma faktorn.');break;
  }
  case 'f8-powers-ten':{
-  const exponent=2+i%11;
-  if(v%2===0)x=num('Skriv 10^'+exponent+' som vanligt heltal.','(10**'+exponent+')',10**exponent,{start:'10^n har n nollor.'});
-  else x=num('Skriv 10^(−'+exponent+') som decimaltal.','(10**(-'+exponent+'))',10**(-exponent),{start:'En negativ tiopotens ger en decimal mindre än ett.'});break;
+  const exponent=2+i%7,coefficient=1+(Math.floor(i/7)%9);
+  if(v%2===0)x=num('Skriv '+coefficient+' · 10^'+exponent+' som ett vanligt heltal.','('+coefficient+'*10**'+exponent+')',coefficient*10**exponent,{start:'Multiplicera koefficienten med en tiopotens.'});
+  else x=num('Skriv '+coefficient+' · 10^(−'+exponent+') som decimaltal.','('+coefficient+'*10**(-'+exponent+'))',coefficient*10**(-exponent),{start:'En negativ tiopotens flyttar kommatecknet åt vänster.'});break;
  }
  case 'f8-primes':{
   const primes=[2,3,5,7,11,13,17,19,23,29,31],prime=pick(i,primes),factor=3+i%61;
@@ -254,11 +254,11 @@ function make(id,index){
   x=num('En ritning har skalan 1:'+ratio+'. En sträcka är '+len+' cm på ritningen. Hur lång är den i verkligheten i meter?','('+len+'*'+ratio+'/100)',len*ratio/100,{u:'m',unitSkill:true,start:'Multiplicera ritningens längd med skalan och omvandla centimeter till meter.'});break;
  }
  case 's9-area-scale':{
-  const factor=2+i%71;
+  const factor=2+i%151;
   x=num('Längdskalan är 1:'+factor+'. Vilket tal står efter kolon i areaskalan 1:n?','('+factor+'**2)',factor*factor,{start:'Areaskalan är längdskalan upphöjd till 2.'});break;
  }
  case 's9-volume-scale':{
-  const factor=2+i%41;
+  const factor=2+i%151;
   x=num('Längdskalan är 1:'+factor+'. Vilket tal står efter kolon i volymskalan 1:n?','('+factor+'**3)',factor**3,{start:'Volymskalan är längdskalan upphöjd till 3.'});break;
  }
  case 's9-similarity':{
