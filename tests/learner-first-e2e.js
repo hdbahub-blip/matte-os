@@ -18,7 +18,20 @@ const BASE=(process.argv[2]||'http://127.0.0.1:8765/').replace(/\/?$/,'/');
    await page.locator('#f-f8-equations [data-a=ftoggle]').click();
    await page.locator('#f-f8-equations [data-a=startTrain]').click();
    await page.waitForURL(/#\/run/);
-   await page.locator('form[data-form=answer]').waitFor();
+   // A real algebra training set also includes a multiple-choice reasoning item.
+   // Locate a numeric/expression question deterministically; never assume the
+   // first randomized question offers a free-text input.
+   await page.evaluate(()=>{
+    const run=window.__MO_UI.run;
+    const idx=run?.items?.findIndex(it=>{
+      const q=window.MOEngine.item(it.s,it.key);
+      return q&&(q.type||'num')!=='choice';
+    })??-1;
+    if(idx<0)throw Error('Missing open algebra item in grade-8 training set');
+    [run.items[0],run.items[idx]]=[run.items[idx],run.items[0]];
+    window.__MO_UI.ex=null;window.MO_RENDER();
+   });
+   await page.locator('form[data-form=answer] #ans').waitFor();
    const detail=page.locator('details.mo-work');
    assert.equal(await detail.count(),1,'algebra has voluntary workings');checks++;
    assert.equal(await detail.getAttribute('open'),null,'working collapsed by default');checks++;
