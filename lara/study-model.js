@@ -40,7 +40,7 @@ function compactModule(section,value,grade){
  case 'vocab':{
   const src=value.profiles?p:value;
   return {attempts:copiedMap(src.attempts,350,x=>({at:time(x.at),n:limited(x.n,999),wrong:limited(x.wrong,999),first:x.first===true,last:x.last===true})),
-   rounds:{sv:limited(src.rounds?.sv,9999),en:limited(src.rounds?.en,9999)}};
+   rounds:{sv:limited(src.rounds?.sv,9999),en:limited(src.rounds?.en,9999)},drawn:copiedMap(src.drawn,1300,x=>limited(x,9999))};
  }
  case 'memory':{
   const src=value.profiles?p:(value.records||value);

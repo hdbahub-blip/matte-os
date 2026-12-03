@@ -17,13 +17,14 @@ sv:{back:'Till Svenska',title:'Ordjakten',sub:'Förstå orden. Använd dem. Bli 
 en:{back:'Back to English',title:'Word Quest',sub:'Learn the meaning. Use the word. Speak and write with confidence.',how:'How it works',howText:'Choose a word that fits a sentence or explain a concept. See a real example after each answer.',choose:'Choose topic, level and round length',all:'All topics',subtopic:'Subtopic',allTopics:'All subtopics',level:'Difficulty',length:'Different words per round',allLevels:'Mixed levels',levels:['','1 · Start','2 · Build','3 · Challenge'],available:'different words in your selection',limited:'This selection has fewer words than requested. The round will use all available words.',tried:'words tried',repeat:'to practise again',gap:'Fill the gaps',gapDesc:'Choose the word that belongs in the sentence.',explain:'Explain a word',explainDesc:'Say or write the meaning, then compare with a real example.',meaning:'What does it mean?',meaningDesc:'Choose the correct meaning among three explanations.',mixed:'Mix the challenges',mixedDesc:'Switch between sentences and definitions.',more:'More ways to practise',review:'Practise mistakes',reviewDesc:'Try again without losing earlier attempts.',sentence:'Which word belongs in the gap?',meaningQ:'What does',explainQ:'How would you explain this word?',clue:'The word you need means:',fill:'Choose a word to fill the gap',check:'Check my answer',next:'Next word',finish:'See results',quit:'Finish round',correct:'Well done! That fits.',try:'Good try – here is the intended word.',word:'Word',means:'Meaning',example:'See it in a sentence',other:'You picked',why:'which means',round:'Word',of:'of',summary:'Round complete!',summaryNote:'You practised words in context. A mistake is a word worth revisiting.',right:'correct out of',tryAgain:'New round',againReview:'Practise tricky words',home:'Back to Word Quest',type:'Explain it in your own words, aloud or in writing.',placeholder:'Your own explanation (not saved)',reveal:'Reveal the meaning',could:'I could explain it',need:'Need more practice',self:'You judge your answer, not the app.',noStore:'What you type here is never saved.',noWrong:'No mistakes to revisit yet.',blocked:'Open your own learner account to continue.',writeError:'This device could not save the result.',progress:'Progress in this round',selected:'Chosen word',empty:'No words in this combination.',noGrade:'Practice only. Not an exam grade.'}
 };
 const tx=(lang,key)=>I[lang==='en'?'en':'sv'][key];
-const startData=()=>({v:1,profiles:{grade8:{attempts:{},rounds:{sv:0,en:0}},grade9:{attempts:{},rounds:{sv:0,en:0}}}});
+const startData=()=>({v:1,profiles:{grade8:{attempts:{},rounds:{sv:0,en:0},drawn:{}},grade9:{attempts:{},rounds:{sv:0,en:0},drawn:{}}}});
 const idOf=(w,kind)=>w.lang+':'+w.word+':'+kind;
 const allowable=new Set(WORDS.flatMap(w=>['meaning','sentence','explain'].map(k=>idOf(w,k))));
 function sanitized(raw){
  const out=startData();if(raw?.v!==1)return out;
  for(const g of GRADES){const p=raw.profiles?.[g]||{};
   for(const lang of ['sv','en'])out.profiles[g].rounds[lang]=Math.max(0,Math.min(9999,Math.floor(Number(p.rounds?.[lang])||0)));
+  for(const [key,round] of Object.entries(p.drawn||{}).slice(0,1300))if(WORDS.some(w=>w.lang+':'+w.word===key)&&Number.isSafeInteger(round)&&round>=0&&round<=9999)out.profiles[g].drawn[key]=round;
   for(const [key,val] of Object.entries(p.attempts||{})){
    if(!allowable.has(key)||!val||!Number.isFinite(val.at)||val.at<1600000000000)continue;
    out.profiles[g].attempts[key]={at:Math.floor(val.at),n:Math.max(1,Math.min(999,Math.floor(Number(val.n)||1))),wrong:Math.max(0,Math.min(999,Math.floor(Number(val.wrong)||0))),first:val.first===true,last:val.last===true};
@@ -58,15 +59,19 @@ function options(w,kind){
  return {items:ids.map(i=>items[i]),correct:ids.indexOf(0),sources:ids.map(i=>i===0?w:pick[i-1])};
 }
 function tasks(lang,kind,review=false){
- const cfg=config[lang],pool=wordsFor(lang,cfg),round=state.profiles[profile()].rounds[lang]||0;
+ const cfg=config[lang],pool=wordsFor(lang,cfg),record=state.profiles[profile()],round=record.rounds[lang]||0;
  const need=new Set(pending(lang));let chosen=[];
  if(review){
   const all=WORDS.filter(w=>w.lang===lang).flatMap(w=>['sentence','meaning','explain'].map(k=>({w,kind:k,key:idOf(w,k)}))).filter(x=>need.has(x.key));
   const seen=new Set();chosen=shuffled(all,'review|'+lang+'|'+round).filter(x=>{const key=x.w.word.toLocaleLowerCase();if(seen.has(key))return false;seen.add(key);return true;});
  }else{
-  const fresh=shuffled(pool,'new|'+lang+'|'+round+'|'+cfg.category+'|'+cfg.topic+'|'+cfg.level);
-  chosen=fresh.slice(0,cfg.count).map((w,i)=>{
-   const actualKind=kind==='mixed'?(i%2?'meaning':'sentence'):kind;return {w,kind:actualKind,key:idOf(w,actualKind)};
+  // Preserve explicit category and level filters, favour previously unseen words.
+  const seeded=shuffled(pool,'new|'+lang+'|'+round+'|'+cfg.category+'|'+cfg.topic+'|'+cfg.level);
+  const recent=w=>record.drawn?.[w.lang+':'+w.word]||0;
+  const fresh=seeded.map((w,order)=>({w,order,at:recent(w)})).sort((a,b)=>a.at-b.at||a.order-b.order);
+  chosen=fresh.slice(0,cfg.count).map(({w},i)=>{
+   const actualKind=kind==='mixed'?(i%2?'meaning':'sentence'):kind;
+   return {w,kind:actualKind,key:idOf(w,actualKind)};
   });
  }
  return chosen.slice(0,review?cfg.count:chosen.length);
@@ -76,7 +81,7 @@ function begin(lang,kind,review=false){
  const items=tasks(lang,kind,review);
  if(!items.length){error=tx(lang,review?'noWrong':'empty');draw();return;}
  session={g:profile(),lang,kind,items,review,idx:0,pick:null,checked:false,correct:0,draft:''};error='';
- if(!review){state.profiles[profile()].rounds[lang]++;save();}
+ if(!review){const p=state.profiles[profile()];p.rounds[lang]++;for(const item of items)p.drawn[item.w.lang+':'+item.w.word]=p.rounds[lang];save();}
  draw();
 }
 function remember(item,correct){

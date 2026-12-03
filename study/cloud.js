@@ -323,7 +323,7 @@ function mergeProfile(part,local,cloud){
  if(part==='vocab'){
   const attempts={...mapObj(b.attempts)};for(const [key,x] of Object.entries(mapObj(a.attempts)))
    if(!attempts[key]||(x.at||0)>=(attempts[key].at||0))attempts[key]=x;
-  return {...a,attempts,rounds:{sv:Math.max(a.rounds?.sv||0,b.rounds?.sv||0),en:Math.max(a.rounds?.en||0,b.rounds?.en||0)}};
+  return {...a,attempts,rounds:{sv:Math.max(a.rounds?.sv||0,b.rounds?.sv||0),en:Math.max(a.rounds?.en||0,b.rounds?.en||0)},drawn:Object.fromEntries(Object.keys({...mapObj(b.drawn),...mapObj(a.drawn)}).map(k=>[k,Math.max(0,Number(a.drawn?.[k])||0,Number(b.drawn?.[k])||0)]).slice(0,1300))};
  }
  if(part==='memory'){
   const fromCloud=mapObj(b.records);const fromLocal=mapObj(a.records);const clean={...a};
