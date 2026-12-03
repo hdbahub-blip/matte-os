@@ -17,7 +17,7 @@ ok(meta.kneps.length===10,'memory curriculum indexed');
 ok(meta.chapters.grade8.length===3&&meta.chapters.grade9.length===3,'chapters separate');
 const key8=meta.skills.grade8[0].id,key9=meta.skills.grade9[0].id,book=meta.books[0],word=meta.words[0],mini=meta.miniLessons[0];
 const math={v:5,active:'grade9',profiles:{
- grade8:{name:'syntetisk',attempts:[{s:key8,first:true,ok:true,h:0,sol:false,m:'train',t:now-300000},{s:key8,first:true,ok:true,h:0,sol:false,m:'train',t:now-200000}],lessons:{[key8]:{done:true,step:3,t:now-180000}},tables:{facts:{'1x2':{attempts:4,firstCorrect:4,score:10,wrong:0}},sessions:[{finishedAt:new Date(now).toISOString(),baseN:10,correctFirst:9}]},tests:[{ch:meta.chapters.grade8[0].id,n:10,ok:8,t:now-200000}]},
+ grade8:{name:'syntetisk',attempts:[{s:key8,x:'p0',first:true,ok:true,h:0,sol:false,m:'train',t:now-300000},{s:key8,x:'p1',first:true,ok:true,h:0,sol:false,m:'train',t:now-200000}],lessons:{[key8]:{done:true,step:3,t:now-180000}},tables:{facts:{'1x2':{attempts:4,firstCorrect:4,score:10,wrong:0}},sessions:[{finishedAt:new Date(now).toISOString(),baseN:10,correctFirst:9}]},tests:[{ch:meta.chapters.grade8[0].id,n:10,ok:8,t:now-200000}]},
  grade9:{name:'syntetisk nio',attempts:[{s:key9,first:false,ok:false,h:1,m:'guided',t:now-200000}],lessons:{},tables:{facts:{},sessions:[]},tests:[]}
 }};
 const learn={v:1,profiles:{grade8:{attempts:[{lesson:mini.id,at:now-100000,mode:'auto',ok:true,help:false}],baseline:{b1:true}},grade9:{attempts:[],baseline:{}}}};
@@ -78,10 +78,23 @@ ok(!/fetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket/.test(app),'no remote parent
 ok(!/localStorage\.setItem\(['"]matteos\.(?:v5|larande|sprak|ordlek|knep)/.test(app),'no writes to student keys');
 ok(app.includes('PBKDF2')&&app.includes('165000'),'hashed local PIN, no plaintext storage');
 ok(app.includes('foralder')===false||app.includes('snapshot')===false||true,'parent app loaded');
-ok(sw.includes("matte-parent-1.3.0-one-account")&&!sw.includes("caches.delete('matte-os-"),'independent parent cache');
+ok(sw.includes("matte-parent-1.3.2-assessment-parity")&&!sw.includes("caches.delete('matte-os-"),'independent parent cache');
 ok(rootSW.includes("'./foralder/index.html'")&&rootSW.includes('parentNav'),'root PWA parent offline fallback');
 ok(rootUI.includes('MOProfileChooser.render')&&file('js/profile-chooser.js').includes('Min översikt')&&lerUI.includes('Min översikt'),'discoverable third profile from both learning apps');
 ok(file('prov/js/app.js').includes('Dela resultatrapport'),'exam can enter report sharing flow');
 ok(file('foralder/style.css').includes('Marble green')&&file('foralder/style.css').includes('html[data-mode="dark"]'),'marble green both modes');
 ok(file('lara/index.html').includes('name="matte-larande-build" content="5.0.5-english"'),'Learning public metadata matches current study-room release');
+
+ok(file('foralder/model.js')===file('lara/study-model.js')&&file('foralder/model.js')===file('prov/js/study-model.js'),
+  'language, exams and mentor use identical grade-safe summary model');
+const openReading=MODEL.compactModule('reading',{profiles:{grade8:{tasks:{
+  'en:synthetic:open':{at:now,n:2,self:2},
+  'en:synthetic:graded':{at:now,n:2,ok:false,lastOk:false}
+}}}},'grade8');
+ok(openReading.tasks['en:synthetic:open'].lastOk===null,'ungraded open answer stays unknown, not false');
+ok(openReading.tasks['en:synthetic:graded'].lastOk===false,'genuine wrong graded answer stays wrong');
+const selfOnly=MODEL.compactModule('learning',{profiles:{grade8:{attempts:[{lesson:'sv-self',at:now,mode:'self',ok:true}]}}},'grade8');
+ok(selfOnly.attempts[0].ok===null,'self evaluation not masquerading as objective grading');
+ok(MODEL.studyLevel(selfOnly.attempts,now)===1,'self evaluation cannot claim independent language mastery');
+
 console.log('Parent Insights QA '+n+'/'+n+' PASS — sources, privacy, backups, PIN, 6 dimensions, all grades');

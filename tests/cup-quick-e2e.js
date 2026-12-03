@@ -23,6 +23,11 @@ const url=(hash='')=>APP+'?cupserver='+encodeURIComponent(API)+'#/cup'+hash;
   await h.locator('#cup >> css=[data-act=cq][data-v="5"]').click();
   await h.locator('#cup >> css=[data-act=crounds][data-v="1"]').click();
   await h.locator('#cup >> css=[data-act=cs][data-v="15"]').click();
+  assert.equal(await h.locator('#cup >> css=[data-act=cs][data-v="15"]').getAttribute('aria-pressed'),'true');
+  // Score correctness must be tested separately from low-clock-speed stress.
+  // Under CI contention 15s can expire before five simultaneous browser answers finish.
+  await h.locator('#cup >> css=[data-act=cs][data-v="30"]').click();
+  assert.equal(await h.locator('#cup >> css=[data-act=cs][data-v="30"]').getAttribute('aria-pressed'),'true');
   assert.match(await h.locator('#cup >> css=.card').last().innerText(),/Tabeller: 7, 8.*5 frågor × 1 omgång/);
   await h.locator('#cup >> css=[data-act=create]').click();
   const code=(await h.locator('#cup >> css=.bigcode').innerText()).trim();
@@ -50,6 +55,8 @@ const url=(hash='')=>APP+'?cupserver='+encodeURIComponent(API)+'#/cup'+hash;
     assert([7,8].includes(+m[1])||[7,8].includes(+m[2]),'selected tables only');
     await p.locator('#cup >> css=#ai').fill(String(correct?(+m[1])*(+m[2]):(+m[1])*(+m[2])+1));
     await p.locator('#cup >> css=#ab').click();
+    // Never silently proceed when an answer was rejected/late/not acknowledged.
+    await p.locator('#cup >> css=[role=status]').filter({hasText:'Svar skickat'}).waitFor({timeout:15000});
    }
   }
   await Promise.all([drive(players[0],true),drive(players[1],false)]);

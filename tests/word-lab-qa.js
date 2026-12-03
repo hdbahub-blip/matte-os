@@ -86,8 +86,8 @@ for(const asset of ['word-lab-content.js?v=2.0.0','ordlek.js?v=2.0.0','ordlab.cs
  ok(sw.includes(asset),'Word Quest asset cached offline '+asset);
  ok(root.includes('lara/'+asset),'root upgrade precaches Word Quest asset '+asset);
 }
-ok(sw.includes('5.8.0-wordlab'),'isolated learning cache correctly bumped');
-ok(root.includes('6.12.5-20261201-feedback'),'root PWA cache correctly bumped');
+ok(sw.includes('5.8.2-20261203-np-cloud'),'isolated learning cache correctly bumped');
+ok(root.includes('6.13.2-20261203-all-subject-parity'),'root PWA cache correctly bumped');
 ok(hub.includes("plainLink('#/ord/'+lang"),'both language studios expose the word lab directly');
 ok(app.includes("MO_ORDLEK.screen(p.split('/')[2])"),'original route preserved');
 ok(app.includes('ordlek:window.MO_ORDLEK?.exportData?.()'),'existing backup still includes vocabulary');

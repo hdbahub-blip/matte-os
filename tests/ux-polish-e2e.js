@@ -16,7 +16,7 @@ const small=()=>[...document.querySelectorAll('a,button,summary')].filter(e=>{co
     ok(await p.evaluate(()=>parseFloat(getComputedStyle(document.querySelector('main')).paddingBottom))>=36,w+': account content has safe bottom padding');
    }else{
     ok(await p.locator('nav').count()>=1,w+' '+name+': navigation to Start/Matte/Svenska/Engelska/Spela present');
-    if(name==='studera'){const links=await p.locator('.mo-dock a').evaluateAll(a=>a.map(x=>x.getAttribute('href')));ok(links.length===5&&links[0]==='../'&&links[4]==='../tillsammans/',w+' '+name+': shared dock links');
+    if(name==='studera'){const links=await p.locator('.mo-dock a').evaluateAll(a=>a.map(x=>x.getAttribute('href')));ok(links.length===5&&links[0]==='../'&&links[2]==='../lara/#/studio/sv'&&links[3]==='../lara/#/studio/en'&&links[4]==='../lara/#/spel',w+' '+name+': shared dock links');
      const r=await p.locator('.mo-dock').boundingBox();ok(r.y+r.height<=(await p.evaluate(()=>innerHeight))+1,w+' '+name+': dock inside viewport');ok(await p.evaluate(()=>parseFloat(getComputedStyle(document.querySelector('main')||document.body).paddingBottom))>=80,w+' '+name+': content not hidden behind dock');}
    }
    if(name==='lara'&&w<650){const t=await p.locator('.homegrid .subjectCard').evaluateAll(a=>a.map(x=>Math.round(x.getBoundingClientRect().top)));ok(t.length===2&&t[1]>t[0]+60,w+': subject tiles stack in one column');ok(await p.locator('.homegrid .subjectCard').first().evaluate(x=>x.getBoundingClientRect().height)<130,w+': subject tile not stretched');}

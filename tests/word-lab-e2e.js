@@ -81,7 +81,7 @@ const name=process.argv[3]==='webkit'?'webkit':'chromium',engine=name==='webkit'
  await p.goto(base+'lara/#/ord/en',{waitUntil:'networkidle'});
  await p.evaluate(()=>navigator.serviceWorker.ready);
  const cache=await p.evaluate(async()=>{
-  const keys=await caches.keys(),key=keys.find(k=>k==='matte-os-larande-5.8.0-wordlab');
+  const keys=await caches.keys(),key=keys.find(k=>k==='matte-os-larande-5.8.2-20261203-np-cloud');
   if(!key)return null;
   const items=(await (await caches.open(key)).keys()).map(x=>x.url);
   return {key,items};

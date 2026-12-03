@@ -1,0 +1,65 @@
+name: Matte OS live GitHub Pages release acceptance
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  published-site:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Confirm live Pages has exactly the deployed SHA content
+        env:
+          RELEASE_SHA: ${{ github.sha }}
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import os
+          import pathlib
+          import sys
+          import time
+          import urllib.error
+          import urllib.request
+
+          base = 'https://hdbahub-blip.github.io/matte-os/'
+          paths = ['index.html', 'sw.js', 'lara/index.html', 'prov/index.html',
+                   'study/index.html', 'foralder/index.html']
+          expected = {p: hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest() for p in paths}
+          sha = os.environ.get('RELEASE_SHA', 'unknown')
+          deadline = time.monotonic() + 540
+          attempt = 0
+          while time.monotonic() < deadline:
+              attempt += 1
+              failures = []
+              for p in paths:
+                  req = urllib.request.Request(base + p + '?apex-release=' + sha,
+                      headers={'User-Agent': 'MatteOS-ReleaseAcceptance/1.0',
+                               'Cache-Control': 'no-cache'})
+                  try:
+                      with urllib.request.urlopen(req, timeout=16) as response:
+                          live = response.read()
+                      actual = hashlib.sha256(live).hexdigest()
+                      if actual != expected[p]:
+                          failures.append(p + ': hash mismatch')
+                  except (urllib.error.URLError, TimeoutError, OSError) as exc:
+                      failures.append(p + ': unavailable (' + type(exc).__name__ + ')')
+              if not failures:
+                  print('LIVE PAGES ACCEPTANCE PASS — EXACT SOURCE BYTES')
+                  print('git SHA:', sha)
+                  print('checked:', ', '.join(paths))
+                  print('URL:', base)
+                  sys.exit(0)
+              print('Attempt', attempt, '| waiting for Pages deployment:', '; '.join(failures), flush=True)
+              time.sleep(12)
+          print('RELEASE HOLD — PUBLIC SITE DOES NOT MATCH VERIFIED GITHUB SOURCE SHA')
+          sys.exit(1)
+          PY

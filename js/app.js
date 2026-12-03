@@ -16,7 +16,7 @@
   const mode=()=>{try{return localStorage.getItem(LOOK)==='dark'?'dark':'light'}catch{return 'light'}};
   const setMode=v=>{try{localStorage.setItem(LOOK,v)}catch{}document.documentElement.dataset.mode=v};
   const sheetRoot = document.getElementById('sheet');
-  const UI = { fopen: new Set(), fq: '', ex: null, lesson: null, run: null, sheet: null, confirmReset: false, lessonFrom: '#/', runFrom: '#/trana', previousFocus: null };
+  const UI = { fopen: new Set(), fq: '', ex: null, lesson: null, run: null, micro: null, sheet: null, confirmReset: false, lessonFrom: '#/', runFrom: '#/trana', previousFocus: null };
 
   /* ---------- ikoner ---------- */
   const svgI = (d, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${d}</svg>`;
@@ -134,20 +134,36 @@
           <button class="btn block" data-a="nav" data-h="#/l/${pausedSkill.id}/${pausedStep}">Fortsätt · steg ${pausedStep} av 3</button>
         </div></div>`
       : '';
-    const recommendedHero=resumeOutside?hero.replace('class="card hero"','class="card suggested"'):hero;
+    // The paused lesson was calculated previously but never rendered.
+    // Exactly one primary next action: resume first; otherwise a fresh subject
+    // need; otherwise the ordinary maths plan. No competing hero stacks.
+    let crossAdvice=null;
+    try{
+      const study=window.MO_STUDY,model=window.MO_PARENT_MODEL,helper=window.MO_LEARNER_FEEDBACK;
+      if(signedLearner()&&study?.canWriteLocal?.()===true&&model?.readLocal&&helper?.assess)
+        crossAdvice=helper.assess(model.readLocal(p,localStorage));
+    }catch{crossAdvice=null;}
+    const deep=new Set(['../lara/#/studio/sv','../lara/#/studio/en','../lara/#/texter/sv','../lara/#/texter/en','../lara/#/ord/sv','../lara/#/ord/en','../lara/#/spel']);
+    const crossHref=crossAdvice?.state==='practice'&&deep.has(crossAdvice.href)?crossAdvice.href.slice(3):null;
+    const crossArea=/\/en(?:$|\/)/.test(crossHref||'')?'Engelska':/\/sv(?:$|\/)/.test(crossHref||'')?'Svenska':'Språk och ord';
+    const crossHero=crossHref?'<div class="card hero mo-cross-hero"><div class="hero-body"><p class="eyebrow">Aktuellt nästa steg · '+crossArea+'</p><h2>'+esc(crossAdvice.title)+'</h2><p class="mut small">'+esc(crossAdvice.tip)+'</p><a class="btn block" href="'+esc(crossHref)+'">Öppna övningen</a></div></div>':'';
+    const chosenHero=resumeOutside||crossHero||hero;
+    const guidance=window.MO_LEARN_INSIGHTS?.forStudent(E.prof(p).attempts,E.SKILLS);
+    const guidanceCard=guidance?.state==='practice'&&guidance.skillId&&E.SKILLS[guidance.skillId]
+      ? `<aside class="mo-study-nudge" aria-label="Personlig repetition"><div><span class="mo-nudge-label">DITT FOKUS JUST NU</span><strong>${esc(guidance.title)}</strong><p>${esc(guidance.body)}</p></div><button type="button" class="btn sm ghost" data-a="${['f8-expressions','f8-equations'].includes(guidance.skillId)?'startMicro':'startTrain'}" data-sid="${esc(guidance.skillId)}">${['f8-expressions','f8-equations'].includes(guidance.skillId)?'Prova 2 nya':'Öva momentet'}</button></aside>` : '';
     return shell(`<section class="ux-landing" aria-label="Välj vad du vill studera">
       <p class="ux-kicker">Årskurs ${p==="grade8"?"8":"9"} · ${signedLearner()?"Elevkonto":"Utan konto"}</p>
       <h1>${nm ? `Hej, ${esc(nm)}!` : "Vad vill du göra?"}</h1>
       <p class="ux-intro">Välj ett ämne och börja direkt.</p>
+      <div class="mo-home-next">${chosenHero}${resumeOutside&&crossHero?crossHero.replace('class="card hero"','class="card suggested"'):''}${crossHero?'':guidanceCard}</div>
       <div class="ux-tiles">
-        <button class="ux-tile ux-math" data-a="startTrain" data-ch="${rec.chapter}"><span class="ux-tile-mark" aria-hidden="true">∑</span><strong>Matte</strong><small>Träna och få hjälp</small></button>
+        <button class="ux-tile ux-math" data-a="nav" data-h="#/trana"><span class="ux-tile-mark" aria-hidden="true">∑</span><strong>Matte</strong><small>Träna och få hjälp</small></button>
         <a class="ux-tile ux-swedish" href="lara/#/studio/sv"><span class="ux-tile-mark" aria-hidden="true">S</span><strong>Svenska</strong><small>Läs och öva</small></a>
         <a class="ux-tile ux-english" href="lara/#/studio/en"><span class="ux-tile-mark" aria-hidden="true">E</span><strong>Engelska</strong><small>Read and practice</small></a>
         <a class="ux-tile ux-play" href="lara/#/spel"><span class="ux-tile-mark" aria-hidden="true">◈</span><strong>Spela & upptäck</strong><small>Spela och lär</small></a>
       </div>
       ${window.MO_STUDY?.hasLegacy?.() ? `<a class="ux-legacy-link" href="study/">Tidigare övningar är säkert sparade separat. Läs mer.</a>` : ''}
       ${KNEP && KNEP.dueCount() ? `<a class="tap knep-home ux-memory-nudge" href="#/knep"><div><div class="t">Minnesknep · ${KNEP.dueCount()} att minnas</div><div class="s">En kort minnesfråga väntar.</div></div><span class="chev">${I.chev}</span></a>` : ''}
-      ${rec.kind==="continue" ? hero : resumeOutside}
     </section>
     <details class="ux-more"><summary>Fler matteövningar och verktyg <span aria-hidden="true">＋</span></summary>
       <div class="ux-more-grid">
@@ -322,7 +338,7 @@ function boostCard() {
   }
 
   /* ================= UPPGIFTSKOMPONENT ================= */
-  function newEx(sid, key, mode) { return { sid, key, mode, hints: 0, wrong: 0, done: false, first: null, ok: false, val: '', valE: '', pick: null, msg: null, note: null, status: null, sol: false, mc: null, recorded: false }; }
+  function newEx(sid, key, mode) { return { sid, key, mode, hints: 0, wrong: 0, done: false, first: null, ok: false, val: '', valE: '', pick: null, msg: null, note: null, status: null, sol: false, mc: null, recorded: false, work: [], workOpen: false, workReview: null }; }
   function exerciseHTML(ex, { label, hideQ, hideVis } = {}) {
     const s = E.SKILLS[ex.sid], x = E.item(ex.sid, ex.key), test = ex.mode === 'test';
     const type = x.type || 'num';
@@ -369,12 +385,17 @@ function boostCard() {
       help = `<div class="helprow">${hb}${solNow}</div>`;
     }
     const checkBtn = ex.done ? '' : `<button type="submit" class="btn block" style="margin-top:12px">${test ? 'Svara' : 'Kontrollera'}</button>`;
+    // The full-speed path remains ONE answer field. Working steps are optional and collapsed.
+    const supportsWorking = !test && type !== 'choice';
+    const algebraCoach = /^f8-(expressions|equations)$/.test(ex.sid);
+    const workUI = supportsWorking ? `<details class="mo-work" ${ex.workOpen ? 'open' : ''}><summary>Visa hur du räknar (valfritt)</summary><div class="mo-work-fields"><label for="mo-work-1">Mellanled 1<input id="mo-work-1" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="140" placeholder="${algebraCoach ? 'Exempel: 2x + 6 = 16' : 'Skriv ditt första beräkningssteg'}" value="${esc(ex.work?.[0] || '')}" ${ex.done ? 'disabled' : ''}></label><label for="mo-work-2">Mellanled 2<input id="mo-work-2" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="140" placeholder="${algebraCoach ? 'Exempel: 2x = 10' : 'Skriv nästa steg (valfritt)'}" value="${esc(ex.work?.[1] || '')}" ${ex.done ? 'disabled' : ''}></label><p>Du kan hoppa över båda. ${algebraCoach ? 'Vissa vanliga algebraomskrivningar kan kontrolleras automatiskt.' : 'Dina mellanled bedöms inte automatiskt.'} Med elevsynk skickas anteckningar tillsammans med svaret och kan läsas av din kopplade mentor.</p></div></details>` : '';
+    const workFeedback = !test && ex.workReview?.message && ['wrong','correct'].includes(ex.status) ? `<div class="mo-step-result" role="status">${esc(ex.workReview.message)}</div>` : '';
     return `<section class="exercise" aria-label="Uppgift">
       ${label ? `<p class="eyebrow mut">${esc(label)}</p>` : ''}
       ${hideQ ? '' : `<p class="q">${R(x.q)}</p>`}
       ${showVis ? visHTML(x.vis) : ''}
-      <form data-form="answer" novalidate>${input}${checkBtn}</form>
-      <div class="fb" aria-live="polite">${fb}</div>
+      <form data-form="answer" novalidate>${input}${workUI}${checkBtn}</form>
+      <div class="fb" aria-live="polite">${fb}${workFeedback}</div>
       <div class="hints">${hintBlocks.join('')}</div>
       ${help}
     </section>`;
@@ -399,12 +420,20 @@ function boostCard() {
     if (!ex || ex.done) return;
     const x = E.item(ex.sid, ex.key);
     const raw = readAnswer(ex);
+    // Keep typed working on failed attempts and include it only in an authorized math event.
+    const w1 = document.getElementById('mo-work-1'), w2 = document.getElementById('mo-work-2');
+    if (w1 || w2) { ex.work = [w1?.value || '', w2?.value || ''].map(s=>s.slice(0,140)); ex.workOpen = ex.work.some(s=>s.trim()); }
+    ex.workReview = ex.mode!=='test'&&ex.work?.some(s=>s.trim())
+      ? (/^f8-(expressions|equations)$/.test(ex.sid)
+        ? window.MO_STEP_COACH?.inspect(x.q,ex.work)||{status:'unknown',message:'Mellanleden kunde inte kontrolleras automatiskt.'}
+        : {status:'unknown',message:'Mellanleden är dina egna anteckningar och bedöms inte automatiskt.'})
+      : null;
     const r = M.check(x, raw);
     if (r.status === 'empty' || r.status === 'invalid') { ex.status = r.status; ex.msg = r.msg; return; }
     window.MO_STUDY?.capture({grade:pid(),module:'math',question_id:ex.sid+':'+ex.key,
       question_text:String(x.q||''),answer:raw,solution_text:answerText(x),
       is_correct:!!r.ok,help_used:!!ex.hints||!!ex.sol,type:x.type||'num',mode:ex.mode,
-      content_version:CORE.version});
+      working:ex.work||[],content_version:CORE.version});
     try { window.dispatchEvent(new CustomEvent('mo:answer', { detail: { ok: !!r.ok, mode: ex.mode } })); } catch (_) {}
     if (ex.mode === 'test') {
       ex.done = true; ex.ok = r.ok; ex.first = r.ok; ex.mc = r.ok ? null : r.msg; finishEx(ex); return;
@@ -611,6 +640,17 @@ function boostCard() {
     return focusShell(c, { title: run.title, sub: 'Resultat', exit: '#/' });
   }
 
+  /* ---------- Kort riktad repetition ---------- */
+  function viewMicro() {
+    const m=UI.micro;if(!m||!m.item)return viewHome();
+    if(m.finished)return focusShell('<div class="mo-micro-end"><p class="eyebrow">Klart för idag</p><h1>Du har testat två nya uppgifter.</h1><p>Det viktigaste är hur metoden fungerar. Testa nya tal en annan dag.</p><div class="actions"><button class="btn block" data-a="nav" data-h="#/">Till start</button></div></div>',{title:'Kort repetition',sub:'Två nya uppgifter',exit:'#/'});
+    const item=m.item;
+    const message=m.done?'<div class="box good" role="status"><strong>Rätt!</strong> '+(m.wrong?'Du rättade till metoden.':'Du löste en ny uppgift direkt.')+'<details style="margin-top:8px"><summary>Varför fungerar det?</summary><p>'+esc(item.method)+'</p></details></div>':m.wrong?'<div class="box bad" role="status"><strong>Prova igen.</strong> '+(m.wrong===1?'Börja med rätt räknesätt – en sak i taget.':'Skriv ett mellanled på papper och kontrollera tecken och parenteser.')+'</div>':'';
+    const form=m.done?'':'<form data-form="micro" novalidate><label for="micro-answer" class="mo-micro-label">Ditt svar</label><input id="micro-answer" class="mo-micro-input" inputmode="'+(item.type==='expr'?'text':'decimal')+'" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="'+(item.type==='expr'?'Exempel: 4x+6':'Skriv talet')+'" maxlength="100" value="'+esc(m.value||'')+'"><button class="btn block" type="submit">Kontrollera</button></form>';
+    const next=m.done?'<div class="actions"><button class="btn block" data-a="microNext">'+(m.idx===0?'Nästa nya uppgift':'Avsluta')+'</button></div>':'';
+    const c='<section class="mo-micro"><p class="eyebrow">Riktad träning · '+(m.idx+1)+' av 2</p><h1>Ett nytt exempel</h1><p class="mo-micro-question">'+esc(item.q)+'</p>'+form+message+next+'<p class="mut small">Inga extra steg krävs. Skriv gärna på papper om det hjälper dig.</p></section>';
+    return focusShell(c,{title:'Kort repetition',sub:'Två nya uppgifter',exit:'#/'});
+  }
   /* ================= ARK (sök, formel, profil) ================= */
   function openSheet(s) { UI.previousFocus = document.activeElement; UI.sheet = s; renderSheet(); }
   function closeSheet() { UI.sheet = null; renderSheet(); if (UI.previousFocus?.isConnected) UI.previousFocus.focus({preventScroll:true}); UI.previousFocus = null; }
@@ -664,6 +704,7 @@ function boostCard() {
         case 'formler': html = viewFormler(); break;
         case 'knep': html = viewKnep(); break;
         case 'trana': html = viewTrana(); break;
+        case 'micro': html = viewMicro(); break;
         case 'tabell': {
           const sub = parts.slice(1).join('/');
           const inside = '<div id="arena" aria-label="Tabellarenan"></div>';
@@ -747,6 +788,23 @@ function boostCard() {
     ftoggle: b => { const id = b.dataset.sid; UI.fopen.has(id) ? UI.fopen.delete(id) : UI.fopen.add(id); rerenderKeepScroll(); },
     fch: b => { UI.fch = b.dataset.ch; UI.fopen.clear(); render(); },
     startTrain: b => { closeSheet(); startRun('train', b.dataset.sid ? { skill: b.dataset.sid } : { chapter: b.dataset.ch }); },
+    startMicro: b => {
+      const sid=b.dataset.sid,gen=window.MO_TARGETED_PRACTICE;
+      if(!gen?.make||!['f8-expressions','f8-equations'].includes(sid)){toast('Öppna vanlig träning för det här momentet.');return;}
+      const weak=E.prof(pid()).attempts.filter(a=>a.s===sid&&a.first===false&&/^p[0-4]$/.test(a.x)).sort((a,b)=>(b.w||0)-(a.w||0)||(b.t||0)-(a.t||0));
+      const key=weak[0]?.x||(sid==='f8-expressions'?'p0':'p1');
+      const seed=Date.now()%1000000000,item=gen.make(sid,key,seed);
+      if(!item){toast('Momentet har ingen ny variant ännu.');return;}
+      UI.micro={sid,key,seed,idx:0,item,value:'',wrong:0,done:false,finished:false};
+      closeSheet();go('#/micro');
+    },
+    microNext:()=>{
+      const m=UI.micro;if(!m?.done)return;
+      if(m.idx===1){m.finished=true;render();return;}
+      m.idx=1;m.seed=(m.seed+137)%1000000000;
+      m.item=window.MO_TARGETED_PRACTICE?.make(m.sid,m.key,m.seed);
+      m.value='';m.wrong=0;m.done=false;render();
+    },
     startTest: b => { closeSheet(); window.location.assign('prov/?g=' + encodeURIComponent(pid()) + '&ch=' + encodeURIComponent(b.dataset.ch)); },
     reveal: () => { UI.lesson.reveal++; rerenderKeepScroll(); },
     gsr: b => { UI.lesson[b.dataset.k] = true; rerenderKeepScroll(); },
@@ -784,6 +842,17 @@ function boostCard() {
     e.preventDefault(); a(b, e);
   });
   document.addEventListener('submit', e => {
+    const mf=e.target.closest('form[data-form="micro"]');
+    if(mf){
+      e.preventDefault();
+      const m=UI.micro,field=document.getElementById('micro-answer');if(!m||!field||m.done)return;
+      const raw=field.value.trim();m.value=raw.slice(0,100);
+      const result=M.check(m.item,raw);if(result.status==='empty'||result.status==='invalid'){toast('Skriv ett läsbart svar först.');return;}
+      window.MO_STUDY?.capture({grade:pid(),module:'math',question_id:m.sid+':micro:'+m.item.id,question_text:m.item.q,answer:raw,solution_text:String(m.item.a),is_correct:!!result.ok,help_used:false,type:m.item.type,mode:'train',content_version:CORE.version});
+      if(result.ok){m.done=true;E.record(pid(),{s:m.sid,x:'micro:'+m.item.id,ok:true,first:m.wrong===0,h:0,w:m.wrong,sol:false,m:'train'});}
+      else{m.wrong++;}
+      render();return;
+    }
     const f = e.target.closest('form[data-form="answer"]'); if (!f) return;
     e.preventDefault();
     const ex = UI.ex; if (!ex) return;
@@ -799,6 +868,7 @@ function boostCard() {
     if (t.id === 'ans' && UI.ex) UI.ex.val = t.value;
     if (t.id === 'ansm' && UI.ex) UI.ex.val = t.value;
     if (t.id === 'anse' && UI.ex) UI.ex.valE = t.value;
+    if (/^mo-work-[12]$/.test(t.id) && UI.ex) { UI.ex.work = UI.ex.work || []; UI.ex.work[Number(t.id.at(-1))-1] = t.value.slice(0,140); UI.ex.workOpen = true; }
     if (t.id === 'fq') { UI.fq = t.value; const q = t.value.trim(); const list = q ? E.search(pid(), q) : E.chapterSkills(pid(), UI.fch); const fl = document.getElementById('flist'); if (fl) fl.innerHTML = list.map(formulaCard).join('') || '<p class="mut">Inga träffar. Prova ett annat ord.</p>'; }
     if (t.id === 'sq' && UI.sheet) { UI.sheet.q = t.value; document.getElementById('sres').innerHTML = searchResults(t.value.trim() ? E.search(pid(), t.value) : [], t.value.trim()); }
   });
@@ -832,7 +902,7 @@ function boostCard() {
   E.load();
   E.migrateV4().then(n => { if (n) { toast(`Tidigare framsteg flyttades över (${n} svar).`); render(); } });
   render();
-  let displayedLearner='';window.addEventListener('matte-study-status',()=>{if(document.querySelector('#pc-login button:disabled'))return;const p=window.MO_STUDY?.profile?.();const next=(p?.role==='learner'?p.user_id+':'+p.grade:'')+'|'+String(window.MO_STUDY?.info?.()?.status||'');if(next!==displayedLearner){displayedLearner=next;render();}});
+  let displayedLearner=(()=>{const p=window.MO_STUDY?.profile?.();const status=window.MO_STUDY?.info?.()?.status||'';const gate=['workspace-blocked','workspace-changed','grade-mismatch'].includes(status)?status:'ready';return (p?.role==='learner'?p.user_id+':'+p.grade:'')+'|'+gate+'|'+(window.MO_STUDY?.needsAccountCheck?.()?'check':'ok');})();window.addEventListener('matte-study-status',()=>{if(document.querySelector('#pc-login button:disabled'))return;const p=window.MO_STUDY?.profile?.();const status=window.MO_STUDY?.info?.()?.status||'';const gate=['workspace-blocked','workspace-changed','grade-mismatch'].includes(status)?status:'ready';const next=(p?.role==='learner'?p.user_id+':'+p.grade:'')+'|'+gate+'|'+(window.MO_STUDY?.needsAccountCheck?.()?'check':'ok');if(next!==displayedLearner){displayedLearner=next;render();}});
   // A single consistent profile chooser across Maths and Lärande.
   if (pid() && new URLSearchParams(location.search).get('profiles') === '1') {
     openSheet({ type: 'profile' });
@@ -852,11 +922,11 @@ function boostCard() {
     let reloaded = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (reloaded) return;
-      const busy = /^#\/(l|run|prov)(\/|$)/.test(location.hash + '/') || /^#\/tabell\/(practice|mixed|duel\/play)(\/|$)/.test(location.hash + '/') || /^#\/cup(\/|$)/.test(location.hash + '/');
+      const busy = /^#\/(l|run|prov|micro)(\/|$)/.test(location.hash + '/') || /^#\/tabell\/(practice|mixed|duel\/play)(\/|$)/.test(location.hash + '/') || /^#\/cup(\/|$)/.test(location.hash + '/');
       if (busy) { window.__moPendingReload = true; return; }
       reloaded = true; location.reload();
     });
-    window.addEventListener('hashchange', () => { if (window.__moPendingReload && !(/^#\/(l|run|prov)(\/|$)/.test(location.hash + '/') || /^#\/tabell\/run(\/|$)/.test(location.hash + '/') || /^#\/cup(\/|$)/.test(location.hash + '/'))) { window.__moPendingReload = false; location.reload(); } });
+    window.addEventListener('hashchange', () => { if (window.__moPendingReload && !(/^#\/(l|run|prov|micro)(\/|$)/.test(location.hash + '/') || /^#\/tabell\/run(\/|$)/.test(location.hash + '/') || /^#\/cup(\/|$)/.test(location.hash + '/'))) { window.__moPendingReload = false; location.reload(); } });
   }
   window.__MO_UI = UI; // för automatiska tester
 })();

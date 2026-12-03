@@ -34,18 +34,30 @@ function learnerProgressNote(g){
   // This account page intentionally does not download the full curriculum.
   const advice=F.assess(M.readLocal(g,localStorage));
   if(!advice)return '';
-  const safeLinks=['../#/trana','../lara/#/studio/sv','../lara/#/studio/en','../lara/#/spel'];
+  const safeLinks=['../#/trana','../lara/#/studio/sv','../lara/#/studio/en','../lara/#/spel','../lara/#/texter/sv','../lara/#/texter/en','../lara/#/ord/sv','../lara/#/ord/en'];
   const href=safeLinks.includes(advice.href)?advice.href:'../#/trana';
   return '<section class="study-personal-feedback"><strong>Mitt nästa steg · Mina sparade övningar</strong><h2>'+esc(advice.title)+'</h2><p>'+esc(advice.tip)+'</p>'+
    '<a class="btn secondary" href="'+href+'">Öva nu</a><small>Bygger endast på dina sparade försök på den här enheten. Inte ett betyg, en diagnos eller ett meddelande från mentorn.</small></section>';
  }catch{return '';}
+}
+function syncSummary(inf){
+ if(inf.status==='storage-full'||inf.status==='queue-full')
+  return 'Det finns ett problem med lokalt sparade ändringar. Kontrollera varningen och säkerhetskopiera arbetet innan du byter enhet.';
+ const answers=Number(inf.waitingAnswers)||0,progress=Number(inf.waitingProgress)||0,total=answers+progress;
+ if(total){
+  const kinds=[answers?answers+' inskickade svar':'',progress?progress+' delar av dina framsteg':''].filter(Boolean).join(' och ');
+  return kinds+' väntar på molnsynk. '+(inf.network===false?'Du är offline. Dina lokala uppgifter ligger kvar på den här enheten.':inf.syncing?'Appen skickar dem nu.':'Appen försöker skicka dem automatiskt.')+' Mentorn kan ännu inte se allt.';
+ }
+ if(inf.status==='synced')return 'Alla köade ändringar från den här enheten är bekräftat skickade till molnet.';
+ if(!inf.online||!inf.connected)return 'Arbete på denna enhet kan finnas lokalt. Logga in och kontrollera synk innan du byter enhet.';
+ return 'Arbetet sparas lokalt först och skickas automatiskt. Du behöver inte synkronisera manuellt.';
 }
 function memberView(){
  const u=S.profile(),inf=S.info(),isMentor=u.role==='mentor';
  const linked=links.some(l=>l.learner_id===u.user_id);
  let s='<section class="hero study-welcome"><span class="eyebrow">'+(isMentor?'MENTOR · PRIVAT ÖVERSIKT':esc(gradeText(u.grade))+' · MINA STUDIER')+'</span>'+
  '<h1>'+(isMentor?'Följ deras lärande.':'Vad vill du lära dig idag?')+'</h1>'+
- '<p>'+(isMentor?'Dina två befintliga elevkopplingar och deras sparade framsteg hämtas automatiskt.':'Välj ett ämne och fortsätt direkt. Dina framsteg sparas automatiskt när du är inloggad.')+'</p></section>';
+ '<p>'+(isMentor?'Befintligt kopplade elever och deras mottagna framsteg hämtas automatiskt.':'Välj ett ämne och fortsätt direkt. Dina framsteg sparas automatiskt när du är inloggad.')+'</p></section>';
  if(isMentor){
   const gradeStatus=g=>links.some(l=>l.grade===g);
   s+='<section class="card study-main-card"><h2>Dina elever</h2><p class="study-note">Du behöver inte skapa inbjudningar eller klicka på uppdatera för redan kopplade konton.</p>'+
@@ -60,7 +72,7 @@ function memberView(){
   '<a class="study-subject study-sv" href="../lara/#/studio/sv"><span class="study-subject-icon">S</span><strong>Svenska</strong><small>Läsa · Skriva · Tala</small></a>'+
   '<a class="study-subject study-en" href="../lara/#/studio/en"><span class="study-subject-icon">E</span><strong>Engelska</strong><small>Read · Write · Speak</small></a>'+
   '<a class="study-subject study-play" href="../lara/#/spel"><span class="study-subject-icon">✦</span><strong>Spela</strong><small>Öva själv eller tillsammans</small></a></div>';
-  s+='<p class="study-autosave" role="status">'+(inf.waiting?'Dina senaste svar skickas automatiskt när internet fungerar.':'Dina framsteg sparas i bakgrunden. Du behöver inte synkronisera manuellt.')+'</p>';
+  s+='<p class="study-autosave" data-sync-state="'+(inf.waiting?'waiting':inf.status==='synced'?'synced':'checking')+'" role="status" aria-live="polite">'+esc(syncSummary(inf))+'</p>';
   s+=learnerProgressNote(u.grade);
   s+='<details class="study-advanced"><summary>Integritet och hjälp</summary><div class="card">'+
   (linked?'<p>Din redan kopplade mentor kan se dina inlämnade svar. Du kan när som helst avsluta den delningen.</p><button class="btn secondary" data-action="unlink">Avsluta mentordelning</button>':

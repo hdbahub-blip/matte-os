@@ -226,7 +226,7 @@ function bindResult(a){
 }
 
 render();
-let displayedIdentity='';
-window.addEventListener('matte-study-status',()=>{const p=signedLearner();const next=(p?.user_id||'')+':'+(p?.grade||'')+':'+String(window.MO_STUDY?.info?.()?.status||'');if(next!==displayedIdentity){displayedIdentity=next;render();}});
+let displayedIdentity=(()=>{const p=signedLearner();const status=window.MO_STUDY?.info?.()?.status||'';const gate=['workspace-blocked','workspace-changed','grade-mismatch'].includes(status)?status:'ready';return (p?.user_id||'')+':'+(p?.grade||'')+':'+gate+':'+(window.MO_STUDY?.needsAccountCheck?.()?'check':'ok');})();
+window.addEventListener('matte-study-status',()=>{const p=signedLearner();const status=window.MO_STUDY?.info?.()?.status||'';const gate=['workspace-blocked','workspace-changed','grade-mismatch'].includes(status)?status:'ready';const next=(p?.user_id||'')+':'+(p?.grade||'')+':'+gate+':'+(window.MO_STUDY?.needsAccountCheck?.()?'check':'ok');if(next!==displayedIdentity){displayedIdentity=next;render();}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();

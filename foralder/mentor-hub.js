@@ -14,7 +14,7 @@ const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const arr=x=>Array.isArray(x)?x:[];
 const fmt=t=>{if(!t)return 'Inte synkat';try{const d=new Date(t);return Number.isNaN(d.getTime())?'Okänt':d.toLocaleString('sv-SE',{dateStyle:'medium',timeStyle:'short'});}catch{return 'Okänt';}};
 const percent=(n,d)=>d?Math.round(100*n/d):0;
-const state={tab:'overview',grade:'grade8',subject:'math',book:0,wordPage:0,answerModule:'all',answerPage:0,notice:''};
+const state={tab:'overview',grade:'grade8',learnerId:null,subject:'math',book:0,wordPage:0,answerModule:'all',answerPage:0,notice:''};
 const safety=p=>p?.role==='mentor'&&!!root.MO_STUDY?.info?.()?.connected;
 function live(){
  if(!safety(root.MO_STUDY?.profile?.()))return null;
@@ -33,37 +33,38 @@ function age(last,now=Date.now()){
 function recommendation(s,events,last,now=Date.now()){
  const quality=age(last,now);
  if(quality.stale)return {state:'stale',title:'Kontrollera synken först',body:'Det senast mottagna underlaget är äldre än sju dagar eller saknas. Dra inga slutsatser om aktuell nivå innan elevens enhet har synkat.',toStudent:null};
- const relevant=arr(events).filter(e=>e&&typeof e.is_correct==='boolean');
- const errors=relevant.filter(e=>e.is_correct===false);
- if(errors.length>=2){
-  const area=SUBS[errors[0].module]||'uppgifterna';
-  return {state:'practice',title:'Fokus för nästa övning',body:'Några registrerade uppgifter i '+area+' behöver befästas. Välj ett kort pass med förklaring och ett nytt försök.',toStudent:'Du har arbetat vidare. Välj en av de svårare uppgifterna och prova att förklara hur du tänker.'};
- }
- if(s?.math?.needsSupport?.length){
-  const skill=s.math.needsSupport[0];
-  return {state:'practice',title:'Nästa steg i matematik',body:'Öva mer på '+String(skill.title||'ett påbörjat mattemoment')+' med ett exempel och sedan ett självständigt försök.',toStudent:'Fint att du övar. Prova nästa uppgift utan ledtråd och förklara varför ditt svar stämmer.'};
- }
- if(arr(s?.vocabulary?.pending).length){
-  return {state:'practice',title:'Repetera ord',body:'Ordhistoriken visar ord som ännu inte befästs. Gör en kort repetition och använd orden i egna meningar.',toStudent:'Du har byggt upp din ordträning. Repetera några ord och försök använda dem i egna meningar.'};
- }
- if(relevant.length>=3&&errors.length===0){
-  return {state:'positive',title:'Stärkt självständighet',body:'De senaste registrerade rättade svaren i detta underlag är korrekta. Fortsätt med en lite svårare uppgift.',toStudent:'Bra arbete med de uppgifter som registrerats. Testa nu ett nytt problem och berätta hur du tänker.'};
- }
- return {state:'limited',title:'Fler observationer behövs',body:'Det finns för få detaljerade, aktuella svar för en säker bedömning av utvecklingen. Fortsätt med korta pass och kontrollera synk.',toStudent:null};
+ // Draw on the same per-subject, de-duplicated evidence that the mentor sees.
+ // A self-rated oral/written exercise or five answers to one question is not a diagnosis.
+ const evidence=root.MO_LEARN_INSIGHTS?.forMentor?.(events,now);
+ const urgent=evidence?.priorities?.[0];
+ if(urgent)return {state:'practice',title:'Nästa steg · '+urgent.moduleLabel,
+  body:'Ett möjligt repetitionsbehov inom '+urgent.moduleLabel.toLowerCase()+'. '+urgent.tip+' Föreslå en NY uppgift; samma frågas återförsök räcker inte för en säker bedömning.',
+  toStudent:'Du tog dig vidare i några uppgifter. Prova gärna ett nytt exempel och visa hur du tänker.'};
+ const mathPending=arr(s?.math?.needsSupport),vocabPending=arr(s?.vocabulary?.pending);
+ if(mathPending.length&&vocabPending.length)return {state:'limited',title:'Välj ett nytt kort pass',body:'Både matte- och ordhistorik innehåller äldre repetitionsförslag utan tillräcklig jämförbarhet. Prova nya uppgifter och välj sedan efter aktuellt resultat.',toStudent:null};
+ if(mathPending.length)return {state:'practice',title:'Nästa steg i matematik',body:'Öva mer på '+String(mathPending[0].title||'ett påbörjat mattemoment')+' med ett exempel och sedan ett nytt självständigt försök.',toStudent:'Välj ett nytt exempel och förklara varför metoden fungerar.'};
+ if(vocabPending.length)return {state:'practice',title:'Repetera ord',body:'Sparad ordhistorik visar ett område att pröva med nya ord eller nya meningar.',toStudent:'Använd några ord i egna meningar och förklara varför de passar.'};
+ if(evidence?.uniqueQuestions>=3&&evidence.firstCorrect===evidence.uniqueQuestions)return {
+  state:'positive',title:'Bra resultat i flera olika uppgifter',
+  body:'Minst tre olika registrerade frågor har bedömts rätt vid första försöket. Det är ett positivt tecken men inte ett bevis för självständig eller varaktig behärskning.',
+  toStudent:'Bra jobbat med de senaste uppgifterna. Testa nu något nytt och berätta varför ditt svar stämmer.'};
+ return {state:'limited',title:'Fler observationer behövs',body:'Det finns för få detaljerade, aktuella och jämförbara rättbedömningar för att prioritera en specifik kunskapslucka. Öppna svar kan vara värdefulla även när de inte kan poängsättas automatiskt.',toStudent:null};
 }
-function summary(g,d){
+function summary(g,d,learnerId){
  try{
-  const report=d.api.reportForGrade(g)||{v:1,grade:g,sections:{}};
-  return d.model.summary(report,d.model.metaFrom(root));
+  const single=d.all.filter(l=>l.grade===g).length===1;
+  const report=d.api.reportForLearner?.(g,learnerId)||(single?d.api.reportForGrade(g):null);
+  return report?d.model.summary(report,d.model.metaFrom(root)):null;
  }catch{return null;}
 }
 function byGrade(g,d){
  const links=d.all.filter(x=>x.grade===g);
- const ids=new Set(links.map(x=>x.learner_id));
- const rows=d.rows.filter(x=>ids.has(x.learner_id));
- const events=d.attempts.filter(x=>ids.has(x.learner_id));
- const latest=rows.reduce((t,x)=>Date.parse(x.updated_at||0)>Date.parse(t||0)?x.updated_at:t,null);
- return {exists:!!links.length,rows,events,latest,summary:links.length?summary(g,d):null};
+ const selected=links.find(x=>x.learner_id===state.learnerId)||links[0]||null;
+ const learnerId=selected?.learner_id;
+ const rows=d.rows.filter(x=>learnerId&&x.learner_id===learnerId&&x.grade===g);
+ const events=d.attempts.filter(x=>learnerId&&x.learner_id===learnerId&&x.grade===g);
+ const latest=[...rows.map(x=>x.updated_at),...events.map(x=>x.received_at||x.answered_at)].filter(t=>t&&Number.isFinite(Date.parse(t))).sort((a,b)=>Date.parse(b)-Date.parse(a))[0]||null;
+ return {exists:!!selected,learnerId,learnerCount:links.length,learnerIndex:selected?links.indexOf(selected)+1:0,links,rows,events,latest,summary:selected?summary(g,d,learnerId):null};
 }
 function meter(labelText,n,total,sub,present=true){
  if(!present)return '<div class="mh-meter"><div class="mh-meter-head"><span>'+esc(labelText)+'</span><strong>Inga synkade data</strong></div><small>Aktivitet kan finnas på elevens enhet men är inte tillgänglig för denna rapport.</small></div>';
@@ -101,8 +102,12 @@ function studentOverview(g,d){
  const x=byGrade(g,d),s=x.summary;
  if(!x.exists)return '<section class="mh-paper"><h2>Ingen elev kopplad till '+label(g)+'</h2><p>Kontrollera en befintlig inbjudan eller kontokoppling.</p></section>';
  if(!s)return '<section class="mh-paper"><h2>Underlaget kunde inte sammanställas</h2><p>Kontrollera anslutningen och källorna.</p></section>';
+ const chooser=x.learnerCount>1?'<section class="mh-paper mh-learner-select"><h3>Välj kopplad elev i '+label(g)+'</h3><div class="mh-learner-options">'+x.links.map((l,i)=>'<button type="button" data-mh="learner" data-learner="'+esc(l.learner_id)+'" aria-pressed="'+(l.learner_id===x.learnerId)+'">Elev '+(i+1)+'</button>').join('')+'</div><p class="mh-muted">Varje elevs resultat visas separat även om de går i samma årskurs.</p></section>':'';
  const hint=recommendation(s,x.events,x.latest);
- return '<div class="mh-student-focus"><div><span class="mh-kicker">'+label(g)+' · levande underlag</span><h2>Det här har registrerats</h2><p>Senaste sparade data: '+fmt(x.latest)+'. Äldre eller lokalt osynkade uppgifter ingår inte.</p></div>'+
+ const evidence=root.MO_LEARN_INSIGHTS?.forMentor(x.events);
+ const moduleCounts=evidence?.modules?.length?'<div class="mo-module-counts" aria-label="Registrerade svar per ämne">'+evidence.modules.map(m=>'<div class="mo-module-item"><strong>'+esc(m.label)+'</strong><span>'+m.firstCorrect+' av '+m.uniqueQuestions+' rätt direkt · '+m.needsReview+' att följa upp</span></div>').join('')+'</div>':'';
+ const evidenceHtml=evidence?.state==='ready'?'<section class="mh-paper mo-evidence"><span class="mh-kicker">Rättbedömda svar · senaste 14 dagarna</span><h3>Första försöket jämfört med senaste</h3><div class="mo-evidence-numbers"><span><b>'+evidence.uniqueQuestions+'</b><small>Olika frågor</small></span><span><b>'+evidence.firstCorrect+'</b><small>Rätt direkt</small></span><span><b>'+evidence.lastCorrect+'</b><small>Rätt senast</small></span></div><p>'+esc(evidence.body)+'</p>'+moduleCounts+(evidence.priorities.length?'<div class="mo-evidence-focus"><h4>Förslag på fokus</h4>'+evidence.priorities.slice(0,2).map(p=>'<div class="mo-evidence-item"><strong>'+esc(p.focus)+'</strong><p>'+esc(p.tip)+'</p><small>'+p.tries+' inskickningar på samma fråga; '+p.wrong+' felaktiga försök. '+(p.lastCorrect?'Senast rätt.':'Senast fel.')+'</small>'+(p.working.length?'<details><summary>Registrerade mellanled</summary><ol>'+p.working.map(w=>'<li>'+esc(w)+'</li>').join('')+'</ol></details>':'')+'</div>').join('')+'</div>':'')+'</section>':'';
+ return chooser+'<div class="mh-student-focus"><div><span class="mh-kicker">'+label(g)+(x.learnerCount>1?' · elev '+x.learnerIndex:'')+' · levande underlag</span><h2>Det här har registrerats</h2><p>Senaste sparade data: '+fmt(x.latest)+'. Äldre eller lokalt osynkade uppgifter ingår inte.</p></div>'+
  '<button class="mh-secondary" type="button" data-mh="tab" data-tab="pupil">Se elevens innehållsspegel</button></div>'+
  '<div class="mh-metrics">'+meter('Mattemoment påbörjade',s.math.started,s.math.total,'',s.math.present)+
  meter('Texter avslutade',s.reading.done,s.reading.total,'',s.reading.present)+
@@ -111,6 +116,7 @@ function studentOverview(g,d){
  '<section class="mh-insight"><span class="mh-kicker">Pedagogiskt nästa steg · '+(hint.state==='stale'?'äldre underlag':'registrerat underlag')+'</span>'+
  '<h3>'+esc(hint.title)+'</h3><p>'+esc(hint.body)+'</p>'+
  (hint.toStudent?'<div class="mh-feedback"><strong>Feedbackutkast för eleven</strong><p>'+esc(hint.toStudent)+'</p><button class="mh-secondary" type="button" data-mh="copy-feedback">Kopiera text</button><small>Utkastet är inte skickat till eleven.</small></div>':'')+'</section>'+
+ evidenceHtml+
  activityPanel(g,s,x.latest)+
  '<div class="mh-two"><section class="mh-paper"><h3>Att följa upp</h3>'+
  (arr(s.math.needsSupport).length?'<p>'+arr(s.math.needsSupport).slice(0,3).map(v=>esc(v.title)).join(' · ')+'</p>':'<p class="mh-muted">Inga säkra individuella svagheter kan fastställas från registrerade mattemoment.</p>')+
@@ -132,6 +138,7 @@ function archived(g,d){
  '<div class="mh-answer-body">'+(a.passage_text?'<details><summary>Visa lästext</summary><p class="mh-copy">'+esc(a.passage_text)+'</p></details>':'')+
  '<h4>Fråga</h4><p class="mh-copy">'+esc(a.question_text||'Endast fråge-ID sparat: '+(a.question_id||''))+'</p>'+
  '<h4>Elevens inskickade svar</h4><p class="mh-student-answer">'+esc(value(a.answer?.value===undefined?a.answer:a.answer.value))+'</p>'+
+ (a.module==='math'&&arr(a.context?.working).some(x=>typeof x==='string'&&x.trim())?'<div class="mo-evidence-item"><h4>Elevens frivilliga mellanled</h4><ol>'+arr(a.context.working).filter(x=>typeof x==='string'&&x.trim()).slice(0,3).map(x=>'<li>'+esc(x.slice(0,140))+'</li>').join('')+'</ol><small>Dessa mellanled är självrapporterade och kan behöva granskas.</small></div>':'')+
  (a.solution_text?'<details><summary>Facit och bedömningsstöd</summary><p class="mh-copy">'+esc(a.solution_text)+'</p></details>':'<p class="mh-muted">Inget facit sparat för just denna händelse.</p>')+
  '<p class="mh-muted">'+(a.help_used?'Ledtråd registrerad':'Ingen ledtråd registrerad')+' · Bara inlämnade svar, aldrig osparade utkast</p></div></details>').join('');
  return '<section class="mh-paper"><span class="mh-kicker">Arkiv · '+label(g)+'</span><h2>Frågor, val och skrivna svar</h2>'+
@@ -190,7 +197,8 @@ if(root.document)root.document.addEventListener('click',e=>{
  const b=e.target.closest('[data-mh]');if(!b||!safety(root.MO_STUDY?.profile?.()))return;
  const a=b.dataset.mh;
  if(a==='tab'){state.tab=b.dataset.tab;state.answerPage=0;}
- if(a==='grade'){if(!GRADES.includes(b.dataset.grade))return;state.grade=b.dataset.grade;state.book=0;state.answerPage=0;state.tab='overview';}
+ if(a==='grade'){if(!GRADES.includes(b.dataset.grade))return;state.grade=b.dataset.grade;state.learnerId=null;state.book=0;state.answerPage=0;state.tab='overview';}
+ if(a==='learner'){const d=live();if(!d||!d.all.some(l=>l.grade===state.grade&&l.learner_id===b.dataset.learner))return;state.learnerId=b.dataset.learner;state.answerPage=0;state.book=0;}
  if(a==='subject'){state.subject=b.dataset.subject;state.book=0;}
  if(a==='prev')state.answerPage=Math.max(0,state.answerPage-1);
  if(a==='next')state.answerPage++;
@@ -206,5 +214,5 @@ if(root.document)root.document.addEventListener('change',e=>{
  if(target.dataset.mhFilter==='module'){state.answerModule=target.value;state.answerPage=0;redraw();}
  if(target.dataset.mhFilter==='book'){state.book=Math.max(0,Number(target.value)||0);redraw();}
 });
-return {render,recommendation,age,live,byGrade,state,reset:()=>{state.tab='overview';state.grade='grade8';state.subject='math';state.book=0;state.answerPage=0;}};
+return {render,recommendation,age,live,byGrade,state,reset:()=>{state.tab='overview';state.grade='grade8';state.learnerId=null;state.subject='math';state.book=0;state.answerPage=0;}};
 });

@@ -32,16 +32,23 @@ function combine(part,current,next){
  }
  return merged;
 }
-function reportForGrade(grade){
- if(!has(grade))return null;
- const learnerIds=new Set(state.links.filter(x=>x.grade===grade).map(x=>x.learner_id));
+function reportForLearner(grade,learnerId){
+ // Do not aggregate unrelated learners merely because they share an age group.
+ // The server applies RLS independently; this is a second, UI-level isolation guard.
+ if(!learnerId||!state.links.some(x=>x.grade===grade&&x.learner_id===learnerId))return null;
  const parts={};
- const filtered=state.rows.filter(x=>learnerIds.has(x.learner_id))
+ const filtered=state.rows.filter(x=>x.learner_id===learnerId&&x.grade===grade)
   .sort((a,b)=>Date.parse(a.updated_at)-Date.parse(b.updated_at));
  for(const r of filtered){
   if(r.payload&&NAMES[r.module])parts[r.module]=combine(r.module,parts[r.module],r.payload);
  }
  return {v:1,grade,sections:parts,createdAt:state.lastLoad?new Date(state.lastLoad).toISOString():null};
+}
+function reportForGrade(grade){
+ const links=state.links.filter(x=>x.grade===grade);
+ // Safe backwards compatibility for today's single linked learner per year.
+ // Multiple learners require an explicit learner selection by the mentor.
+ return links.length===1?reportForLearner(grade,links[0].learner_id):null;
 }
 async function load(reset=true){
  const db=S.client(),p=S.profile();
@@ -153,7 +160,7 @@ function panel(){
  const p=S.profile();
  if(p?.role!=='mentor')return '<section class="card" style="margin-top:22px"><h2>Automatisk synk</h2><p><a href="../study/">Logga in som mentor</a> för att se redan kopplade elevers uppdaterade framsteg.</p><p class="note">Din lokala föräldraöversikt fungerar fortfarande utan inloggning.</p></section>';
  const counts=state.links.map(l=>school(l.grade)).join(' · ');
- return '<section class="card" id="cloud-mentor" style="margin-top:22px"><div class="card-head"><div><h2>Molnöversikt · synkar automatiskt</h2><p>Senast uppdaterad: '+escape(state.lastLoad?stamp(state.lastLoad):'Väntar på elevdata')+' · '+escape(counts||'Inga kopplade elevkonton')+'</p></div></div>'+
+ return '<section class="card" id="cloud-mentor" style="margin-top:22px"><div class="card-head"><div><h2>Molnöversikt · synkar automatiskt</h2><p>Senast kontrollerad: '+escape(state.lastLoad?stamp(state.lastLoad):'Väntar på elevdata')+' · '+escape(counts||'Inga kopplade elevkonton')+'</p></div></div>'+
   (state.error?'<p class="notice error">'+escape(state.error)+'</p>':'')+
   '<p>Studiehistoriken visar de faktiska, inlämnade svaren – även hur eleven valde eller vad hon skrev. Ny information hämtas automatiskt när en elev skickar in sina svar och genom en regelbunden reservkontroll.</p>'+
   '<div class="actions"><a class="btn secondary" href="../studera/">Studera tillsammans</a></div>'+
@@ -182,5 +189,5 @@ document.addEventListener('change',e=>{
 root.addEventListener('matte-study-status',start);
 root.addEventListener('focus',()=>{if(S.profile()?.role==='mentor')load().catch(()=>{});});
 if(root.document?.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
-root.MO_STUDY_PARENT={has,reportForGrade,panel,load,start,info:()=>({...state})};
+root.MO_STUDY_PARENT={has,reportForGrade,reportForLearner,panel,load,start,info:()=>({...state})};
 })(window);

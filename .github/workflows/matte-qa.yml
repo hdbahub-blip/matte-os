@@ -4,6 +4,7 @@ on:
   pull_request:
   push:
     branches:
+      - main
       - fix/saamiya-tal-book-first-20261028
       - feature/burgundy-posters-20261028
       - feature/grade8-navy-burgundy-posters-20261028
@@ -41,6 +42,9 @@ jobs:
           node tests/speaking-lab-qa.js
           node tests/speaking-wordboost-qa.js
           node tests/platform-ux-qa.js
+          node tests/omnisurface-coverage-qa.js
+          node tests/omnisurface-asset-qa.js
+          node tests/wayfind-route-qa.js
           node --check tests/platform-ux-e2e.js
           node --check tillsammans/english-context.js
           node --check tests/speaking-lab-e2e.js
@@ -102,7 +106,12 @@ jobs:
           node tests/color-system-qa.js
           node tests/parent-model-qa.js
           node tests/mentor-hub-qa.js
+          node tests/mentor-isolation-qa.js
           node tests/learner-feedback-qa.js
+          node tests/learning-insights-qa.js
+          node --check js/learning-insights.js
+          node --check js/step-coach.js
+          node --check js/targeted-practice.js
           node --check study/learner-feedback.js
           node --check foralder/mentor-hub.js
           node --check study/cloud.js
@@ -147,6 +156,9 @@ jobs:
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/matte-server.log 2>&1 &
           sleep 2
+          node tests/learner-first-e2e.js http://127.0.0.1:8765/
+          node tests/cross-subject-home-e2e.js http://127.0.0.1:8765/
+          node tests/sync-status-e2e.js http://127.0.0.1:8765/
           node tests/book-first-e2e.js http://127.0.0.1:8765/ test-screenshots
           node tests/posters-e2e.js http://127.0.0.1:8765/ test-screenshots
           node tests/paper-lessons-e2e.js http://127.0.0.1:8765/ test-screenshots

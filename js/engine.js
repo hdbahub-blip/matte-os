@@ -118,18 +118,23 @@
     { k: 3, label: 'Klarar själv', short: 'Själv' },
     { k: 4, label: 'Säker', short: 'Säker' }
   ];
-  const independent = a => a.first && !a.h && !a.sol;
+  const independent = a => a.ok === true && a.first === true && !a.h && !a.sol;
   function level(pid, sid) {
-    const A = prof(pid).attempts.filter(a => a.s === sid);
+    const A = prof(pid).attempts.filter(a => a.s === sid).sort((a,b)=>(a.t||0)-(b.t||0));
     if (!A.length) return 0;
-    const ind = A.filter(a => a.m !== 'guided' && a.m !== 'v4' && independent(a));
-    const solo = A.filter(a => a.m !== 'guided' && a.m !== 'v4');
-    const last3 = solo.slice(-3);
-    const mixed = ind.some(a => a.m === 'train' || a.m === 'test');
-    if (ind.length >= 4 && last3.length === 3 && last3.every(independent) && mixed) return 4;
-    const recent = solo.slice(-4);
-    if (ind.length >= 2 && recent.filter(independent).length / recent.length >= 0.5) return 3;
-    if (A.some(a => a.ok || a.first)) return 2;
+    // The FIRST exposure to each authored question is the only first-try mastery evidence.
+    // Replaying the same answer cannot manufacture "Klarar själv" or "Säker".
+    const seen=new Set(),firstByQuestion=[];
+    for(const a of A)if(typeof a.x==='string'&&a.x&&!seen.has(a.x)){seen.add(a.x);firstByQuestion.push(a);}
+    const ind=firstByQuestion.filter(a=>a.m!=='guided'&&a.m!=='v4'&&independent(a));
+    const solo=A.filter(a=>a.m!=='guided'&&a.m!=='v4');
+    const last3=solo.slice(-3),recent=solo.slice(-4);
+    const mixed=ind.some(a=>a.m==='train'||a.m==='test');
+    const validTimes=ind.map(a=>Number(a.t)||0).filter(t=>t>0);
+    const spaced=validTimes.length>=2&&Math.max(...validTimes)-Math.min(...validTimes)>=20*60*60*1000;
+    if(ind.length>=4&&spaced&&mixed&&last3.length===3&&last3.every(independent))return 4;
+    if(ind.length>=2&&recent.length&&recent.filter(independent).length/recent.length>=0.5)return 3;
+    if(A.some(a=>a.ok))return 2;
     return 1;
   }
   const levelInfo = k => LEVELS[k];
