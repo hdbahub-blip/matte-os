@@ -386,8 +386,9 @@ function boostCard() {
     }
     const checkBtn = ex.done ? '' : `<button type="submit" class="btn block" style="margin-top:12px">${test ? 'Svara' : 'Kontrollera'}</button>`;
     // The full-speed path remains ONE answer field. Working steps are optional and collapsed.
-    const supportsWorking = !test && /^f8-(expressions|equations)$/.test(ex.sid) && type !== 'choice';
-    const workUI = supportsWorking ? `<details class="mo-work" ${ex.workOpen ? 'open' : ''}><summary>Visa hur du räknar (valfritt)</summary><div class="mo-work-fields"><label for="mo-work-1">Mellanled 1<input id="mo-work-1" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="140" placeholder="Exempel: 2x + 6 = 16" value="${esc(ex.work?.[0] || '')}" ${ex.done ? 'disabled' : ''}></label><label for="mo-work-2">Mellanled 2<input id="mo-work-2" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="140" placeholder="Exempel: 2x = 10" value="${esc(ex.work?.[1] || '')}" ${ex.done ? 'disabled' : ''}></label><p>Du kan hoppa över båda. Om du visar stegen kan vi kontrollera en del vanliga algebraomskrivningar.</p></div></details>` : '';
+    const supportsWorking = !test && type !== 'choice';
+    const algebraCoach = /^f8-(expressions|equations)$/.test(ex.sid);
+    const workUI = supportsWorking ? `<details class="mo-work" ${ex.workOpen ? 'open' : ''}><summary>Visa hur du räknar (valfritt)</summary><div class="mo-work-fields"><label for="mo-work-1">Mellanled 1<input id="mo-work-1" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="140" placeholder="Exempel: 2x + 6 = 16" value="${esc(ex.work?.[0] || '')}" ${ex.done ? 'disabled' : ''}></label><label for="mo-work-2">Mellanled 2<input id="mo-work-2" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="140" placeholder="Exempel: 2x = 10" value="${esc(ex.work?.[1] || '')}" ${ex.done ? 'disabled' : ''}></label><p>Du kan hoppa över båda. ${algebraCoach ? 'Vissa vanliga algebraomskrivningar kan kontrolleras automatiskt.' : 'Dina mellanled bedöms inte automatiskt.'} Med elevsynk skickas anteckningar tillsammans med svaret och kan läsas av din kopplade mentor.</p></div></details>` : '';
     const workFeedback = !test && ex.workReview?.message && ['wrong','correct'].includes(ex.status) ? `<div class="mo-step-result" role="status">${esc(ex.workReview.message)}</div>` : '';
     return `<section class="exercise" aria-label="Uppgift">
       ${label ? `<p class="eyebrow mut">${esc(label)}</p>` : ''}
@@ -422,7 +423,11 @@ function boostCard() {
     // Keep typed working on failed attempts and include it only in an authorized math event.
     const w1 = document.getElementById('mo-work-1'), w2 = document.getElementById('mo-work-2');
     if (w1 || w2) { ex.work = [w1?.value || '', w2?.value || ''].map(s=>s.slice(0,140)); ex.workOpen = ex.work.some(s=>s.trim()); }
-    ex.workReview = window.MO_STEP_COACH?.inspect(x.q,ex.work)||null;
+    ex.workReview = ex.mode!=='test'&&ex.work?.some(s=>s.trim())
+      ? (/^f8-(expressions|equations)$/.test(ex.sid)
+        ? window.MO_STEP_COACH?.inspect(x.q,ex.work)||{status:'unknown',message:'Mellanleden kunde inte kontrolleras automatiskt.'}
+        : {status:'unknown',message:'Mellanleden är dina egna anteckningar och bedöms inte automatiskt.'})
+      : null;
     const r = M.check(x, raw);
     if (r.status === 'empty' || r.status === 'invalid') { ex.status = r.status; ex.msg = r.msg; return; }
     window.MO_STUDY?.capture({grade:pid(),module:'math',question_id:ex.sid+':'+ex.key,
