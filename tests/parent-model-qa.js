@@ -85,8 +85,8 @@ ok(file('prov/js/app.js').includes('Dela resultatrapport'),'exam can enter repor
 ok(file('foralder/style.css').includes('Marble green')&&file('foralder/style.css').includes('html[data-mode="dark"]'),'marble green both modes');
 ok(file('lara/index.html').includes('name="matte-larande-build" content="5.0.5-english"'),'Learning public metadata matches current study-room release');
 
-ok(file('foralder/model.js')===file('lara/study-model.js'),
-  'language and mentor use identical grade-safe summary model');
+ok(file('foralder/model.js')===file('lara/study-model.js')&&file('foralder/model.js')===file('prov/js/study-model.js'),
+  'language, exams and mentor use identical grade-safe summary model');
 const openReading=MODEL.compactModule('reading',{profiles:{grade8:{tasks:{
   'en:synthetic:open':{at:now,n:2,self:2},
   'en:synthetic:graded':{at:now,n:2,ok:false,lastOk:false}
