@@ -922,11 +922,11 @@ function boostCard() {
     let reloaded = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (reloaded) return;
-      const busy = /^#\/(l|run|prov)(\/|$)/.test(location.hash + '/') || /^#\/tabell\/(practice|mixed|duel\/play)(\/|$)/.test(location.hash + '/') || /^#\/cup(\/|$)/.test(location.hash + '/');
+      const busy = /^#\/(l|run|prov|micro)(\/|$)/.test(location.hash + '/') || /^#\/tabell\/(practice|mixed|duel\/play)(\/|$)/.test(location.hash + '/') || /^#\/cup(\/|$)/.test(location.hash + '/');
       if (busy) { window.__moPendingReload = true; return; }
       reloaded = true; location.reload();
     });
-    window.addEventListener('hashchange', () => { if (window.__moPendingReload && !(/^#\/(l|run|prov)(\/|$)/.test(location.hash + '/') || /^#\/tabell\/run(\/|$)/.test(location.hash + '/') || /^#\/cup(\/|$)/.test(location.hash + '/'))) { window.__moPendingReload = false; location.reload(); } });
+    window.addEventListener('hashchange', () => { if (window.__moPendingReload && !(/^#\/(l|run|prov|micro)(\/|$)/.test(location.hash + '/') || /^#\/tabell\/run(\/|$)/.test(location.hash + '/') || /^#\/cup(\/|$)/.test(location.hash + '/'))) { window.__moPendingReload = false; location.reload(); } });
   }
   window.__MO_UI = UI; // för automatiska tester
 })();
