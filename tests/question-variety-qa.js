@@ -14,12 +14,13 @@ ok(G.ids.length===63&&new Set(G.ids).size===63,'63 distinct supported skills');
 for(const [grade,skills] of Object.entries(grades)){
  for(const s of skills){
   ok(G.supports(s.id),grade+' '+s.id+' supports questions');
-  const unique=new Set();
+  const unique=new Set(),firstHundred=new Set();
   for(let i=0;i<145;i++){
    const x=G.make(s.id,i);
    ok(x&&x.skillId===s.id&&x.key==='v'+i&&x.q?.length>10,s.id+' '+i+' valid variant');
    ok(x.lv&&Array.isArray(x.sol)&&x.sol.length>=2,s.id+' '+i+' level and pedagogy');
    unique.add(x.q);
+   if(i<100)firstHundred.add(x.q);
    const answer=solution(x);
    const result=M.check(x,answer);
    ok(result.ok,s.id+' v'+i+' expected '+JSON.stringify(answer)+' => '+JSON.stringify(result));
@@ -32,6 +33,7 @@ for(const [grade,skills] of Object.entries(grades)){
    }
    if(x.type==='sci')ok(x.a[0]>=1&&x.a[0]<10,s.id+' canonical scientific format');
   }
+  ok(firstHundred.size===100,s.id+' exactly 100 unique question texts in the first 100 variants; got '+firstHundred.size);
   ok(unique.size>=100,s.id+' >=100 genuinely distinct question wordings among first 145; got '+unique.size);
   ok(!G.make(s.id,-1).q.includes('undefined'),s.id+' safe invalid index');
  }
