@@ -21,7 +21,7 @@ ok(readingFirst.title.includes('Läsförståelse'),'recent reading difficulty re
 const css=read('foralder/mentor-hub.css'),html=read('foralder/index.html'),app=read('foralder/app.js'),cloud=read('foralder/cloud-parent.js');
 ok(css.includes('prefers-reduced-motion')&&css.includes(':focus-visible'),'accessibility CSS present');
 ok(html.includes('mentor-hub.js?v=1.1.0-feedback-candidate')&&html.includes('learning-insights.js?v=0.1.0')&&html.includes('mentor-hub.css?v=1.0.0'),'one mentor view mounted');
-ok(html.includes('../study/cloud.js?v=1.2.3-home-login'),'canonical authenticated cloud client');
+ok(html.includes('../study/cloud.js?v=1.2.6-question-replay'),'canonical authenticated cloud client');
 ok(app.includes("if(verifiedMentor())")&&app.includes('window.MO_MENTOR_HUB?.render?.()'),'verified mentor bypasses legacy PIN only');
 ok(cloud.includes('if(!realtime)subscribe()')&&cloud.includes('study_snapshots'),'authorized real-time listener connected');
 ok(cloud.includes("typeof db.channel!=='function'")&&cloud.includes('realtime=null;'),'mentor view remains readable when optional Realtime is unavailable');
