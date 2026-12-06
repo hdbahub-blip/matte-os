@@ -8,7 +8,7 @@ const hints=vm.runInNewContext('({' + match[1] + '})',{}, {timeout:1000});
 const skills=new Set();
 for (const path of ['js/content8.js','js/content9.js'])
   for(const m of fs.readFileSync(path,'utf8').matchAll(/\bid:\s*'((?:f8|s9)-[^']+)'/g)) skills.add(m[1]);
-assert.equal(skills.size,63,'Expected all 63 original curriculum items');
+assert.equal(skills.size,63,'Expected all 63 authored items, including archived material');
 let n=0;
 for (const [sid,hint] of Object.entries(hints)) {
   assert(skills.has(sid),'Unknown skill in hint override: '+sid);n++;

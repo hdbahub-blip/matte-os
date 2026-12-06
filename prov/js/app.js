@@ -7,7 +7,7 @@ const APPEARANCE_KEY='matteos.appearance.v1';
 const app=document.getElementById('app');
 const M=window.MOMath, V=window.MOExamVisuals, C=window.MO_CORE, PC=window.MOProvCore;
 let store=loadStore();
-let run=loadActive();
+let run=loadActive(), scopeChanged=false;
 const entryParams=new URLSearchParams(location.search);
 const entryGrade=entryParams.get('g');
 const entryChapter=entryParams.get('ch');
@@ -61,6 +61,10 @@ function render(){
   if(run&&(run.accountId!==pupil.user_id||run.grade!==pupil.grade))quarantineActive();
   if(store.grade!==pupil.grade){store.grade=pupil.grade;try{saveStore()}catch(e){app.innerHTML='<main class="wrap" role="alert"><h1>Provet kunde inte öppnas säkert</h1><p>Kontrollera ditt konto och försök igen.</p><a href="../study/">Mitt konto</a></main>';return;}}
  }else if(run?.accountId)quarantineActive();
+ if(run?.grade==='grade8'&&run.items.some(q=>window.MO_CONTENT8?.retiredIds?.includes(q.sid))){
+  quarantineActive();
+  scopeChanged=true;
+ }
  setTheme();
  if(!store.grade){app.innerHTML=shell(renderGradePick());bindHome();return}
  if(run){app.innerHTML=shell(run.review?renderReview():renderQuestion(),true);run.review?bindReview():bindQuestion();return}
@@ -86,6 +90,7 @@ function renderHome(){
  const dc=countFor(ch.id,'diagnos'),pc=countFor(ch.id,'prov');
  return `
  <section class="home-head"><div class="kicker">ÅK ${p.label.replace(/\D/g,'')} · VECKA ${week}</div><h1>Testa utan hjälp.</h1><p>Matte OS används för att lära och träna. Här mäter ni vad som går att lösa självständigt.</p></section>
+ ${scopeChanged ? '<p role="status">Algebrainnehållet har uppdaterats. Starta en ny diagnos eller ett nytt prov för att få rätt frågor. Tidigare inlämnade resultat finns kvar.</p>' : ''}
  <section class="exam-card">
    <div class="recommended"><div><div class="kicker">${ch.id===entryChapter?'VALT FRÅN MATTE OS':'REKOMMENDERAT NU'}</div><h2>${esc(ch.name)}</h2><p>Enligt planeringen kommer kapitelprovet vecka ${ch.examWeek}.</p></div><div class="week-chip">v${ch.examWeek}</div></div>
    <div class="rules"><span>Ingen formelsamling</span><span>Inga ledtrådar</span><span>Rättning efter inlämning</span></div>
@@ -99,6 +104,7 @@ function renderHome(){
  <footer>Ingen provtid har lagts in eftersom skolans faktiska provtid inte är verifierad.<br><a href="../">Tillbaka till Matte OS</a> · <a href="../foralder/#/dela/${store.grade}">Dela resultatrapport</a></footer>`;
 }
 function begin(mode,ch){
+ scopeChanged=false;
  store.attemptNo=(store.attemptNo||0)+1;saveStore();
  run={mode,grade:store.grade,accountId:signedLearner()?.user_id||null,chapter:ch,chapterName:chapter(ch).name,items:PC.selectRun(skills(),ch,mode,store.attemptNo),index:0,answers:{},flags:{},review:false,startedAt:Date.now()};
  saveActive();render();

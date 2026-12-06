@@ -1,5 +1,6 @@
 /* Matte OS — källa→moment-täckning mot skolans ORIGINALPLANER (Google Drive: "HT-26- år 9.docx", "HT-2026 - a_k-8 Terminsplanering.pdf").
    Varje rad: [årskurs, vecka, originalpunkt, [skill-id | 'ENGINE:train' | 'ENGINE:test'], status, not]
+   Åk 8 algebra: owner scope excludes formulas, conjugates and algebraic factoring.
    Status: COMPLETE | PARTIAL | MISSING. QA verifierar att varje skill-id finns och att vecka ∈ skill.w eller planen. */
 'use strict';
 const C = 'COMPLETE', P = 'PARTIAL', M = 'MISSING';
@@ -87,9 +88,7 @@ module.exports = [
   [8, 48, 'Problemlösning med ekvationer', ['f8-equation-problems'], C],
   [8, 49, 'Diagnos', [T], P, 'Se Åk 9 v37.'],
   [8, 49, 'Mer om uttryck, ekvationslösning, parenteser', ['f8-expressions', 'f8-equations-more'], C],
-  [8, 49, 'Mer problemlösning', ['f8-equation-problems', 'f8-formulas'], C],
-  [8, 49, 'Konjugatregeln', ['f8-conjugate'], C],
-  [8, 50, 'Faktorisera', ['f8-factor'], C],
+  [8, 49, 'Mer problemlösning', ['f8-equation-problems'], C],
   [8, 50, 'PROV Algebra', [X], C],
   [8, 51, 'Repetition', [T], C],
   // ---------- ÅK 8 centralt innehåll / förmågeexempel ----------
@@ -98,5 +97,5 @@ module.exports = [
   [8, 0, 'Primtal (förmågeexempel)', ['f8-primes'], C],
   [8, 0, 'Räkneordning 35 − 2(8+3) (förmågeexempel)', ['f8-order'], C],
   [8, 0, 'Äpplen/glass/mjölk – avrunda som i affären', ['f8-order'], C],
-  [8, 0, 'Formler och variabler', ['f8-formulas'], C],
+  [8, 0, 'Variabler (förmågeexempel)', ['f8-expressions'], C],
 ];
