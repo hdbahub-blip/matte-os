@@ -204,7 +204,7 @@ function boostCard() {
       ${percent ? '<p class="mut">Börja med en genomgång. Se ett räkneexempel, prova med stöd och testa sedan själv. Kan du redan metoden kan du gå direkt till träningen.</p><h2>Välj vad du vill lära dig</h2>' : ''}
       <p class="mut small">${st.solo} av ${st.total} moment klarar du själv.</p>
       <div class="card">${sk.map((s, i) => `<div class="skrow"><div class="tt"><b>${percent ? (i + 1) + '. ' : ''}${esc(s.title)}</b><small>${percent ? esc(s.sub) : 'v. ' + s.w.join(', ')} · ${lvl(s.id)}</small></div>
-        <button class="btn sm ${percent ? 'soft' : 'ghost'}" aria-label="Genomgång: ${esc(s.title)}" data-a="nav" data-h="#/l/${s.id}/0">Lär</button>
+        <button class="btn sm ${percent ? 'soft' : 'ghost'}" aria-label="Genomgång: ${esc(s.title)}" data-a="nav" data-h="#/l/${s.id}/0">${percent ? 'Lär dig' : 'Lär'}</button>
         <button class="btn sm ${percent ? 'ghost' : 'soft'}" aria-label="Träna: ${esc(s.title)}" data-a="startTrain" data-sid="${s.id}">Träna</button></div>`).join('')}</div>
       <div class="actions"><button class="btn ${percent ? 'ghost' : ''}" data-a="startTrain" data-ch="${chId}">Blandträna kapitlet</button><button class="btn ghost" data-a="startTest" data-ch="${chId}">Till provsidan</button></div>`, 'trana');
   }
@@ -286,7 +286,7 @@ function boostCard() {
        <button class="tap" data-a="startTest" data-ch="${rec.chapter}"><div><div class="t">Öppna Matte Prov · ${esc(chName(rec.chapter))}</div><div class="s">Inga ledtrådar, ingen metod angiven. Analys efteråt.</div></div><span class="chev">${I.chev}</span></button>
       ${rests.map(r => `<button class="tap" data-a="nav" data-h="#/rest/${r.id}"><div><div class="t">${esc(r.title)}</div><div class="s">${r.date ? 'datum ' + esc(r.date) : 'Lägg till provdatum (valfritt)'}</div></div><span class="chev">${I.chev}</span></button>`).join('')}
       <details class="fold"><summary>Välj ett annat område</summary><div class="in">
-        ${pr.chapters.map(c => `<p class="eyebrow mut" style="margin-top:10px">${esc(c.name)}</p>${E.chapterSkills(p, c.id).map(s => `<div class="skrow"><div class="tt"><b>${esc(s.title)}</b><small>${lvl(s.id)}</small></div><button class="btn sm ghost" data-a="nav" data-h="#/l/${s.id}/0" aria-label="Genomgång: ${esc(s.title)}">Lär</button><button class="btn sm soft" data-a="startTrain" data-sid="${s.id}">Träna</button></div>`).join('')}
+        ${pr.chapters.map(c => `<p class="eyebrow mut" style="margin-top:10px">${esc(c.name)}</p>${E.chapterSkills(p, c.id).map(s => `<div class="skrow"><div class="tt"><b>${esc(s.title)}</b><small>${lvl(s.id)}</small></div><button class="btn sm ${c.id === 's9-procent' ? 'soft' : 'ghost'}" data-a="nav" data-h="#/l/${s.id}/0" aria-label="Genomgång: ${esc(s.title)}">${c.id === 's9-procent' ? 'Lär dig' : 'Lär'}</button><button class="btn sm ${c.id === 's9-procent' ? 'ghost' : 'soft'}" data-a="startTrain" data-sid="${s.id}">Träna</button></div>`).join('')}
           <div class="actions" style="margin-top:6px"><button class="btn sm ghost" data-a="startTrain" data-ch="${c.id}">Blanda ${esc(c.name.toLowerCase())}</button><button class="btn sm ghost" data-a="startTest" data-ch="${c.id}">Till provsidan</button></div>`).join('')}
       </div></details>`, 'trana');
   }
