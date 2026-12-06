@@ -18,6 +18,9 @@
     SKILLS[s.id] = s;
   });
   const skillsOf = pid => byProfile[pid] || [];
+  const retired8 = new Set(S8.retiredIds || []);
+  // Past work remains in storage and exports; retired skills are not choices.
+  const knownForHistory = (pid, id) => SKILLS[id]?.profile === pid || (pid === 'grade8' && retired8.has(id));
   const chapterSkills = (pid, chId) => skillsOf(pid).filter(s => s.ch === chId);
   const item = (sid, key) => { const s = SKILLS[sid]; if (!s) return null;
     if(/^v(0|[1-9]\d{0,6})$/.test(String(key)))return VAR?.make?.(sid,Number(String(key).slice(1)))||null;
@@ -49,11 +52,11 @@
       const p = (st.profiles && st.profiles[pid]) || {};
       out.profiles[pid] = {
         name: typeof p.name === 'string' ? p.name.slice(0, 30) : '',
-        attempts: Array.isArray(p.attempts) ? p.attempts.filter(a => a && SKILLS[a.s]).slice(-3000) : [],
+        attempts: Array.isArray(p.attempts) ? p.attempts.filter(a => a && (SKILLS[a.s] || (pid === 'grade8' && retired8.has(a.s)))).slice(-3000) : [],
         lessons: p.lessons && typeof p.lessons === 'object' ? p.lessons : {},
         rests: p.rests && typeof p.rests === 'object' ? p.rests : {},
         tests: Array.isArray(p.tests) ? p.tests.slice(-50) : [],
-        practiceNext: Object.fromEntries(Object.entries(p.practiceNext||{}).filter(([id,v])=>!!SKILLS[id]&&SKILLS[id].profile===pid&&Number.isSafeInteger(v)&&v>=0&&v<=1000000).slice(0,100)),
+        practiceNext: Object.fromEntries(Object.entries(p.practiceNext||{}).filter(([id,v])=>knownForHistory(pid, id)&&Number.isSafeInteger(v)&&v>=0&&v<=1000000).slice(0,100)),
         tables: p.tables && typeof p.tables === 'object'
           ? { v: 1, facts: p.tables.facts && typeof p.tables.facts === 'object' ? p.tables.facts : {}, sessions: Array.isArray(p.tables.sessions) ? p.tables.sessions.slice(-120) : [] }
           : blankTables()
@@ -100,7 +103,7 @@
             const old = g.result; let n = 0;
             if (old && old.profiles) for (const pid of ['grade9', 'grade8']) {
               const op = old.profiles[pid]; if (!op || !Array.isArray(op.attempts)) continue;
-              for (const a of op.attempts) if (SKILLS[a.skillId]) { prof(pid).attempts.push({ s: a.skillId, x: 'v4', ok: !!a.correct, h: a.hintsUsed || 0, m: 'v4', t: Date.parse(a.ts) || Date.now() }); n++; }
+              for (const a of op.attempts) if (SKILLS[a.skillId] || (pid === 'grade8' && retired8.has(a.skillId))) { prof(pid).attempts.push({ s: a.skillId, x: 'v4', ok: !!a.correct, h: a.hintsUsed || 0, m: 'v4', t: Date.parse(a.ts) || Date.now() }); n++; }
             }
             if (old && old.activeProfile && !load().active && ['grade9', 'grade8'].includes(old.activeProfile)) load().active = old.activeProfile;
             load().migratedV4 = true; save(); db.close(); resolve(n);
@@ -224,7 +227,7 @@
   }
   function trainingSet(pid, opts) {
     const n=Math.max(1,Math.min(30,Number(opts?.n)||5));
-    let pool=opts?.skill?[SKILLS[opts.skill]].filter(Boolean):chapterSkills(pid,opts?.chapter);
+    let pool=opts?.skill?[SKILLS[opts.skill]].filter(s=>s?.profile===pid):chapterSkills(pid,opts?.chapter);
     const {week,phase}=schoolWeek();
     if(!opts?.skill&&phase==='term'){const taught=pool.filter(s=>s.w[0]<=week);if(taught.length>=2)pool=taught;}
     // Weak/due skills take priority. Within each one choose a fresh, mathematically
@@ -251,7 +254,7 @@
   function soloFresh(pid,sid) {
     const keys=variantDraw(pid,sid,3);
     if(keys.length===3){save();return keys.map(x=>item(x.s,x.key));}
-    return soloSet(SKILLS[sid]);
+    return SKILLS[sid]?.profile === pid ? soloSet(SKILLS[sid]) : [];
   }
   function testSet(pid, chId, n) {
     const sk = chapterSkills(pid, chId);

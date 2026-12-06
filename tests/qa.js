@@ -189,3 +189,5 @@ console.log(`Kontroller: ${checks}`);
 console.log(`Diagramtyper som används: ${used.size}`);
 if (fails.length) { console.log(`\nFEL (${fails.length}):`); fails.forEach(f => console.log(' ✗ ' + f)); process.exit(1); }
 console.log('\nALLA KONTROLLER GODKÄNDA ✓');
+
+require('./grade-syllabus-qa.js');

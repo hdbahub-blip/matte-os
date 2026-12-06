@@ -7,8 +7,8 @@ const store = {}; const ctx = { localStorage: { getItem: k => store[k] ?? null, 
 ctx.window = ctx; ctx.globalThis = ctx;
 vm.runInNewContext(read('js/knep.js'), ctx, { timeout: 2000 });
 const K = ctx.MOKnep, X = K._test;
-const ids = new Set([...read('js/content8.js').matchAll(/\bid:\s*'((?:f8|s9)-[^']+)'\s*,\s*ch:/g), ...read('js/content9.js').matchAll(/\bid:\s*'((?:f8|s9)-[^']+)'\s*,\s*ch:/g)].map(x => x[1]));
-ok(ids.size === 63, '63 curriculum skills');
+const ids = new Set([...require('../js/content8.js'), ...require('../js/content9.js')].map(x => x.id));
+ok(ids.size === 60, '60 active curriculum skills');
 ok(K.KNEP.length >= 8, 'At least eight memory anchors');
 const seen = new Set(), skillOwner = {};
 for (const k of K.KNEP) {
