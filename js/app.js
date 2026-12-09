@@ -195,11 +195,12 @@ function boostCard() {
   </section>`;
 }
 /* ================= KAPITELKARTA ================= */
-  function skillRow(p,s,index=null) {
-    const ready=E.readyToTrain(p,s.id);
-    return `<div class="skrow"><div class="tt"><b>${index==null?'':(index+1)+'. '}${esc(s.title)}</b><small>${esc(s.sub)} · ${lvl(s.id)}</small></div>
-      <button class="btn sm soft" aria-label="Lär dig: ${esc(s.title)}" data-a="nav" data-h="#/l/${s.id}/0">Lär dig</button>
-      ${ready?`<button class="btn sm ghost" aria-label="Träna: ${esc(s.title)}" data-a="startTrain" data-sid="${s.id}">Träna</button>`:''}</div>`;
+  function skillRow(s) {
+    return `<div class="skrow math-lesson-row"><div class="tt"><b>${esc(s.title)}</b><small>${esc(s.sub)} · ${lvl(s.id)}</small></div>
+      <div class="math-lesson-actions">
+        <button class="btn sm learn-action" aria-label="Lär dig: ${esc(s.title)}" data-a="nav" data-h="#/l/${s.id}/0">Lär dig</button>
+        <button class="btn sm ghost train-action" aria-label="Träna: ${esc(s.title)}" data-a="startTrain" data-sid="${s.id}" data-skip-intro="1">Träna</button>
+      </div></div>`;
   }
   function viewChapter(chId) {
     const p = pid(), st = E.chapterStats(p, chId), sk = E.chapterSkills(p, chId);
@@ -207,9 +208,9 @@ function boostCard() {
     const ready=sk.some(s=>E.readyToTrain(p,s.id));
     return shell(`<button class="btn text" data-a="nav" data-h="#/trana">${I.back.replace('<svg', '<svg width="18" height="18"')} Till matte</button>
       <p class="eyebrow">Kapitel · ${esc(P().label)}</p><h1>${esc(chName(chId))}</h1>
-      <p class="mut">Lär dig först med ett räkneexempel. Prova med stöd och testa sedan själv.</p><h2>Välj vad du vill lära dig</h2>
+      <p class="mut">Börja med Lär dig: se ett exempel och prova med stöd. Kan du redan metoden kan du välja Träna direkt.</p><h2>Välj vad du vill lära dig</h2>
       <p class="mut small">${st.solo} av ${st.total} moment klarar du själv.</p>
-      <div class="card">${sk.map((s,i)=>skillRow(p,s,i)).join('')}</div>
+      <div class="card">${sk.map(s=>skillRow(s)).join('')}</div>
       <div class="actions">${ready?`<button class="btn ghost" data-a="startTrain" data-ch="${chId}">Blandträna det du gått igenom</button>`:''}<button class="btn ghost" data-a="startTest" data-ch="${chId}">Till provsidan</button></div>`, 'trana');
   }
 
@@ -236,7 +237,7 @@ function boostCard() {
       + '<div class="fsec"><div class="k">Vanligt misstag</div>'+R(f.trap)+'</div>'
       + (opts.noVis ? '' : '<div class="fsec">'+visHTML(s.cvis)+'</div>')+'</div></details>';
     return (d ? '<p class="paper-lead">'+esc(d[0])+'</p>'+paperSteps(s) : '<div class="fsec">'+R(s.idea)+'</div>') + deep
-      + (opts.noLink ? '' : '<div class="paper-action"><button class="btn sm soft" data-a="nav" data-h="#/l/'+s.id+'/0">Förstå från början</button>'+(E.readyToTrain(pid(),s.id)?'<button class="btn sm ghost" data-a="startTrain" data-sid="'+s.id+'">Öva 5 frågor</button>':'')+'</div>');
+      + (opts.noLink ? '' : '<div class="paper-action"><button class="btn sm soft" data-a="nav" data-h="#/l/'+s.id+'/0">Lär dig</button><button class="btn sm ghost" data-a="startTrain" data-sid="'+s.id+'" data-skip-intro="1">Träna</button></div>');
   }
   function formulaCard(s) {
     const open = UI.fopen.has(s.id), d = SIMPLE && SIMPLE.DATA[s.id];
@@ -278,7 +279,7 @@ function boostCard() {
     const chapterReady=E.chapterSkills(p,rec.chapter).some(s=>E.readyToTrain(p,s.id));
     return shell(`<p class="eyebrow">Träna · ${esc(pr.label)}</p><h1>Rekommenderat nu</h1>
       <div class="card hero"><div class="hero-body">
-        <p class="eyebrow mut">${esc(chName(rec.chapter))} · 5 frågor · ca 8 min</p>
+        <p class="eyebrow mut">${esc(chName(rec.chapter))} · Genomgång och träning</p>
         <h2>${percent ? 'Förstå procent först' : 'Lär dig först, träna sedan'}</h2>
         <p class="mut small">${esc(weak.join(' · '))}</p>
         ${segBar(st.levels)}
@@ -287,11 +288,11 @@ function boostCard() {
         ${chapterReady?`<button class="btn ghost block" data-a="startTrain" data-ch="${rec.chapter}">Träna det du gått igenom</button>`:''}
       </div></div>
       ${p === 'grade9' && !percent ? '<div class="actions">'+percentAction+'</div>' : ''}
-      <section class="calm-multiply"><h2>Multiplikation</h2><p class="mut small">Börja med en tabell. Spela när du känner dig redo.</p><a class="btn block" href="#/tabell/selftest">Testa flera tabeller själv</a><a class="btn ghost block" href="#/tabell/home">Lär en tabell</a><a class="btn ghost block" href="#/cup">Spela tillsammans</a><details class="fold"><summary>Hela tabellaffischen (valfritt)</summary><div class="in"><a class="btn ghost block" href="affischer/?visa=tabeller&ak=${pid() === 'grade8' ? '8' : '9'}">Visa eller skriv ut alla tabeller</a></div></details></section>
+      <section class="calm-multiply"><h2>Multiplikation</h2><p class="mut small">Se hur en tabell fungerar. Träna den sedan i din egen takt.</p><a class="btn block" href="#/tabell/home">Lär dig en tabell</a><a class="btn ghost block" href="#/tabell/selftest">Träna flera tabeller</a><a class="btn ghost block" href="#/cup">Spela tillsammans</a><details class="fold"><summary>Hela tabellaffischen (valfritt)</summary><div class="in"><a class="btn ghost block" href="affischer/?visa=tabeller&ak=${pid() === 'grade8' ? '8' : '9'}">Visa eller skriv ut alla tabeller</a></div></details></section>
        <button class="tap" data-a="startTest" data-ch="${rec.chapter}"><div><div class="t">Öppna Matte Prov · ${esc(chName(rec.chapter))}</div><div class="s">Inga ledtrådar, ingen metod angiven. Analys efteråt.</div></div><span class="chev">${I.chev}</span></button>
       ${rests.map(r => `<button class="tap" data-a="nav" data-h="#/rest/${r.id}"><div><div class="t">${esc(r.title)}</div><div class="s">${r.date ? 'datum ' + esc(r.date) : 'Lägg till provdatum (valfritt)'}</div></div><span class="chev">${I.chev}</span></button>`).join('')}
       <details class="fold"><summary>Välj ett annat område</summary><div class="in">
-        ${pr.chapters.map(c => `<p class="eyebrow mut" style="margin-top:10px">${esc(c.name)}</p>${E.chapterSkills(p,c.id).map(s=>skillRow(p,s)).join('')}
+        ${pr.chapters.map(c => `<p class="eyebrow mut" style="margin-top:10px">${esc(c.name)}</p>${E.chapterSkills(p,c.id).map(s=>skillRow(s)).join('')}
           <div class="actions" style="margin-top:6px"><button class="btn sm ghost" data-a="startTest" data-ch="${c.id}">Till provsidan</button></div>`).join('')}
       </div></details>`, 'trana');
   }
@@ -317,7 +318,7 @@ function boostCard() {
       <p class="mut">Börja med ett moment i taget. Provdatum är frivilligt och kan fyllas i senare.</p>
       <div class="card"><div class="field"><label for="restdate">Datum för restprovet</label><input id="restdate" type="date" value="${esc(info.date || '')}" data-a="restdate" data-id="${id}"></div>
         <div class="row between small"><span>Beredskap</span><b>${info.readiness} %</b></div>${segBar(E.chapterStats(p, r.chapter).levels)}</div>
-      ${bookGuide}<details class="fold" open><summary>Välj ett moment att lära eller träna</summary><div class="in">${sk.map(s => `<div class="skrow"><div class="tt"><b>${esc(s.title)}</b><small>${lvl(s.id)}</small></div><button class="btn sm soft" data-a="startTrain" data-sid="${s.id}">Träna</button></div>`).join('')}</div></details>
+      ${bookGuide}<details class="fold" open><summary>Välj ett moment att lära eller träna</summary><div class="in">${sk.map(s=>skillRow(s)).join('')}</div></details>
       <div class="actions"><button class="btn" data-a="startTrain" data-ch="${r.chapter}">Öva 5 blandade frågor</button><button class="btn ghost" data-a="startTest" data-ch="${r.chapter}">Öppna provsidan</button></div>
       <div class="actions"><button class="btn text" data-a="restdone" data-id="${id}">Restprovet är gjort – dölj det</button></div>`, 'home');
   }
@@ -619,7 +620,7 @@ function boostCard() {
   function startRun(kind, opts) {
     const p = pid();
     if (opts.skill && E.SKILLS[opts.skill]?.profile !== p) return;
-    if (kind!=='test'&&opts.skill&&!E.readyToTrain(p,opts.skill)) {go('#/l/'+opts.skill+'/0');return;}
+    if (kind!=='test'&&opts.skill&&!opts.allowDirect&&!E.readyToTrain(p,opts.skill)) {go('#/l/'+opts.skill+'/0');return;}
     if (kind!=='test'&&!opts.skill&&!opts.skills&&!E.chapterSkills(p,opts.chapter).some(s=>E.readyToTrain(p,s.id))) {go('#/k/'+opts.chapter);return;}
     if (!/^#\/(run|prov)(\/|$)/.test(location.hash)) UI.runFrom = location.hash || '#/trana';
     let items, title;
@@ -628,7 +629,7 @@ function boostCard() {
     else if (opts.skills) { items = E.trainingSet(p, { skills: opts.skills, n: opts.n || 5 }); title = 'Nya frågor på samma moment'; }
     else { items = E.trainingSet(p, { chapter: opts.chapter, n: 5, learnedOnly:true }); title = 'Blandträning · ' + chName(opts.chapter); }
     if(!items.length){toast('Du har gjort alla nya frågor här. Välj ett annat moment.');return;}
-    UI.run = { kind, items, idx: 0, res: [], title, chapter: opts.chapter || (opts.skill && E.SKILLS[opts.skill].ch), skill: opts.skill };
+    UI.run = { kind, items, idx: 0, res: [], title, chapter: opts.chapter || (opts.skill && E.SKILLS[opts.skill].ch), skill: opts.skill, allowDirect: !!opts.allowDirect };
     UI.ex = null;
     go(kind === 'test' ? '#/prov' : '#/run');
   }
@@ -822,7 +823,7 @@ function boostCard() {
     formula: b => openSheet({ type: 'formula', sid: b.dataset.sid, inLesson: /^#\/(l|run|prov)\//.test(location.hash + '/') }),
     ftoggle: b => { const id = b.dataset.sid; UI.fopen.has(id) ? UI.fopen.delete(id) : UI.fopen.add(id); rerenderKeepScroll(); },
     fch: b => { UI.fch = b.dataset.ch; UI.fopen.clear(); render(); },
-    startTrain: b => { closeSheet(); startRun('train', b.dataset.sid ? { skill: b.dataset.sid } : { chapter: b.dataset.ch }); },
+    startTrain: b => { closeSheet(); startRun('train', b.dataset.sid ? { skill: b.dataset.sid, allowDirect: b.dataset.skipIntro==='1' } : { chapter: b.dataset.ch }); },
     startMicro: b => {
       const sid=b.dataset.sid;closeSheet();
       if(!['f8-expressions','f8-equations'].includes(sid)||E.SKILLS[sid]?.profile!==pid())return;
@@ -849,7 +850,7 @@ function boostCard() {
     runnext: () => { const run = UI.run, ex = UI.ex; run.res.push({ s: ex.sid, key: ex.key, ok: ex.ok, first: ex.first, h: ex.hints, mc: ex.mc }); run.idx++; UI.ex = null; render(); window.scrollTo(0, 0); },
     skip: () => { const ex = UI.ex; if (!ex) return; ex.done = true; ex.ok = false; if (ex.first === null) ex.first = false; finishEx(ex); actions.runnext(); },
     retrywrong: () => startRun('train', { skills: [...new Set(UI.runWrong.map(x=>x.s))], n: Math.min(6, Math.max(2,UI.runWrong.length)), chapter: UI.run.chapter }),
-    again: () => { const r = UI.run; startRun(r.kind === 'test' ? 'test' : 'train', r.skill ? { skill: r.skill } : { chapter: r.chapter }); },
+    again: () => { const r = UI.run; startRun(r.kind === 'test' ? 'test' : 'train', r.skill ? { skill: r.skill, allowDirect: r.allowDirect } : { chapter: r.chapter }); },
     restdone: b => { const pr = E.prof(pid()); pr.rests[b.dataset.id] = { ...(pr.rests[b.dataset.id] || {}), done: true }; E.save(); toast('Restprovet är markerat som gjort.'); go('#/'); },
     savename: () => { const v = (document.getElementById('pname').value || '').trim().slice(0, 30); E.prof(pid()).name = v; E.save(); toast(v ? 'Namnet är sparat på den här enheten.' : 'Namnet är borttaget.'); render(); },
     export: () => {

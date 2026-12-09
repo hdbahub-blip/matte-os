@@ -498,3 +498,15 @@ html[data-theme="navy"] .learn-choice strong{color:var(--acc2);}
 html[data-mode="dark"] .storage-warning{background:#49351f;color:#ffdfad;border-color:#e8b76f;}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;}}
 @media print{html[data-theme="navy"],html[data-mode="dark"][data-theme="navy"],html[data-mode="dark"]:not([data-theme="navy"]){--bg:#fff;--paper:#fff;--paper2:#fff;--ink:#000;--ink2:#222;--muted:#444;--line:#aaa;}}
+
+/* Same action pair on every level, with the learning action first. */
+.math-lesson-row{gap:14px;padding-block:13px}
+.math-lesson-row .tt small{display:block;margin-top:3px;overflow-wrap:anywhere}
+.math-lesson-actions{display:grid;grid-template-columns:repeat(2,minmax(78px,1fr));gap:8px;flex-shrink:0}
+.math-lesson-row .math-lesson-actions .btn{min-height:44px;padding-inline:13px;white-space:nowrap}
+.math-lesson-row .learn-action{background:var(--ui-cta,var(--acc));color:var(--ui-on-cta,#fff);border-color:transparent}
+.math-lesson-row .train-action.ghost{background:var(--ui-surface-2,var(--paper2));color:var(--ui-text,var(--ink));border-color:var(--ui-border-strong,var(--line2))}
+@media(max-width:500px){
+ .math-lesson-row{align-items:stretch;flex-direction:column;gap:8px}
+ .math-lesson-actions{width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
