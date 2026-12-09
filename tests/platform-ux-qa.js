@@ -41,8 +41,8 @@ ok(!tc.includes('setItem(')&&!tc.includes('fetch('),'translation has no storage 
 const debate=read('lara/debatt-app.js');
 ok(debate.includes('document.documentElement.lang=ui.lang'),'debate document language follows selected game');
 const root=read('sw.js'),learning=read('lara/sw.js'),exam=read('prov/sw.js');
-ok(root.includes("6.14.1-20261206-grade-syllabus"),'root cache version includes learner-first assets');
-ok(learning.includes('5.9.0-20261203-variety'),'learning cache version changed');
+ok(root.includes("6.15.0-20261209-study-bank"),'root cache version includes learner-first assets');
+ok(learning.includes('5.9.1-20261209-study-bank'),'learning cache version changed');
 ok(exam.includes('v1.3.13-20261206-grade-syllabus'),'exam cache version changed');
 ok(learning.includes("'../css/unified-student-ui.css'"),'offline shared stylesheet intercepted by learning worker');
 ok(!learning.includes("pg?pages[pg]:'./index.html','./studio"),'no accidental multi-item cache navigation key');

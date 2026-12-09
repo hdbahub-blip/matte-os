@@ -236,7 +236,7 @@ function boostCard() {
       + '<div class="fsec"><div class="k">Vanligt misstag</div>'+R(f.trap)+'</div>'
       + (opts.noVis ? '' : '<div class="fsec">'+visHTML(s.cvis)+'</div>')+'</div></details>';
     return (d ? '<p class="paper-lead">'+esc(d[0])+'</p>'+paperSteps(s) : '<div class="fsec">'+R(s.idea)+'</div>') + deep
-      + (opts.noLink ? '' : '<div class="paper-action"><button class="btn sm soft" data-a="nav" data-h="#/l/'+s.id+'/0">Förstå från början</button><button class="btn sm ghost" data-a="startTrain" data-sid="'+s.id+'">Öva 5 frågor</button></div>');
+      + (opts.noLink ? '' : '<div class="paper-action"><button class="btn sm soft" data-a="nav" data-h="#/l/'+s.id+'/0">Förstå från början</button>'+(E.readyToTrain(pid(),s.id)?'<button class="btn sm ghost" data-a="startTrain" data-sid="'+s.id+'">Öva 5 frågor</button>':'')+'</div>');
   }
   function formulaCard(s) {
     const open = UI.fopen.has(s.id), d = SIMPLE && SIMPLE.DATA[s.id];
@@ -677,7 +677,7 @@ function boostCard() {
     const m=UI.micro;if(!m||!m.item)return viewHome();
     if(m.finished)return focusShell('<div class="mo-micro-end"><p class="eyebrow">Klart för idag</p><h1>Du har testat två nya uppgifter.</h1><p>Det viktigaste är hur metoden fungerar. Testa nya tal en annan dag.</p><div class="actions"><button class="btn block" data-a="nav" data-h="#/">Till start</button></div></div>',{title:'Kort repetition',sub:'Två nya uppgifter',exit:'#/'});
     const item=m.item;
-    const message=m.done?'<div class="box good" role="status"><strong>Rätt!</strong> '+(m.wrong?'Du rättade till metoden.':'Du löste en ny uppgift direkt.')+'<details style="margin-top:8px"><summary>Varför fungerar det?</summary><p>'+esc(item.method)+'</p></details></div>':m.wrong?'<div class="box bad" role="status"><strong>Prova igen.</strong> '+(m.wrong===1?'Börja med rätt räknesätt – en sak i taget.':'Skriv ett mellanled på papper och kontrollera tecken och parenteser.')+'</div>':'';
+    const message=m.done?'<div class="box good" role="status"><strong>Rätt!</strong> '+(m.wrong?'Du rättade till metoden.':'Du löste en ny uppgift direkt.')+'<details style="margin-top:8px"><summary>Varför fungerar det?</summary><p>'+esc(item.start||item.method||'Samla likadana termer och kontrollera att uttryckets värde inte ändras.')+'</p></details></div>':m.wrong?'<div class="box bad" role="status"><strong>Prova igen.</strong> '+(m.wrong===1?'Börja med rätt räknesätt – en sak i taget.':'Skriv ett mellanled på papper och kontrollera tecken och parenteser.')+'</div>':'';
     const form=m.done?'':'<form data-form="micro" novalidate><label for="micro-answer" class="mo-micro-label">Ditt svar</label><input id="micro-answer" class="mo-micro-input" inputmode="'+(item.type==='expr'?'text':'decimal')+'" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="'+(item.type==='expr'?'Exempel: 4x+6':'Skriv talet')+'" maxlength="100" value="'+esc(m.value||'')+'"><button class="btn block" type="submit">Kontrollera</button></form>';
     const next=m.done?'<div class="actions"><button class="btn block" data-a="microNext">'+(m.idx===0?'Nästa nya uppgift':'Avsluta')+'</button></div>':'';
     const c='<section class="mo-micro"><p class="eyebrow">Riktad träning · '+(m.idx+1)+' av 2</p><h1>Ett nytt exempel</h1><p class="mo-micro-question">'+esc(item.q)+'</p>'+form+message+next+'<p class="mut small">Inga extra steg krävs. Skriv gärna på papper om det hjälper dig.</p></section>';
@@ -823,13 +823,19 @@ function boostCard() {
     ftoggle: b => { const id = b.dataset.sid; UI.fopen.has(id) ? UI.fopen.delete(id) : UI.fopen.add(id); rerenderKeepScroll(); },
     fch: b => { UI.fch = b.dataset.ch; UI.fopen.clear(); render(); },
     startTrain: b => { closeSheet(); startRun('train', b.dataset.sid ? { skill: b.dataset.sid } : { chapter: b.dataset.ch }); },
-    startMicro: b => { closeSheet();startRun('train',{skill:b.dataset.sid,n:2}); },
+    startMicro: b => {
+      const sid=b.dataset.sid;closeSheet();
+      if(!['f8-expressions','f8-equations'].includes(sid)||E.SKILLS[sid]?.profile!==pid())return;
+      if(!E.readyToTrain(pid(),sid)){go('#/l/'+sid+'/0');return;}
+      const items=E.trainingSet(pid(),{skill:sid,n:2,openOnly:true}).map(q=>E.item(q.s,q.key));
+      if(items.length<2){toast('Välj ett annat moment för fler nya uppgifter.');return;}
+      UI.micro={sid,items,idx:0,item:items[0],value:'',wrong:0,done:false,finished:false};
+      go('#/micro');
+    },
     microNext:()=>{
       const m=UI.micro;if(!m?.done)return;
       if(m.idx===1){m.finished=true;render();return;}
-      m.idx=1;m.seed=(m.seed+137)%1000000000;
-      m.item=window.MO_TARGETED_PRACTICE?.make(m.sid,m.key,m.seed);
-      m.value='';m.wrong=0;m.done=false;render();
+      m.idx=1;m.item=m.items[1];m.value='';m.wrong=0;m.done=false;render();
     },
     startTest: b => { closeSheet(); window.location.assign('prov/?g=' + encodeURIComponent(pid()) + '&ch=' + encodeURIComponent(b.dataset.ch)); },
     reveal: () => { UI.lesson.reveal++; rerenderKeepScroll(); },
@@ -874,8 +880,8 @@ function boostCard() {
       const m=UI.micro,field=document.getElementById('micro-answer');if(!m||!field||m.done)return;
       const raw=field.value.trim();m.value=raw.slice(0,100);
       const result=M.check(m.item,raw);if(result.status==='empty'||result.status==='invalid'){toast('Skriv ett läsbart svar först.');return;}
-      window.MO_STUDY?.capture({grade:pid(),module:'math',question_id:m.sid+':micro:'+m.item.id,question_text:m.item.q,answer:raw,solution_text:String(m.item.a),is_correct:!!result.ok,help_used:false,type:m.item.type,mode:'train',content_version:CORE.version});
-      if(result.ok){m.done=true;E.record(pid(),{s:m.sid,x:'micro:'+m.item.id,ok:true,first:m.wrong===0,h:0,w:m.wrong,sol:false,m:'train'});}
+      window.MO_STUDY?.capture({grade:pid(),module:'math',question_id:m.sid+':'+m.item.key,question_text:m.item.q,answer:raw,solution_text:String(m.item.a),is_correct:!!result.ok,help_used:false,type:m.item.type,mode:'train',content_version:CORE.version});
+      if(result.ok){m.done=true;E.record(pid(),{s:m.sid,x:m.item.key,ok:true,first:m.wrong===0,h:0,w:m.wrong,sol:false,m:'train'});}
       else{m.wrong++;}
       render();return;
     }

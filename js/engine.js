@@ -261,7 +261,7 @@
     used.add(sig);p.practiceSeen.push(sig);
     return {s:sid,key:q.key};
   }
-  function variantDraw(pid,sid,n=1,authored=[]) {
+  function variantDraw(pid,sid,n=1,authored=[],accept=()=>true) {
     const s=SKILLS[sid],p=prof(pid),out=[];
     if(!s||s.profile!==pid||!VAR?.supports?.(sid)||root.MO_STUDY?.canWriteLocal?.()===false)return out;
     syncReservations(pid,p);
@@ -272,7 +272,7 @@
     let i=p.bankNext[sid]||0;
     while(out.length<n&&i<BANK_LIMIT&&p.practiceSeen.length<SEEN_LIMIT){
       const shape=VAR.bank(sid,i++);
-      const x=grant(p,sid,shape);
+      const x=shape&&accept(shape)?grant(p,sid,shape):null;
       if(x)out.push(x);
     }
     p.bankNext[sid]=i;
@@ -295,7 +295,7 @@
       let advanced=false;
       for(const {s} of ranked){
         if(picks.length>=n)break;
-        const fresh=variantDraw(pid,s.id,1)[0];
+        const fresh=variantDraw(pid,s.id,1,[],opts?.openOnly?q=>q.type==='num'||q.type==='expr':undefined)[0];
         if(fresh){picks.push(fresh);advanced=true;}
       }
       if(!advanced)break;
