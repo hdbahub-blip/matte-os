@@ -47,6 +47,6 @@ for(const s of all){
   verify(Math.abs(rounded-q.a)<=Math.max(1e-9,Math.abs(q.a)*1e-9),'calc differs from answer '+s.id);
  }
 }
-verify(exerciseCount===385,'expect 385 active guided+practice exercises');
-verify(svgCount===279,'expect 279 active learning diagrams across all phases');
+verify(exerciseCount===411,'expect 411 active guided+practice exercises');
+verify(svgCount===289,'expect 289 active learning diagrams across all phases');
 console.log('Figure consistency QA: '+checks+'/'+checks+' PASS; '+svgCount+' SVG, '+exerciseCount+' exercises, '+mathCount+' numeric calc');

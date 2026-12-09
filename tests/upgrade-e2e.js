@@ -57,7 +57,7 @@ let n = 0; const ok = (c, m) => { assert(c, m); n++; };
     // 2. Deploy current candidate behind the same origin and reload as a returning student would.
     root = CANDIDATE;
     await page.goto(B, { waitUntil: 'networkidle' }); await page.reload({ waitUntil: 'networkidle' });
-    ok(await page.evaluate(() => MO_CORE.version) === '5.5.6', 'Candidate 5.5.6 not served after deploy');
+    ok(await page.evaluate(() => MO_CORE.version) === '5.5.8-study-bank', 'Candidate 5.5.8-study-bank not served after deploy');
     const after = await page.evaluate(() => ({ v5: localStorage.getItem('matteos.v5'), cup: localStorage.getItem('matteos.cup.v1'), prov: localStorage.getItem('matte-prov-v1') }));
     const A5 = JSON.parse(after.v5);
     ok(A5.active === B5.active, 'Active profile lost');
