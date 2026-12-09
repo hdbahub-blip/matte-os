@@ -109,3 +109,7 @@ details.extra > summary::-webkit-details-marker{display:none}
 details.extra > summary::marker{content:""}
 details.extra > summary:before{content:"";flex:none;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg)}
 details.extra[open] > summary:before{transform:rotate(45deg);margin-top:-3px}
+@media(max-width:345px){
+  .steps{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.22fr)}
+  .steps button{font-size:.77rem;white-space:nowrap;overflow-wrap:normal;padding-inline:4px}
+}
