@@ -6,7 +6,7 @@ const base=(process.argv[2]||'http://127.0.0.1:8765/').replace(/\/?$/,'/');
 const browser=await chromium.launch({headless:true,...(process.env.MATTE_BROWSER_EXE?{executablePath:process.env.MATTE_BROWSER_EXE}:{})});
 let n=0;const ok=(x,m)=>{assert.ok(x,m);n++};
 const surfaces=[
- ['welcome',''],['study-login','study/'],['parent-login','foralder/'],['learn-home','lara/'],
+ ['welcome',''],['study-login','study/'],['parent-login','foralder/'],['learn-home','lara/'],['swedish-diary','lara/dagbok.html'],
  ['swedish-studio','lara/#/studio/sv'],['english-studio','lara/#/studio/en'],['game-hub','lara/#/spel'],
  ['english-solo-quiz','lara/#/studio-game/en/quiz/solo'],['english-solo-match','lara/#/studio-game/en/match/solo'],
  ['english-solo-order','lara/#/studio-game/en/order/solo'],['english-solo-talk','lara/#/studio-game/en/talk/solo'],

@@ -54,7 +54,7 @@ for(const asset of ['speaking-wordbank.js?v=1.0.0','speaking-wordboost.css?v=1.0
  ok(html.includes(asset),'new asset actually loaded: '+asset);
  ok(sw.includes(asset),'new asset precached for offline: '+asset);
 }
-ok(sw.includes('5.9.1-20261209-study-bank'),'separate learning cache bumped');
+ok(sw.includes('5.10.0-20261209-diary'),'separate learning cache bumped');
 ok(html.includes('speaking-play.js?v=3.2.0-pace-words'),'correct new interactive player version');
 for(const ui of ['wordBoostOpen','sp-wordboost-trigger','sp-wordboost-item','word-speak','word-boost','W.forStep','W.connectors'])ok(player.includes(ui),'contextual in-round vocabulary: '+ui);
 for(const forbidden of ['getUserMedia','MediaRecorder','webkitSpeechRecognition','XMLHttpRequest','sendBeacon','fetch('])ok(!player.includes(forbidden),'no speech or response recording '+forbidden);
