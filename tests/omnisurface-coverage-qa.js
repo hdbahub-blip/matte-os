@@ -13,7 +13,7 @@ function walk(dir=''){
 }
 const surfaces=[
  ['index.html',''],['study/index.html','study/'],['foralder/index.html','foralder/'],
- ['lara/index.html','lara/'],['lara/speaking-lab.html','lara/speaking-lab.html'],
+ ['lara/index.html','lara/'],['lara/dagbok.html','lara/dagbok.html'],['lara/speaking-lab.html','lara/speaking-lab.html'],
  ['lara/debatt.html','lara/debatt.html?lang=sv'],['lara/np-muntligt.html','lara/np-muntligt.html'],
  ['prov/index.html','prov/'],['smart/index.html','smart/'],
  ['studera/index.html','studera/'],['tabell/index.html','tabell/'],
@@ -58,3 +58,5 @@ for(const route of ['../#/trana','../lara/#/studio/sv','../lara/#/studio/en','..
  assert(dock.includes('href="'+route+'"'),'account/mentor cross-app dock targets '+route);
 
 console.log('OMNISURFACE COVERAGE QA PASS: '+checked+' entrypoints, '+tested.size+' browser journeys; all known learning areas represented');
+
+require('./dagbok-qa.js');

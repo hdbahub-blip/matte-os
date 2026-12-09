@@ -24,5 +24,5 @@ for(const page of walk()){
   assets++;
  }
 }
-assert(assets>200,'All 15 app entrypoints should be represented');
-console.log('OMNISURFACE STATIC ASSETS PASS: '+assets+' local references across 15 HTML documents');
+assert(assets>200,'All 16 app entrypoints should be represented');
+console.log('OMNISURFACE STATIC ASSETS PASS: '+assets+' local references across 16 HTML documents');

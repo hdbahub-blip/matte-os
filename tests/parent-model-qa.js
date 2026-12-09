@@ -83,7 +83,7 @@ ok(rootSW.includes("'./foralder/index.html'")&&rootSW.includes('parentNav'),'roo
 ok(rootUI.includes('MOProfileChooser.render')&&file('js/profile-chooser.js').includes('Min översikt')&&lerUI.includes('Min översikt'),'discoverable third profile from both learning apps');
 ok(file('prov/js/app.js').includes('Dela resultatrapport'),'exam can enter report sharing flow');
 ok(file('foralder/style.css').includes('Marble green')&&file('foralder/style.css').includes('html[data-mode="dark"]'),'marble green both modes');
-ok(file('lara/index.html').includes('name="matte-larande-build" content="5.0.5-english"'),'Learning public metadata matches current study-room release');
+ok(file('lara/index.html').includes('name="matte-larande-build" content="5.0.7-diary"'),'Learning public metadata matches current study-room release');
 
 ok(file('foralder/model.js')===file('lara/study-model.js')&&file('foralder/model.js')===file('prov/js/study-model.js'),
   'language, exams and mentor use identical grade-safe summary model');

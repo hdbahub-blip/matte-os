@@ -92,8 +92,8 @@ const page=await context.newPage();
 await page.goto(visit(),{waitUntil:'networkidle'});
 await page.evaluate(()=>navigator.serviceWorker.ready);
 const keys=await page.evaluate(()=>caches.keys());
-ok(keys.includes('matte-os-larande-5.9.1-20261209-study-bank'),'new isolated offline cache is active');
-const files=await page.evaluate(async()=>{const cache=await caches.open('matte-os-larande-5.9.1-20261209-study-bank');return (await cache.keys()).map(x=>x.url);});
+ok(keys.includes('matte-os-larande-5.10.0-20261209-diary'),'new isolated offline cache is active');
+const files=await page.evaluate(async()=>{const cache=await caches.open('matte-os-larande-5.10.0-20261209-diary');return (await cache.keys()).map(x=>x.url);});
 ok(files.some(x=>x.includes('speaking-wordbank.js')),'full vocabulary precached');
 ok(files.some(x=>x.includes('speaking-wordboost.css')),'vocabulary UI styling precached');
 if(engine===chromium){
@@ -107,7 +107,7 @@ if(engine===chromium){
  // Playwright WebKit 1.49 on Linux reports an internal engine error on setOffline + full-page reload.
  // Do not mistake a cached resource check for a real iPhone Safari offline acceptance test.
  const cached=await page.evaluate(async()=>{
-  const c=await caches.open('matte-os-larande-5.9.1-20261209-study-bank');
+  const c=await caches.open('matte-os-larande-5.10.0-20261209-diary');
   const response=await c.match('./speaking-lab.html?v=3.1.0-pace-words');
   return !!response&&response.ok;
  });
