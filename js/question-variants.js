@@ -353,7 +353,8 @@ const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
 const term=(a,v='x')=>a===1?v:a===-1?'−'+v:String(a).replace('-','−')+v;
 const signed=(a,abs=String(Math.abs(a)))=>a<0?' − '+abs:' + '+abs;
 function freshAlgebra(id,i){
- const mode=i%6,j=Math.floor(i/6),a=2+(j%17),b=3+Math.floor(j/17)%13,
+ // Offset each task family inside the number grid so adjacent questions do not reuse the same pair.
+ const mode=i%6,j=(Math.floor(i/6)+mode*37)%221,a=2+(j%17),b=3+Math.floor(j/17)%13,
   c=2+(a*3+b*5)%14,d=3+(a*5+b*7)%17,t=1+(a*3+b*11)%16;
  const X=term(a),Y=term(b), sum=a+b, product=a*b;
  // The difficulty changes the kind of thinking, not just how big the numbers get.
