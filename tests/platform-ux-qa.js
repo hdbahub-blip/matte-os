@@ -43,7 +43,7 @@ ok(debate.includes('document.documentElement.lang=ui.lang'),'debate document lan
 const root=read('sw.js'),learning=read('lara/sw.js'),exam=read('prov/sw.js');
 ok(root.includes("6.15.0-20261209-study-bank"),'root cache version includes learner-first assets');
 ok(learning.includes('5.9.1-20261209-study-bank'),'learning cache version changed');
-ok(exam.includes('v1.3.13-20261206-grade-syllabus'),'exam cache version changed');
+ok(exam.includes('v1.3.14-20261209-study-bank'),'exam cache version changed');
 ok(learning.includes("'../css/unified-student-ui.css'"),'offline shared stylesheet intercepted by learning worker');
 ok(!learning.includes("pg?pages[pg]:'./index.html','./studio"),'no accidental multi-item cache navigation key');
 ok(root.includes("tillsammans/english-context.js?v=1.0.0"),'root offline precaches English Together module');
