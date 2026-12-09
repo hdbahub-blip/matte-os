@@ -88,7 +88,9 @@ module.exports = [
   [8, 48, 'Problemlösning med ekvationer', ['f8-equation-problems'], C],
   [8, 49, 'Diagnos', [T], P, 'Se Åk 9 v37.'],
   [8, 49, 'Mer om uttryck, ekvationslösning, parenteser', ['f8-expressions', 'f8-equations-more'], C],
-  [8, 49, 'Mer problemlösning', ['f8-equation-problems'], C],
+  [8, 49, 'Mer problemlösning och formler', ['f8-equation-problems','f8-formulas'], C],
+  [8, 49, 'Konjugatregeln', ['f8-conjugate'], C],
+  [8, 50, 'Faktorisera', ['f8-factor'], C],
   [8, 50, 'PROV Algebra', [X], C],
   [8, 51, 'Repetition', [T], C],
   // ---------- ÅK 8 centralt innehåll / förmågeexempel ----------

@@ -7,7 +7,7 @@ const APPEARANCE_KEY='matteos.appearance.v1';
 const app=document.getElementById('app');
 const M=window.MOMath, V=window.MOExamVisuals, C=window.MO_CORE, PC=window.MOProvCore;
 let store=loadStore();
-let run=loadActive(), scopeChanged=false;
+let run=loadActive(), scopeChanged=false, runNotice='';
 const entryParams=new URLSearchParams(location.search);
 const entryGrade=entryParams.get('g');
 const entryChapter=entryParams.get('ch');
@@ -90,6 +90,7 @@ function renderHome(){
  const dc=countFor(ch.id,'diagnos'),pc=countFor(ch.id,'prov');
  return `
  <section class="home-head"><div class="kicker">ÅK ${p.label.replace(/\D/g,'')} · VECKA ${week}</div><h1>Testa utan hjälp.</h1><p>Matte OS används för att lära och träna. Här mäter ni vad som går att lösa självständigt.</p></section>
+ ${runNotice ? `<p role="status">${esc(runNotice)}</p>` : ''}
  ${scopeChanged ? '<p role="status">Algebrainnehållet har uppdaterats. Starta en ny diagnos eller ett nytt prov för att få rätt frågor. Tidigare inlämnade resultat finns kvar.</p>' : ''}
  <section class="exam-card">
    <div class="recommended"><div><div class="kicker">${ch.id===entryChapter?'VALT FRÅN MATTE OS':'REKOMMENDERAT NU'}</div><h2>${esc(ch.name)}</h2><p>Enligt planeringen kommer kapitelprovet vecka ${ch.examWeek}.</p></div><div class="week-chip">v${ch.examWeek}</div></div>
@@ -104,9 +105,18 @@ function renderHome(){
  <footer>Ingen provtid har lagts in eftersom skolans faktiska provtid inte är verifierad.<br><a href="../">Tillbaka till Matte OS</a> · <a href="../foralder/#/dela/${store.grade}">Dela resultatrapport</a></footer>`;
 }
 function begin(mode,ch){
- scopeChanged=false;
- store.attemptNo=(store.attemptNo||0)+1;saveStore();
- run={mode,grade:store.grade,accountId:signedLearner()?.user_id||null,chapter:ch,chapterName:chapter(ch).name,items:PC.selectRun(skills(),ch,mode,store.attemptNo),index:0,answers:{},flags:{},review:false,startedAt:Date.now()};
+ scopeChanged=false;runNotice='';
+ if(!['prov','diagnos'].includes(mode)||!chapter(ch)||needsAccountCheck()||cloudBlocked()||window.MO_STUDY?.canWriteLocal?.()===false)return;
+ const e=window.MOEngine, no=(store.attemptNo||0)+1;
+ e?._reset();
+ const questions=e&&PC.selectRun(skills(),ch,mode,no,(s,extra)=>e.assessmentQuestion(store.grade,s.id,mode,extra));
+ if(!questions?.length || questions.length!==countFor(ch,mode)){
+   runNotice='Det finns inte tillräckligt med nya uppgifter för ett helt test här. Välj ett annat område.';
+   render();return;
+ }
+ if(!e.save()){runNotice='Det gick inte att spara ett nytt test. Kontrollera ledigt utrymme eller elevkontot och försök igen.';render();return;}
+ store.attemptNo=no;saveStore();
+ run={mode,grade:store.grade,accountId:signedLearner()?.user_id||null,chapter:ch,chapterName:chapter(ch).name,items:questions,index:0,answers:{},flags:{},review:false,startedAt:Date.now()};
  saveActive();render();
 }
 function key(q){return q.sid+'|'+q.key}
@@ -170,7 +180,7 @@ function submit(){
  for(const [i,r] of results.entries())window.MO_STUDY?.capture({grade:store.grade,module:'exam',
   question_id:a.id+':'+i+':'+r.sid+':'+r.key,question_text:r.q,answer:r.raw,
   solution_text:r.correct+' · '+r.sol.join(' '),is_correct:r.ok,help_used:false,
-  type:run.mode,mode:run.mode,content_version:'1.3.3'});
+  type:run.mode,mode:run.mode,content_version:'1.3.7-fraga'});
  run=null;clearActive();renderResult(a);
 }
 function renderResult(a){

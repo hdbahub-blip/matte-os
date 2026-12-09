@@ -43,10 +43,28 @@
     return xs.length?xs[Math.floor(r()*xs.length)]:null;
   }
 
-  function selectRun(skills, chapter, mode, attemptNo){
+  function selectRun(skills, chapter, mode, attemptNo, draw){
     const ss=skills.filter(s=>s.ch===chapter);
     const r=rng(hash(chapter+'|'+mode+'|'+attemptNo));
     const picked=[];
+    if(typeof draw==='function'){
+      // Keep coverage identical across runs; variant selection belongs to
+      // the shared unseen-question bank, not to the random order of the test.
+      for(const s of shuffle(ss,r)){
+        const q=draw(s,false);
+        if(!q)return [];
+        picked.push({sid:s.id,skillTitle:s.title,key:q.key,item:q.item});
+      }
+      if(mode==='prov'){
+        const target=Math.min(18,Math.max(ss.length+2,Math.ceil(ss.length*1.25)));
+        for(const s of shuffle(ss,r)){
+          if(picked.length>=target)break;
+          const q=draw(s,true);
+          if(q)picked.push({sid:s.id,skillTitle:s.title,key:q.key,item:q.item});
+        }
+      }
+      return shuffle(picked,r);
+    }
     const usedBySkill={};
 
     for(const s of shuffle(ss,r)){
@@ -87,6 +105,7 @@
       const [k,n]=item.radical;
       return (k===1?'':k)+'√'+n+(item.u?' '+item.u:'');
     }
+    if(item.mustFraction)return item.mustFraction.join('/')+(item.u?' '+item.u:'');
     return String(item.a)+(item.u?' '+item.u:'');
   }
 
