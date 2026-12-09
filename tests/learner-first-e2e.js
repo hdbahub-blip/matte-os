@@ -13,7 +13,7 @@ const BASE=(process.argv[2]||'http://127.0.0.1:8765/').replace(/\/?$/,'/');
    await page.locator('.ux-landing').waitFor();
    await page.locator('.ux-math').click();
    await page.waitForURL(/#\/trana/);
-   assert.equal(await page.locator('#main [data-a=startTrain]').count(),0,'learn first on a new profile');checks++;
+   assert.equal(await page.locator('#main .math-lesson-actions').count()>0,true,'old and new skills have the paired learn and train options');checks++;
    await page.goto(BASE+'#/l/f8-equations/0');
    await page.locator('.paper-answer').waitFor();
    await page.goto(BASE+'#/formler');

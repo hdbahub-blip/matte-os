@@ -37,9 +37,13 @@ const click=(act,value)=>{shadow.events.click({target:{closest:()=>({dataset:{ac
 const submit=(id,value)=>{if(id==='answerform')fields.answer.value=String(value);shadow.events.submit({target:{id},preventDefault(){}});mount()};
 let checks=0,failed=[];
 const ok=(cond,id)=>{checks++;if(!cond)failed.push(id)};
-mount();ok(shadow.innerHTML.includes('Välj din tabell'),'home');
+mount();ok(shadow.innerHTML.includes('Lär dig en tabell'),'home learning is explicit');
+ok(shadow.innerHTML.indexOf('class="grid"')<shadow.innerHTML.indexOf('class="selected-front"'),'learn tiles before mixed practice');
 for(let n=1;n<=10;n++){
   goto('table/'+n);
+  ok(shadow.innerHTML.includes(n+' × 3 är tre grupper med '+n+' i varje'),'worked groups '+n);
+  ok(shadow.innerHTML.includes('<b>= '+(n*3)+'</b>'),'worked answer '+n);
+  ok(shadow.innerHTML.indexOf('class="ta-learn-example"')<shadow.innerHTML.indexOf('href="#/tabell/practice/'+n+'"'),'learn before practice '+n);
   ok(Array.from({length:10},(_,i)=>i+1).every(k=>shadow.innerHTML.includes('<b>'+n+'</b> × '+k)&&shadow.innerHTML.includes('= '+(n*k))),'all reference equations '+n);
 }
 goto('table/7');ok(shadow.innerHTML.includes('Göm alla svar'),'study default shows all');
