@@ -347,5 +347,102 @@ const ids=Object.freeze([
 'f8-fractions-compare','f8-fractions-add','f8-fractions-multiply','f8-fractions-divide','f8-decimals','f8-powers','f8-negative','f8-simplify-fraction','f8-units','f8-perimeter','f8-area','f8-circle-circ','f8-circle-area','f8-sector','f8-volume-units','f8-cylinder','f8-pyramid','f8-cone','f8-sphere','f8-surface-area','f8-density','f8-expressions','f8-equations','f8-x-both-sides','f8-parentheses-add','f8-parentheses-multiply','f8-equation-problems','f8-conjugate','f8-factor','f8-powers-ten','f8-primes','f8-order','f8-large-area','f8-area-more','f8-equations-more','f8-formulas',
 's9-prefix','s9-scientific','s9-powers','s9-sqrt','s9-number-sets','s9-angles','s9-pythagoras','s9-length-scale','s9-area-scale','s9-volume-scale','s9-similarity','s9-symmetry','s9-space-diagonal','s9-percent-share','s9-percent-part','s9-percent-whole','s9-change-factor','s9-repeated-change','s9-percentage-points','s9-percent-problem','s9-names','s9-sci-calc','s9-sqrt-more','s9-sqrt-div','s9-quadratic','s9-angles-more','s9-pyth-more']);
 const supports=id=>ids.includes(id);
-return Object.freeze({make,supports,ids});
+/* "b" keys use the new bank; legacy "v" keys are intentionally immutable
+   so a saved result or mentor replay never points to a different question. */
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const term=(a,v='x')=>a===1?v:a===-1?'−'+v:String(a).replace('-','−')+v;
+const signed=(a,abs=String(Math.abs(a)))=>a<0?' − '+abs:' + '+abs;
+function freshAlgebra(id,i){
+ // Offset each task family inside the number grid so adjacent questions do not reuse the same pair.
+ const mode=i%6,j=(Math.floor(i/6)+mode*37)%221,a=2+(j%17),b=3+Math.floor(j/17)%13,
+  c=2+(a*3+b*5)%14,d=3+(a*5+b*7)%17,t=1+(a*3+b*11)%16;
+ const X=term(a),Y=term(b), sum=a+b, product=a*b;
+ // The difficulty changes the kind of thinking, not just how big the numbers get.
+ switch(id){
+ case 'f8-formulas':
+  if(mode===0)return num('En cykeluthyrning använder K = '+(15+a*5)+' + '+(2+b)+'t, där t är tiden i timmar. Vad kostar '+(a+b)+' timmar?','('+(15+a*5)+'+'+(2+b)+'*'+(a+b)+')',(15+a*5)+(2+b)*(a+b),{u:'kr',find:'kostnaden i kronor',start:'Byt ut t mot antalet timmar. Räkna multiplikationen innan du lägger till startavgiften.'});
+  if(mode===1)return num('Använd s = v · t. En cyklist håller '+(10+a)+' km/h under '+b+' timmar. Hur långt cyklar hon?','('+(10+a)+'*'+b+')',(10+a)*b,{u:'km',start:'Sätt in hastigheten för v och tiden för t.'});
+  if(mode===2)return num('En buss åker '+(20+a)*b+' km. Använd s = v · t. Med medelhastigheten '+(20+a)+' km/h, hur många timmar tar det?','('+(20+a)*b+'/'+(20+a)+')',b,{u:'h',start:'I s = v · t är tiden det saknade talet. Dela sträckan med hastigheten.'});
+  if(mode===3)return expr('Ett skåp kostar '+(50+a*10)+' kr i startavgift och '+(7+b)+' kr per dag. Skriv en formel för totalkostnaden som ett uttryck i x, där x är antal dagar.',(7+b)+'x+'+(50+a*10),'expanded','Det fasta priset betalas en gång. Dagspriset multipliceras med x.');
+  if(mode===4)return num('Använd O = 2l + 2b. En rektangel har längden '+(a+12)+' cm och omkretsen '+2*(a+b+12)+' cm. Vilken är dess bredd?','(('+2*(a+b+12)+'-2*'+(a+12)+')/2)',b,{u:'cm',start:'Dra bort två gånger längden; kvar är två gånger bredden.'});
+  return num('En mätare följer sambandet y = '+a+'x + '+b+'. Vilket värde på x ger y = '+(a*(a+b)+b)+'?','(('+(a*(a+b)+b)+'-'+b+')/'+a+')',a+b,{start:'Ta bort den fasta delen på båda sidor innan du delar med talet framför x.'});
+ case 'f8-conjugate':
+  if(mode===0)return expr('Multiplicera och förenkla ('+X+' + '+b+')('+X+' − '+b+').',a*a+'x^2-'+b*b,'expanded','Kvadrera den första termen och dra bort kvadraten av den andra.');
+  if(mode===1)return expr('Utveckla ('+a+' + '+Y+')('+a+' − '+Y+'). Skriv utan parenteser.',a*a+'-'+b*b+'x^2','expanded','I det här fallet är talet första term. Kvadrera i samma ordning.');
+  if(mode===2){const target=25+a*b;return num('Räkna ('+target+' + '+b+')('+target+' − '+b+') med konjugatregeln.','('+target+'**2-'+b+'**2)',target*target-b*b,{start:'Båda parenteserna har samma mittental. Därför räcker det att ta skillnaden mellan två kvadrater.'});}
+  if(mode===3)return num('Vilken konstantterm får du när ('+X+' + '+(b+1)+')('+X+' − '+(b+1)+') utvecklas?','(-('+ (b+1)+'**2))',-((b+1)**2),{start:'Mittenprodukterna tar ut varandra. Den konstanta delen kommer från talet gånger dess motsats.'});
+  if(mode===4)return choice('Vilket av uttrycken är en produkt av konjugat?', ['('+X+' + '+b+')('+X+' − '+b+')','('+X+' + '+b+')('+X+' + '+b+')','('+X+' + '+b+')('+X+' − '+(b+1)+')'],'('+X+' + '+b+')('+X+' − '+b+')','Samma två termer ska finnas i båda parenteserna. Tecknet mellan dem växlar.');
+  return expr('Förenkla '+a+'('+Y+' + '+(a+2)+')('+Y+' − '+(a+2)+').',a*b*b+'x^2-'+a*(a+2)**2,'expanded','Använd konjugatregeln på parenteserna först. Multiplicera sedan båda termerna med faktorn utanför.');
+ case 'f8-factor':{
+  const c0=b+a,t1=2+(a%5);
+  let u=b;while(gcd(a,u)>1)u++;
+  if(mode===0)return {...expr('Faktorisera '+term(a*b)+' + '+(b*u)+' fullständigt.',b+'('+a+'x+'+u+')','factored','Leta efter det största tal som delar båda koefficienterna.'),gcf:b};
+  if(mode===1)return {...expr('Faktorisera '+term(a*b,'x²')+' − '+term(b*u)+' fullständigt.',b+'x('+a+'x-'+u+')','factored','Båda termerna innehåller både ett tal och x. Ta ut det som finns i båda.'),gcf:b};
+  if(mode===2)return {...expr('Faktorisera '+term(a,'x²')+' + '+term(a*c0)+' fullständigt.',a+'x(x+'+c0+')','factored','Börja med den gemensamma faktorn a gånger x, där a är koefficienten för x².'),gcf:a};
+  if(mode===3)return num('Bestäm största gemensamma talfaktorn för '+term(a*b)+' och '+(b*u)+'.','('+b+')',b,{start:'Vilket är det största heltal som båda koefficienterna kan delas med utan rest?'});
+  if(mode===4)return choice('Vilket uttryck är '+term(a*b)+' − '+(b*u)+' skrivet som produkt?', [b+'('+a+'x − '+u+')',b+'('+a+'x + '+u+')',b+'('+a+'x − '+(u+1)+')'],b+'('+a+'x − '+u+')','Gå baklänges: multiplicera in faktorn i båda termerna.');
+  return {...expr('Gör klart faktoriseringen av '+term(a*b*t1,'x²')+' + '+term(b*t1*u)+'. Bryt ut största gemensamma faktorn.',b*t1+'x('+a+'x+'+u+')','factored','Bryt ut både talfaktorn och x. Kontrollera att inga fler gemensamma faktorer finns i parentesen.'),gcf:b*t1};
+ }
+ case 'f8-expressions':
+  if(mode===0)return expr('Förenkla '+X+' + '+b+' + '+Y+' − '+c+'.',sum+'x'+(b>=c?'+':'')+(b-c));
+  if(mode===1)return expr('Samla x-termerna i '+(sum+c)+'x − '+a+'x − '+b+'x.',c+'x');
+  if(mode===2)return num('Beräkna värdet av '+X+' − '+b+' när x = '+(a+b)+'.','('+a+'*'+(a+b)+'-'+b+')',a*(a+b)-b,{start:'Byt x mot det givna talet innan du räknar.'});
+  if(mode===3)return expr('Ett tal x ökas med '+a+'. Sedan läggs '+b+' gånger samma ursprungliga tal till. Skriv ett förenklat uttryck.',(b+1)+'x+'+a,'expanded','Skriv först x, lägg till det fasta talet och samla x-termerna.');
+  if(mode===4)return expr('Förenkla '+X+' + '+Y+' + '+c+' − '+X+'.',b+'x+'+c);
+  return choice('Vilken term kan du slå samman med '+term(a,'x²')+'?', [term(b,'x²'),term(b),String(a*b)],term(b,'x²'),'Samma bokstav måste ha samma exponent.');
+ case 'f8-equations':{
+  const sol=a+b;
+  if(mode===0)return num('Lös '+X+' + '+b+' = '+(a*sol+b)+'.','(('+ (a*sol+b) +'-'+b+')/'+a+')',sol,{start:'Ta bort det som adderas först. Dela sedan båda sidor med talet framför x.'});
+  if(mode===1)return num('Lös x − '+(a*b)+' = −'+b+'.','('+a*b+'-'+b+')',a*b-b,{start:'Addera samma tal i båda leden för att få x ensamt.'});
+  if(mode===2)return num('Lös '+a+'(x + '+b+') = '+(a*(sol+b))+'.','('+a*(sol+b)+'/'+a+'-'+b+')',sol,{start:'Dela båda sidor med faktorn framför parentesen. Lös sedan det som blir kvar.'});
+  if(mode===3)return num('Lös x / '+b+' − '+a+' = '+sum+'.','(('+sum+'+'+a+')*'+b+')',(sum+a)*b,{start:'Addera först, multiplicera sedan båda sidor med nämnaren.'});
+  if(mode===4)return num('Vilket värde på x uppfyller '+(a*sol-b)+' = '+X+' − '+b+'?','(('+ (a*sol-b) +'+'+b+')/'+a+')',sol,{start:'Höger och vänster får byta plats. Samma omvända steg gäller.'});
+  return num('Lös −'+X+' + '+b+' = '+(a*sol+b)+'.','(('+ (a*sol+b) +'-'+b+')/(-'+a+'))',-sol,{start:'När du delat bort konstanten, dela med hela den negativa koefficienten.'});
+ }
+ case 'f8-equation-problems':{
+  const sol=sum,step=a+3;
+  const contexts=[['En biograf tar '+step+' kr per biljett och '+b+' kr i bokningsavgift. Totalt betalar ni '+(step*sol+b)+' kr. Hur många biljetter köptes?','biljetter'],
+   ['Ett startbelopp på '+b+' kr växer med '+step+' kr i veckan. Efter hur många veckor är summan '+(step*sol+b)+' kr?','veckor'],
+   ['I en låda finns '+(step*sol+b)+' pennor. '+b+' pennor tas först undan. Resten delas i paket med '+step+' pennor i varje. Hur många paket blir det?','paket'],
+   ['Du sparar '+step+' kr per dag. Efter att ha gett bort '+b+' kr har du '+(step*sol-b)+' kr kvar. Hur många dagar sparade du?','dagar'],
+   ['Ett växtstöd har en startdel på '+b+' cm. Sedan läggs '+step+' cm till per del. Stödet blir '+(step*sol+b)+' cm. Hur många lika delar lades till?','delar'],
+   ['Dela '+(step*sol+b)+' kort mellan personer som får '+step+' kort var. Det blir '+b+' kort över. Hur många personer får kort?','personer']];
+  const [prompt,unit]=contexts[mode];
+  return num(prompt,mode===3?'(('+ (step*sol-b) +'+'+b+')/'+step+')':'(('+ (step*sol+b) +'-'+b+')/'+step+')',sol,{find:'antal '+unit,start:'Kalla det okända för x. Håll isär det som händer en gång och det som upprepas.'});
+ }
+ case 'f8-order':{
+  const boxes=[
+   [a+' + '+b+' · '+c,a+'+'+b+'*'+c,a+b*c,'Gånger räknas före plus.'],
+   ['('+a+' + '+b+') · '+c,'('+a+'+'+b+')*'+c,(a+b)*c,'Parentesen räknas först.'],
+   [a+'² − '+b+' · '+c,a+'**2-'+b+'*'+c,a*a-b*c,'Gör potens och multiplikation innan subtraktionen.'],
+   [a*b+' ÷ '+b+' + '+c,a*b+'/'+b+'+'+c,a+c,'Dela först, addera sedan.'],
+   [a*b*c+' ÷ '+b+' ÷ '+c,a*b*c+'/'+b+'/'+c,a,'Två divisioner på samma nivå räknas från vänster till höger.'],
+   [a+' − ('+b+' − '+c+')²',a+'-('+b+'-'+c+')**2',a-(b-c)**2,'Börja inuti parentesen, kvadrera sedan hela resultatet.']
+  ];
+  const [q,calc,ans,hint]=boxes[mode];return num('Beräkna '+q+'.',calc,ans,{start:hint});
+ }
+ default:return null;
+ }
+}
+function bank(id,index){
+ if(!supports(id)||!Number.isSafeInteger(index)||index<0||index>=4096)return null;
+ const fresh=freshAlgebra(id,index);
+ const x=fresh||make(id,index);
+ if(fresh?.type==='choice'&&x.opts.length>2){const n=Math.floor(index/6)%x.opts.length;x.opts=[...x.opts.slice(n),...x.opts.slice(0,n)];}
+ return x?Object.freeze({...x,key:'b'+index,variantIndex:index,skillId:id,lv:pick(index,['A','B','C','D','F']),generated:true}):null;
+}
+function fingerprint(q){
+ const p=String(q?.q||'').replace(/²/g,'^2').replace(/³/g,'^3').replace(/[‐−–—]/g,'-').replace(/\\(?:cdot|times)/g,'*').replace(/\\div/g,'/').replace(/[·×⋅]/g,'*').replace(/÷/g,'/').normalize('NFKC').toLowerCase()
+   .replace(/[\$]/g,'').trim()
+   .replace(/^(?:räkna ut|räkna|beräkna|förenkla|lös(?: ekvationen)?)[\s:]+/,'')
+   .replace(/\s+/g,'').replace(/[.?!:]+$/,'');
+ if(!p)return '';
+ let a=2166136261,b=2654435761;
+ const opts=q?.type==='choice'?(q.opts||[]).map(t=>String(t).normalize('NFKC').toLowerCase().replace(/\s+/g,'')).sort().join('/') : '';
+ const s=(q?.type||'num')+'|'+(q?.form||'')+'|'+p+'|'+opts;
+ for(let i=0;i<s.length;i++){a=Math.imul(a^s.charCodeAt(i),16777619);b=Math.imul(b^s.charCodeAt(i),2246822519);}
+ return (a>>>0).toString(36).padStart(7,'0')+(b>>>0).toString(36).padStart(7,'0');
+}
+
+return Object.freeze({make,bank,fingerprint,supports,ids});
 });

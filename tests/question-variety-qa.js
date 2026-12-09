@@ -46,13 +46,13 @@ for(const grade of ['grade8','grade9']){
  const one=E.trainingSet(grade,{chapter,n:5}),two=E.trainingSet(grade,{chapter,n:5});
  ok(one.length===5&&two.length===5,grade+' two complete rounds');
  const ks=new Set(one.map(x=>x.s+':'+x.key));
- ok(one.every(x=>G.supports(x.s)&&x.key.startsWith('v')),grade+' first batch generated');
+ ok(one.every(x=>G.supports(x.s)&&x.key.startsWith('b')),grade+' first batch generated');
  ok(two.every(x=>!ks.has(x.s+':'+x.key)),grade+' no exact repeated question when chapter restarted');
  const sid=grades[grade][0].id;
  const solo1=E.soloFresh(grade,sid),solo2=E.soloFresh(grade,sid);
- ok(solo1.length===3&&solo1.every(x=>x.key.startsWith('v')),grade+' fresh lesson exercises');
+ ok(solo1.length===3&&solo1.every(x=>x.key.startsWith('b')),grade+' fresh lesson exercises');
  ok(solo2.every(x=>!solo1.some(o=>o.key===x.key)),grade+' revisiting same lesson draws unseen variants');
- const n=E.prof(grade).practiceNext[sid];E._reset();ok(E.prof(grade).practiceNext[sid]===n,grade+' unseen cursor survives reload');
+ const n=E.prof(grade).bankNext[sid];E._reset();ok(E.prof(grade).bankNext[sid]===n,grade+' unseen cursor survives reload');
 }
 ok(!G.make('unknown',1),'unknown skill never creates an item');
 console.log('QUESTION VARIETY QA '+count+'/'+count+' PASS · 63 topics × 145 mathematical variants');

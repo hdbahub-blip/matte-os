@@ -35,10 +35,10 @@ assert(!content.includes(String.raw`main: 'x^2 = a \\Rightarrow x = \\sqrt{a}'`)
 assert(content.includes('det icke-negativa tal'), 'Principal square root must allow zero');
 assert(content.includes(String.raw`x = \\sqrt{a} \\text{ eller } x = -\\sqrt{a}`), 'Quadratic solutions are incomplete');
 for (const [path, src] of [['index',index],['root-worker',sw],['core',core]]) {
-  assert(src.includes('5.5.6'), path + ': stale core version');
+  assert(src.includes('5.5.8-study-bank'), path + ': stale core version');
 }
 for (const [path, src] of [['prov',provIndex],['prov-worker',provSw]]) {
-  assert(src.includes('5.5.6'), path + ': prov must load the current verified maths core');
+  assert(src.includes('5.5.8-study-bank'), path + ': prov must load the current verified maths core');
 }
 assert(provIndex.includes('1.2.5') && provSw.includes('1.2.5'), 'Prov worker/build version mismatch');
 console.log('Book-first and PWA version consistency: PASS');

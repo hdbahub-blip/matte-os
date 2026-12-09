@@ -32,6 +32,11 @@ const engine=process.argv[3]==='webkit'?'webkit':'chromium';
     await page.locator('.ux-math').click();
     await page.waitForURL(/#\/trana/);
     assert.match(await page.locator('#main h1').innerText(),/Rekommenderat nu/,'Matte opens a choice, not a surprise timed exercise');checks++;
+    // New profiles see a worked example before the first practice session.
+    await page.locator('#main .hero [data-h^="#/k/"]').first().click();
+    await page.locator('#main .skrow [data-h^="#/l/"]').first().click();
+    await page.locator('.paper-answer').waitFor();
+    await page.getByRole('button',{name:'Avsluta och gå tillbaka'}).click();
     await page.locator('#main [data-a="startTrain"]').first().click();
     await page.waitForURL(/#\/run/);
     assert.match(await page.locator('.fbar .ttl').innerText(),/Blandträning|Träna/);checks++;

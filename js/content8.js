@@ -534,13 +534,13 @@
 
   S.push({
     id: 'f8-conjugate', ch: 'f8-alg', w: [50], title: 'Konjugatregeln', sub: '(a + b)(a − b) = a² − b²',
-    idea: 'När två parenteser bara skiljer sig i **tecknet** – $(x + 5)(x - 5)$ – tar mittentermerna ut varandra ($+5x - 5x = 0$). Kvar blir **första i kvadrat minus andra i kvadrat**.',
-    anchor: 'Samma två termer, olika tecken → a² − b².',
-    cue: ['Två parenteser med samma termer men + i den ena och − i den andra.'],
+    idea: 'Regeln är en **genväg för två parenteser** med samma två termer och motsatta tecken: t.ex. $(x + 3)(x - 3)$. Multiplicerar du som vanligt får du $x^2 - 3x + 3x - 9$. $-3x$ och $+3x$ tar ut varandra. Kvar blir första termen i kvadrat **minus** den andra i kvadrat.',
+    anchor: 'Samma två termer, ett plus och ett minus. Kvadrera båda och sätt minus emellan.',
+    cue: ['Samma två termer i båda parenteserna, t.ex. (x + 3)(x − 3).', 'Inte (x + 3)(x + 3): där har parenteserna samma tecken.'],
     cvis: { t: 'conjugate', a: 'x', b: '3' },
     f: { name: 'Konjugatregeln', main: '(a + b)(a - b) = a^2 - b^2', when: 'Parenteserna har samma termer men olika tecken.', sym: [['a', 'första termen'], ['b', 'andra termen']], forms: [['Baklänges (faktorisera)', 'a^2 - b^2 = (a+b)(a-b)'], ['Med koefficient', '(2x+3)(2x-3) = 4x^2 - 9']], ex: '$(x + 3)(x - 3) = x^2 - 9$', trap: '$(2x)^2 = 4x^2$, inte $2x^2$. Kvadrera hela termen.' },
-    h1: 'Samma termer, olika tecken? Det är konjugatregeln.',
-    ex: { q: 'Förenkla (x + 3)(x − 3).', vis: { t: 'conjugate', a: 'x', b: '3' }, given: ['(x + 3)(x − 3)'], find: 'förenklat', rule: '(a+b)(a-b) = a^2 - b^2', steps: [['Vad är a och b?', '$a = x$, $b = 3$'], ['Varför försvinner mitten?', '$+3x - 3x = 0$'], ['Svar', '$x^2 - 9$']], ans: 'x² − 9' },
+    h1: 'Kolla först: är termerna likadana, men en parentes har plus och den andra minus?',
+    ex: { q: 'Förenkla $(3x + 2)(3x - 2)$.', vis: { t: 'conjugate', a: '3x', b: '2' }, given: ['(3x + 2)(3x − 2)'], find: 'ett uttryck utan parenteser', rule: '(a+b)(a-b) = a^2 - b^2', steps: [['Hitta de två termerna', 'Första termen är $3x$. Andra termen är $2$.'], ['Kvadrera hela första termen', '$(3x)^2 = 3x \\cdot 3x = 9x^2$'], ['Dra bort den andra i kvadrat', '$9x^2 - 2^2 = 9x^2 - 4$']], ans: '9x² − 4' },
     g: { q: 'Förenkla (x + 5)(x − 5).', vis: { t: 'conjugate', a: 'x', b: '5' }, given: ['(x + 5)(x − 5)'], find: 'förenklat', opts: ['x^2 - 25', 'x^2 + 25', 'x^2 - 10'], oc: 0, why: 'a² − b² med a = x, b = 5.', type: 'expr', a: 'x^2-25', form: 'expanded', start: '$x^2 - 5^2$', sol: ['$x^2 - 25$'], traps: [['x^2+25', 'Det ska vara minus: a² − b².'], ['x^2-10', '5² = 25, inte 10.']] },
     p: [
       { lv: 'A', q: 'Förenkla (x + 1)(x − 1).', type: 'expr', a: 'x^2-1', form: 'expanded', given: ['(x + 1)(x − 1)'], find: 'förenklat', start: 'a = x, b = 1', sol: ['$x^2 - 1$'] },
@@ -553,19 +553,22 @@
 
   S.push({
     id: 'f8-factor', ch: 'f8-alg', w: [50], title: 'Faktorisera', sub: 'bryt ut gemensam faktor',
-    idea: 'Faktorisera är **att multiplicera in baklänges**. Leta efter det som finns i **alla** termer, ställ det framför en parentes, och skriv det som blir kvar inuti.',
-    anchor: 'Kontroll: multiplicera in igen – får du tillbaka uttrycket?',
-    cue: ['Ordet faktorisera / bryt ut.'],
+    idea: 'Multiplicera in betyder att du delar upp en produkt: 3(x + 2) blir 3x + 6. **Faktorisera är tvärtom:** du samlar det som båda termerna har gemensamt framför en parentes. Inuti skriver du vad som blir kvar när varje term delats med den gemensamma faktorn.',
+    anchor: 'Hitta vad alla termer har gemensamt. Dela varje term. Kontrollera genom att multiplicera in igen.',
+    cue: ['Ordet faktorisera eller bryt ut: svaret ska vara skrivet som multiplikation.', 'Fullständigt: bryt ut allt som finns i varje term, även x om det finns överallt.'],
     cvis: { t: 'factor', g: '6', t1: 'x', t2: '2', expr: '6x + 12' },
     f: { name: 'Faktorisering', main: 'ab + ac = a(b + c)', when: 'Ett uttryck ska skrivas som en produkt.', sym: [['a', 'största gemensamma faktorn']], forms: [['Framåt (multiplicera in)', 'a(b + c) = ab + ac'], ['Med variabel', '3x^2 + 6x = 3x(x + 2)'], ['Konjugat', 'a^2 - b^2 = (a+b)(a-b)']], ex: '$6x + 12 = 6(x + 2)$', trap: 'Bryt ut den STÖRSTA gemensamma faktorn: 8x − 12 = 4(2x − 3), inte 2(4x − 6).' },
-    h1: 'Vad finns i alla termer? Det ställer du framför parentesen.',
-    ex: { q: 'Faktorisera 6x + 12.', vis: { t: 'factor', g: '6', t1: 'x', t2: '2', expr: '6x + 12' }, given: ['6x + 12'], find: 'som produkt', rule: 'ab + ac = a(b+c)', steps: [['Vad delar både 6x och 12?', '6'], ['Vad blir kvar?', '$6x / 6 = x$ och $12/6 = 2$'], ['Svar', '$6(x + 2)$'], ['Kontroll', '$6 \\cdot x + 6 \\cdot 2 = 6x + 12$ ✓']], ans: '6(x + 2)' },
+    h1: 'Börja med koefficienterna. Finns x också i alla termer?',
+    ex: { q: 'Faktorisera $12x^2 - 18x$ fullständigt.', vis: { t: 'factor', g: '6x', t1: '2x', t2: '−3', expr: '12x² − 18x' }, given: ['12x² − 18x'], find: 'en produkt med största gemensamma faktorn', rule: 'ab + ac = a(b+c)', steps: [['Hitta den gemensamma faktorn', '12 och 18 kan båda delas med 6. Båda termerna innehåller x. Bryt ut $6x$.'], ['Se vad som är kvar av varje term', '$6x \\cdot 2x = 12x^2$ och $6x \\cdot (-3) = -18x$.'], ['Sätt det som är kvar i parentes', '$6x(2x - 3)$. Kontroll: $6x \\cdot 2x - 6x \\cdot 3 = 12x^2 - 18x$.']], ans: '6x(2x − 3)' },
     g: { q: 'Faktorisera 5x + 15.', vis: { t: 'factor', g: '5', t1: 'x', t2: '3', expr: '5x + 15' }, given: ['5x + 15'], find: 'som produkt', opts: ['5(x + 3)', '5(x + 15)', 'x(5 + 15)'], oc: 0, why: '5 finns i båda: 5x = 5 · x och 15 = 5 · 3.', type: 'expr', a: '5(x+3)', form: 'factored', start: 'Bryt ut 5.', sol: ['$5(x + 3)$'] },
     p: [
       { lv: 'A', q: 'Faktorisera 8x − 12 fullständigt.', vis: { t: 'factor', g: '4', t1: '2x', t2: '−3', expr: '8x − 12' }, type: 'expr', a: '4(2x-3)', form: 'factored', gcf: 4, given: ['8x − 12'], find: 'som produkt', start: 'Största gemensamma faktor är 4.', sol: ['$4(2x - 3)$'] },
       { lv: 'B', q: 'Faktorisera 3x² + 6x fullständigt.', type: 'expr', a: '3x(x+2)', form: 'factored', gcf: '3x', given: ['3x² + 6x'], find: 'som produkt', start: 'Både 3 och x finns i båda termerna.', sol: ['$3x(x + 2)$'] },
       { lv: 'C', q: 'Faktorisera 10x + 25 fullständigt.', type: 'expr', a: '5(2x+5)', form: 'factored', gcf: 5, given: ['10x + 25'], find: 'som produkt', start: 'Vilket tal delar både 10 och 25?', sol: ['$5(2x + 5)$'] },
-      { lv: 'F', q: 'Faktorisera x² − 16.', type: 'expr', a: '(x+4)(x-4)', form: 'factored', given: ['x² − 16'], find: 'som produkt', start: 'Kvadrat minus kvadrat → konjugatregeln baklänges.', sol: ['$x^2 - 4^2 = (x + 4)(x - 4)$'] }
+      { lv: 'F', q: 'Faktorisera x² − 16.', type: 'expr', a: '(x+4)(x-4)', form: 'factored', given: ['x² − 16'], find: 'som produkt', start: 'Kvadrat minus kvadrat → konjugatregeln baklänges.', sol: ['$x^2 - 4^2 = (x + 4)(x - 4)$'] },
+      { lv: 'B', q: 'Faktorisera $21x + 14$ fullständigt.', type: 'expr', a: '7(3x+2)', form: 'factored', gcf: 7, given: ['21x + 14'], find: 'en produkt', start: 'Vad är det största tal som delar både 21 och 14?', sol: ['$21x / 7 = 3x$ och $14 / 7 = 2$', '$7(3x + 2)$'], ab: ['M'] },
+      { lv: 'D', q: 'Hur kan du se att $2(6x + 9)$ inte är en fullständig faktorisering av $12x + 18$?', type: 'choice', opts: ['Det är inte samma värde.', 'Båda termerna i parentesen går fortfarande att dela med 3.', 'Det går inte att bryta ut mer.'], a: 'Båda termerna i parentesen går fortfarande att dela med 3.', start: 'Undersök vad 6x och 9 har gemensamt.', sol: ['$2(6x + 9) = 2 \\cdot 3(2x + 3)$', 'Fullständigt: $6(2x + 3)$.'], ab: ['B', 'R'] },
+      { lv: 'F', q: 'Faktorisera $20x^2 - 35x$ fullständigt.', type: 'expr', a: '5x(4x-7)', form: 'factored', gcf: '5x', given: ['20x² − 35x'], find: 'en produkt', start: 'Ta största gemensamma faktor för 20 och 35, och ta också med x.', sol: ['Bryt ut $5x$. Då blir $20x^2 / 5x = 4x$ och $-35x / 5x = -7$.', '$5x(4x - 7)$'], ab: ['M', 'R'] }
     ],
     kw: 'faktorisera bryt ut gemensam faktor faktorisering produkt'
   });
@@ -780,8 +783,8 @@
 
   S.push({
     id: 'f8-formulas', ch: 'f8-alg', w: [49], title: 'Formler', sub: 'sätta in värden och lösa ut',
-    idea: 'En **formel** är en regel med variabler, t.ex. $s = v \\cdot t$ (sträcka = hastighet · tid). Du kan **sätta in** värden och räkna, eller **lösa ut** en variabel precis som i en ekvation: $t = s / v$.',
-    anchor: 'Skriv av formeln, sätt in det du vet, lös ut det du söker.',
+    idea: 'En **formel** visar hur olika saker hänger ihop. Till exempel visar $s = v \\cdot t$ hur sträckan beror på hastighet och tid. **Sätta in** betyder att byta ut en bokstav mot det givna talet. **Lösa ut** betyder att få bokstaven du söker ensam, genom att göra samma sak på båda sidor om likhetstecknet.',
+    anchor: 'Ring in bokstaven som frågan söker. Sätt in det du vet. Om den okända inte står ensam, gör samma sak på båda sidor. Svara med enheten.',
     cue: ['En formel som s = v · t, A = b · h / 2 eller O = 2(b + h).', 'Värden för variablerna är givna och en saknas.'],
     cvis: { t: 'balance', left: 's', right: 'v · t' },
     f: {
@@ -790,10 +793,10 @@
       forms: [['Lös ut v', 'v = \\dfrac{s}{t}'], ['Lös ut t', 't = \\dfrac{s}{v}'], ['Sätt in', 's = 80 \\cdot 3 = 240']],
       ex: '$s = v \\cdot t = 80 \\cdot 3 = 240$ km', trap: 'Sätt in tal med rätt enhet, och lös ut precis som i en ekvation: samma sak på båda sidor.'
     },
-    h1: 'Vilken variabel söker du? Sätt in de andra och lös ut.',
+    h1: 'Vilken bokstav söker du? Markera den innan du sätter in några tal.',
     ex: {
-      q: 'En bil kör med hastigheten 80 km/h i 3 timmar. Hur långt kör den? ($s = v \\cdot t$)', given: ['v = 80 km/h', 't = 3 h'], find: 's', rule: 's = v \\cdot t',
-      steps: [['Skriv formeln', '$s = v \\cdot t$'], ['Sätt in värdena', '$s = 80 \\cdot 3$'], ['Räkna', '$240$ km']], ans: '240 km'
+      q: 'En buss kör 126 km med en medelhastighet på 42 km/h. Hur lång tid tar det?', vis: { t: 'balance', left: '126', right: '42 · t' }, given: ['s = 126 km', 'v = 42 km/h'], find: 'tiden t', rule: 's = v \\cdot t',
+      steps: [['Sätt in det du vet', '$126 = 42 \\cdot t$'], ['Gör samma sak på båda sidor', 'Dela båda sidor med 42: $126/42 = t$.'], ['Svara med enhet och kontrollera', '$t = 3$ timmar. Kontroll: $42 \\cdot 3 = 126$ km.']], ans: '3 timmar'
     },
     g: {
       q: 'Omkretsen av en rektangel är $O = 2(b + h)$. Bestäm O när b = 7 cm och h = 4 cm.', given: ['b = 7', 'h = 4'], find: 'O',
@@ -806,7 +809,10 @@
       { lv: 'C', q: 'Sträckan är $s = v \\cdot t$. Det gäller att s = 150 km och v = 50 km/h. Bestäm t.', type: 'num', a: 3, u: 'h', calc: '150/50', given: ['s = 150', 'v = 50'], find: 't', start: 'Lös ut t: $t = s / v$.', sol: ['$150 = 50 \\cdot t$', '$t = 150 / 50 = 3$ h'], traps: [[7500, 'Du multiplicerade. Lös ut t: dela s med v.']], ab: ['M', 'R'] },
       { lv: 'D', q: 'En taxiresa kostar $p = 45 + 12k$ kronor, där k är antal km. Vad kostar en resa på 18 km?', type: 'num', a: 261, u: 'kr', calc: '45+12*18', given: ['p = 45 + 12k', 'k = 18'], find: 'p i kr', start: 'Sätt in k = 18.', sol: ['$p = 45 + 12 \\cdot 18$', '$= 45 + 216 = 261$ kr'], traps: [[1026, 'Du räknade (45 + 12) · 18. Gånger före plus: 12 · 18 först.']], ab: ['P', 'M'] },
       { lv: 'D', q: 'Vilken formel visar kostnaden K för n biljetter à 85 kr plus en avgift på 20 kr?', type: 'choice', opts: ['K = 85n + 20', 'K = 85 + 20n', 'K = 105n', 'K = 85 · 20 · n'], a: 'K = 85n + 20', traps: [['K = 85 + 20n', 'Här är det avgiften som multipliceras med n. Avgiften betalas bara en gång.'], ['K = 105n', 'Avgiften 20 kr tillkommer en gång – den multipliceras inte med n.']], sol: ['n biljetter: $85 \\cdot n$', 'plus avgiften en gång: $+ 20$'], ab: ['K', 'P'] },
-      { lv: 'F', q: 'Taxiresan kostar $p = 45 + 12k$ kronor. En resa kostade 333 kr. Hur många km var den?', type: 'num', a: 24, u: 'km', calc: '(333-45)/12', given: ['p = 333', 'p = 45 + 12k'], find: 'k', start: 'Sätt in p = 333 och lös ut k: $333 = 45 + 12k$.', sol: ['$333 = 45 + 12k$', '$12k = 288$', '$k = 24$ km'], traps: [[27.75, 'Du delade 333 med 12 men glömde dra bort startavgiften 45 först.']], ab: ['P', 'M'] }
+      { lv: 'F', q: 'Taxiresan kostar $p = 45 + 12k$ kronor. En resa kostade 333 kr. Hur många km var den?', type: 'num', a: 24, u: 'km', calc: '(333-45)/12', given: ['p = 333', 'p = 45 + 12k'], find: 'k', start: 'Sätt in p = 333 och lös ut k: $333 = 45 + 12k$.', sol: ['$333 = 45 + 12k$', '$12k = 288$', '$k = 24$ km'], traps: [[27.75, 'Du delade 333 med 12 men glömde dra bort startavgiften 45 först.']], ab: ['P', 'M'] },
+      { lv: 'A', q: 'Cykelhyra kostar $K = 35 + 22t$ kr, där t är antal timmar. Vad kostar 4 timmar?', type: 'num', a: 123, u: 'kr', calc: '35+22*4', given: ['K = 35 + 22t', 't = 4'], find: 'priset', start: 'Byt bara ut t mot 4.', sol: ['$K = 35 + 22 \\cdot 4 = 35 + 88$', '$= 123$ kr'], ab: ['M', 'P'] },
+      { lv: 'C', q: 'Triangelns area är 42 cm² och höjden är 7 cm. Hur lång är basen? Använd $A = \\frac{b \\cdot h}{2}$.', type: 'num', a: 12, u: 'cm', calc: '42*2/7', given: ['A = 42 cm²', 'h = 7 cm'], find: 'basen b', start: 'Sätt in 42 och 7. Multiplicera sedan båda sidor med 2.', sol: ['$42 = (b \\cdot 7)/2$', '$84 = 7b$', '$b = 12$ cm'], ab: ['M', 'R'] },
+      { lv: 'F', q: 'En kran fyller enligt $V = 8t + 12$, där V är liter och t är minuter. Hur många liter fanns i kärlet från början?', type: 'num', a: 12, u: 'l', calc: '8*0+12', given: ['V = 8t + 12'], find: 'volymen vid t = 0', start: 'Från början betyder att ingen tid har gått.', sol: ['Sätt $t = 0$.', '$V = 8 \\cdot 0 + 12 = 12$ liter.'], ab: ['B', 'R'] }
     ],
     kw: 'formel formler sätta in värden lösa ut variabel sträcka hastighet tid omkrets area temperatur taxi'
   });
@@ -824,17 +830,16 @@
       { lv: 'F', q: 'Alla sidor i en rektangel dubblas. Vad händer med omkretsen?', type: 'choice', opts: ['Den dubblas', 'Den fyrdubblas', 'Den förblir lika'], a: 'Den dubblas', traps: [['Den fyrdubblas', 'Det gäller arean. Omkretsen är en längd och dubblas.']], sol: ['O = 2(b + h); dubbla sidor ger 2 · O'], ab: ['R'] });
   S.find(s => s.id === 'f8-conjugate').p.push(
       { lv: 'F', q: 'Stämmer det att $(x + 3)^2 = x^2 + 9$?', type: 'choice', opts: ['Ja', 'Nej – (x + 3)² = x² + 6x + 9'], a: 'Nej – (x + 3)² = x² + 6x + 9', traps: [['Ja', '(x + 3)² = (x + 3)(x + 3). Multiplicera alla termer: x² + 3x + 3x + 9 = x² + 6x + 9. Mittentermen försvinner bara i konjugatregeln (x+3)(x−3).']], sol: ['(x+3)(x+3) = x² + 3x + 3x + 9'], ab: ['R', 'K'] });
+  S.find(s => s.id === 'f8-conjugate').p.push(
+      { lv: 'C', q: 'Använd konjugatregeln för att räkna $42 \\cdot 38$ i huvudet.', type: 'num', a: 1596, calc: '42*38', given: ['42 = 40 + 2', '38 = 40 − 2'], find: 'produkten', start: 'Talen ligger lika långt från 40: (40 + 2)(40 − 2).', sol: ['$40^2 - 2^2 = 1600 - 4$', '$= 1596$'], ab: ['M', 'R'] },
+      { lv: 'D', q: 'Vilken produkt får förenklas med konjugatregeln direkt?', type: 'choice', opts: ['(x + 6)(x + 6)', '(x + 6)(x − 4)', '(x + 6)(x − 6)', '(2x + 6)(x − 6)'], a: '(x + 6)(x − 6)', start: 'Leta efter två likadana termer i båda parenteserna, men olika tecken.', sol: ['De båda termerna är x och 6. Bara tecknet skiljer sig.', 'Det blir $x^2 - 36$.'], traps: [['(x + 6)(x + 6)', 'Båda har plus. Då tar mittentermerna inte ut varandra.'], ['(x + 6)(x − 4)', '6 och 4 är inte samma term.'], ['(2x + 6)(x − 6)', '2x och x är inte samma term.']], ab: ['B', 'R'] });
   S.find(s => s.id === 'f8-expressions').p.push(
       { lv: 'F', q: 'Stämmer det att $2x + 3x = 5x^2$?', type: 'choice', opts: ['Ja', 'Nej – 2x + 3x = 5x'], a: 'Nej – 2x + 3x = 5x', traps: [['Ja', 'Vid addition läggs bara talen framför x ihop; x² uppstår först vid multiplikation (x · x).']], sol: ['2x + 3x = (2+3)x = 5x'], ab: ['R', 'K'] });
 
   const ORDER = ["f8-fractions-compare","f8-fractions-add","f8-fractions-multiply","f8-fractions-divide","f8-decimals","f8-powers","f8-powers-ten","f8-negative","f8-order","f8-primes","f8-simplify-fraction","f8-units","f8-perimeter","f8-area","f8-large-area","f8-circle-circ","f8-circle-area","f8-sector","f8-volume-units","f8-cylinder","f8-pyramid","f8-cone","f8-sphere","f8-surface-area","f8-area-more","f8-density","f8-expressions","f8-equations","f8-x-both-sides","f8-parentheses-add","f8-parentheses-multiply","f8-equations-more","f8-equation-problems","f8-formulas","f8-conjugate","f8-factor"];
   S.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 
-  // The school scope changed. Keep the originals for history/audit, but only
-  // publish active skills to lessons, search, shared practice and both exam modes.
-  const retired = Object.freeze(['f8-formulas', 'f8-conjugate', 'f8-factor']);
-  const active = S.filter(skill => !retired.includes(skill.id));
-  Object.defineProperty(active, 'retiredIds', { value: retired });
-  root.MO_CONTENT8 = active;
-  if (typeof module !== 'undefined' && module.exports) module.exports = active;
+  // The grade 8 algebra exam again includes formulas, conjugates and factoring.
+  root.MO_CONTENT8 = S;
+  if (typeof module !== 'undefined' && module.exports) module.exports = S;
 })(typeof window !== 'undefined' ? window : globalThis);

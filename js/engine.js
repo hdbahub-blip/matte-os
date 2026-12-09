@@ -24,6 +24,7 @@
   const chapterSkills = (pid, chId) => skillsOf(pid).filter(s => s.ch === chId);
   const item = (sid, key) => { const s = SKILLS[sid]; if (!s) return null;
     if(/^v(0|[1-9]\d{0,6})$/.test(String(key)))return VAR?.make?.(sid,Number(String(key).slice(1)))||null;
+    if(/^b(0|[1-9]\d{0,3})$/.test(String(key)))return VAR?.bank?.(sid,Number(String(key).slice(1)))||null;
     return key === 'g' ? s.g : /^p\d+$/.test(String(key)) ? s.p[Number(String(key).slice(1))]||null : null;
   };
 
@@ -39,11 +40,12 @@
   /* ---------- Lagring ---------- */
   const KEY = 'matteos.v5';
   const blankTables = () => ({ v: 1, facts: {}, sessions: [] });
-  const blankProfile = () => ({ name: '', attempts: [], lessons: {}, rests: {}, tests: [], tables: blankTables(), practiceNext: {} });
+  const blankProfile = () => ({ name: '', attempts: [], lessons: {}, rests: {}, tests: [], tables: blankTables(), practiceNext: {}, bankNext: {}, practiceSeen: [] });
   const defaultState = () => ({ v: 5, active: null, profiles: { grade9: blankProfile(), grade8: blankProfile() }, settings: {}, created: new Date().toISOString() });
   let mem = null;
   function safeGet() { try { return root.localStorage ? root.localStorage.getItem(KEY) : null; } catch (e) { return null; } }
   function safeSet(v) { try { if (!root.localStorage) return false; root.localStorage.setItem(KEY, v); return true; } catch (e) { return false; } }
+  const sanitizeSeen = src => Array.isArray(src) ? [...new Set(src.filter(v=>typeof v==='string'&&/^[a-z0-9]{14}$/.test(v)))].slice(0,30000) : [];
   function sanitize(st) {
     const d = defaultState();
     if (!st || typeof st !== 'object') return d;
@@ -57,6 +59,8 @@
         rests: p.rests && typeof p.rests === 'object' ? p.rests : {},
         tests: Array.isArray(p.tests) ? p.tests.slice(-50) : [],
         practiceNext: Object.fromEntries(Object.entries(p.practiceNext||{}).filter(([id,v])=>knownForHistory(pid, id)&&Number.isSafeInteger(v)&&v>=0&&v<=1000000).slice(0,100)),
+        bankNext: Object.fromEntries(Object.entries(p.bankNext||{}).filter(([id,v])=>knownForHistory(pid,id)&&Number.isSafeInteger(v)&&v>=0&&v<=4096).slice(0,100)),
+        practiceSeen: sanitizeSeen(p.practiceSeen),
         tables: p.tables && typeof p.tables === 'object'
           ? { v: 1, facts: p.tables.facts && typeof p.tables.facts === 'object' ? p.tables.facts : {}, sessions: Array.isArray(p.tables.sessions) ? p.tables.sessions.slice(-120) : [] }
           : blankTables()
@@ -74,9 +78,10 @@
     return mem;
   }
   let storageWarningSent = false;
-  function save() {
+  function save(sync=true) {
     if(root.MO_STUDY?.canWriteLocal?.()===false){if(root.document&&typeof root.CustomEvent==='function')root.document.dispatchEvent(new root.CustomEvent('matte-os-storage-error'));return false;}
     if (!mem) return false;
+    if(sync)for(const pid of ['grade9','grade8'])syncReservations(pid,mem.profiles[pid]);
     const ok = safeSet(JSON.stringify(mem));
     if (ok) { storageWarningSent = false; root.MO_STUDY?.markDirty('math'); }
     else if (!storageWarningSent) {
@@ -213,53 +218,112 @@
 
   /* ---------- Träningsurval ---------- */
   function shuffle(a, seed) { const r = a.slice(); let s = seed || Date.now(); for (let i = r.length - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; const j = Math.floor(s / 233280 * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; }
-  function lastSeen(pid, sid, key) { const A = prof(pid).attempts; for (let i = A.length - 1; i >= 0; i--) if (A[i].s === sid && A[i].x === key) return A[i].t; return 0; }
-  // A draw is an exposure, not a graded attempt: do not fake mastery or erase history.
-  function variantDraw(pid,sid,n=1) {
+  // Track delivered content, not just changing ids. Historical v-keys still
+  // resolve exactly as published. Reservations never count as graded answers.
+  const SEEN_LIMIT=30000, BANK_LIMIT=4096, LEGACY_SCAN_LIMIT=4096;
+  let seenCache=new WeakMap();
+  function practiceSign(q){return VAR?.fingerprint?.(q)||'';}
+  function seenFor(p) {
+    let seen=seenCache.get(p);
+    if(seen)return seen;
+    seen=new Set(p.practiceSeen);
+    for(const a of p.attempts) {
+      const q=practiceSign(item(a.s,a.x));
+      if(q)seen.add(q);
+    }
+    // Before the new release only a counter was stored for generated tasks;
+    // cover even previously drawn/skipped questions, not just graded answers.
+    for(const [sid,cursor] of Object.entries(p.practiceNext||{})) {
+      for(let i=0;i<Math.min(cursor,LEGACY_SCAN_LIMIT);i++){
+        const key=practiceSign(VAR?.make?.(sid,i));
+        if(key)seen.add(key);
+      }
+    }
+    seenCache.set(p,seen);
+    return seen;
+  }
+  function syncReservations(pid,p) {
+    let raw;
+    try{raw=JSON.parse(safeGet()||'null')?.profiles?.[pid];}catch(_){}
+    if(!raw)return;
+    for(const [sid,n] of Object.entries(raw.bankNext||{})){
+      if(Number.isSafeInteger(n)&&n>=0&&n<=BANK_LIMIT&&knownForHistory(pid,sid))p.bankNext[sid]=Math.max(p.bankNext[sid]||0,n);
+    }
+    const seen=seenFor(p), stored=new Set(p.practiceSeen);
+    for(const sig of sanitizeSeen(raw.practiceSeen)){
+      seen.add(sig);
+      if(!stored.has(sig)&&p.practiceSeen.length<SEEN_LIMIT){stored.add(sig);p.practiceSeen.push(sig);}
+    }
+  }
+  function grant(p,sid,q){
+    const sig=practiceSign(q), used=seenFor(p);
+    if(!sig||used.has(sig)||p.practiceSeen.length>=SEEN_LIMIT)return null;
+    used.add(sig);p.practiceSeen.push(sig);
+    return {s:sid,key:q.key};
+  }
+  function variantDraw(pid,sid,n=1,authored=[],accept=()=>true) {
     const s=SKILLS[sid],p=prof(pid),out=[];
-    if(!s||s.profile!==pid||!VAR?.supports?.(sid))return out;
-    let cursor=Math.max(0,Number(p.practiceNext?.[sid])||0);
-    for(const a of p.attempts)if(a.s===sid&&/^v\d+$/.test(a.x))cursor=Math.max(cursor,Number(a.x.slice(1))+1);
-    cursor=Math.min(cursor,999999);
-    for(let i=0;i<n&&cursor<=1000000;i++,cursor++)out.push({s:sid,key:'v'+cursor});
-    p.practiceNext[sid]=cursor;
+    if(!s||s.profile!==pid||!VAR?.supports?.(sid)||root.MO_STUDY?.canWriteLocal?.()===false)return out;
+    syncReservations(pid,p);
+    for(const q of authored) {
+      if(out.length>=n)break;
+      const x=grant(p,sid,q);if(x)out.push(x);
+    }
+    let i=p.bankNext[sid]||0;
+    while(out.length<n&&i<BANK_LIMIT&&p.practiceSeen.length<SEEN_LIMIT){
+      const shape=VAR.bank(sid,i++);
+      const x=shape&&accept(shape)?grant(p,sid,shape):null;
+      if(x)out.push(x);
+    }
+    p.bankNext[sid]=i;
     return out;
+  }
+  function readyToTrain(pid,sid){
+    const L=lessonState(pid,sid);
+    return !!(L.introSeen||L.done||L.step>0||level(pid,sid)>=3);
   }
   function trainingSet(pid, opts) {
     const n=Math.max(1,Math.min(30,Number(opts?.n)||5));
     let pool=opts?.skill?[SKILLS[opts.skill]].filter(s=>s?.profile===pid):chapterSkills(pid,opts?.chapter);
-    const {week,phase}=schoolWeek();
-    if(!opts?.skill&&phase==='term'){const taught=pool.filter(s=>s.w[0]<=week);if(taught.length>=2)pool=taught;}
-    // Weak/due skills take priority. Within each one choose a fresh, mathematically
-    // checked variant, not the original static p0..p4 again.
+    if(!opts?.skill&&opts?.learnedOnly)pool=pool.filter(s=>readyToTrain(pid,s.id));
+    if(opts?.skills){const wanted=new Set(opts.skills);pool=skillsOf(pid).filter(s=>wanted.has(s.id));}
     const ranked=pool.map(s=>({s,l:level(pid,s.id),
       t:Math.max(0,...prof(pid).attempts.filter(a=>a.s===s.id).map(a=>a.t||0))}))
-      .sort((a,b)=>a.l-b.l||a.t-b.t).slice(0,Math.max(1,Math.min(n,pool.length)));
+      .sort((a,b)=>a.l-b.l||a.t-b.t);
     const picks=[];
     while(picks.length<n&&ranked.length){
       let advanced=false;
       for(const {s} of ranked){
         if(picks.length>=n)break;
-        const fresh=variantDraw(pid,s.id,1)[0];
-        if(fresh){picks.push(fresh);advanced=true;continue;}
-        const items=[...s.p].sort((a,b)=>lastSeen(pid,s.id,a.key)-lastSeen(pid,s.id,b.key));
-        const old=items.find(a=>!picks.some(x=>x.s===s.id&&x.key===a.key));
-        if(old){picks.push({s:s.id,key:old.key});advanced=true;}
+        const fresh=variantDraw(pid,s.id,1,[],opts?.openOnly?q=>q.type==='num'||q.type==='expr':undefined)[0];
+        if(fresh){picks.push(fresh);advanced=true;}
       }
       if(!advanced)break;
     }
-    if(picks.some(x=>x.key.startsWith('v')))save();
-    return shuffle(picks,Date.now()%9973);
+    if(pool.length&&!save())return [];
+    // In a single moment, consecutive variants use different reasoning paths.
+    return pool.length<=1?picks:shuffle(picks,Date.now()%9973);
+  }
+  function guidedFresh(pid,sid) {
+    const s=SKILLS[sid];if(!s||s.profile!==pid)return null;
+    const x=variantDraw(pid,sid,1,[s.g])[0];if(!save())return null;
+    return x?item(x.s,x.key):null;
   }
   function soloFresh(pid,sid) {
-    const keys=variantDraw(pid,sid,3);
-    if(keys.length===3){save();return keys.map(x=>item(x.s,x.key));}
-    return SKILLS[sid]?.profile === pid ? soloSet(SKILLS[sid]) : [];
+    const x=variantDraw(pid,sid,3);if(!save())return [];
+    return x.map(y=>item(y.s,y.key));
   }
-  function testSet(pid, chId, n) {
-    const sk = chapterSkills(pid, chId);
-    const picks = sk.map(s => { const pref = s.p.filter(p => p.lv === 'F' || p.lv === 'D'); const c = pref.length ? pref : s.p; return { s: s.id, key: c[Math.floor(Math.random() * c.length)].key }; });
-    return shuffle(picks, Date.now() % 7919).slice(0, n || Math.min(8, picks.length));
+  function assessmentQuestion(pid,sid,mode,extra=false){
+    const s=SKILLS[sid]; if(!s||s.profile!==pid)return null;
+    const levels=mode==='prov'?['F','D']:['C','B'];
+    const authored=s.p.filter(p=>levels.includes(p.lv)).sort((a,b)=>levels.indexOf(a.lv)-levels.indexOf(b.lv));
+    const x=variantDraw(pid,sid,1,extra?[]:authored)[0];
+    return x?{...x,item:item(x.s,x.key)}:null;
+  }
+  function testSet(pid,chId,n) {
+    const sk=chapterSkills(pid,chId);
+    const picks=sk.slice(0,n||sk.length).map(s=>assessmentQuestion(pid,s.id,'prov')).filter(Boolean);save();
+    return shuffle(picks,Date.now()%7919);
   }
 
   /* ---------- Sök (elevens egna ord → rätt moment) ---------- */
@@ -304,14 +368,14 @@
     }
     const previous = mem || load();
     mem = sanitize(st);
-    if (!save()) { mem = previous; return { ok: false, msg: 'Kunde inte skriva återställningen till enheten. Tidigare framsteg har behållits.' }; }
+    if (!save(false)) { mem = previous; return { ok: false, msg: 'Kunde inte skriva återställningen till enheten. Tidigare framsteg har behållits.' }; }
     if (obj?.knep && root.MOKnep && typeof root.MOKnep.importData === 'function') root.MOKnep.importData(obj.knep);
     const n = mem.profiles.grade9.attempts.length + mem.profiles.grade8.attempts.length;
     return { ok: true, msg: `Återställt. ${n} sparade svar lästes in.` };
   }
-  function resetProfile(pid) { load().profiles[pid] = { ...blankProfile(), name: prof(pid).name }; save(); }
+  function resetProfile(pid) { load().profiles[pid] = { ...blankProfile(), name: prof(pid).name }; save(false); }
 
-  const API = { CORE, SKILLS, skillsOf, chapterSkills, item, soloSet, soloFresh, variantDraw, state, prof, save, load, sanitize, migrateV4, record, level, levelInfo, LEVELS, chapterStats, lessonState, setLesson, isoWeek, schoolWeek, upcomingExam, restInfo, recommend, trainingSet, testSet, search, exportData, importData, resetProfile, daysUntil, now, independent, _reset: () => { mem = null; } };
+  const API = { CORE, SKILLS, skillsOf, chapterSkills, item, soloSet, soloFresh, guidedFresh, variantDraw, assessmentQuestion, readyToTrain, state, prof, save, load, sanitize, migrateV4, record, level, levelInfo, LEVELS, chapterStats, lessonState, setLesson, isoWeek, schoolWeek, upcomingExam, restInfo, recommend, trainingSet, testSet, search, exportData, importData, resetProfile, daysUntil, now, independent, _reset: () => { mem = null; seenCache=new WeakMap(); } };
   root.MOEngine = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

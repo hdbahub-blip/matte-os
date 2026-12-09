@@ -43,6 +43,11 @@ const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
     ok(stored === 'day,n,seen', width + ' only counts stored: ' + stored);
     // Real exercise: stuck helper next to the hint, opens and closes with Escape, no answer shown.
     await p.click('.ux-math');
+    // New profiles see a worked example before the first practice session.
+    await p.locator('#main .hero [data-h^="#/k/"]').first().click();
+    await p.locator('#main .skrow [data-h^="#/l/"]').first().click();
+    await p.locator('.paper-answer').waitFor();
+    await p.getByRole('button',{name:'Avsluta och gå tillbaka'}).click();
     await p.waitForSelector('#main [data-a="startTrain"]');
     await p.click('#main [data-a="startTrain"]');
     await p.waitForSelector('[data-a="hint"],[data-a="showsol"]', { timeout: 15000 });
