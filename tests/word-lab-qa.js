@@ -86,7 +86,7 @@ for(const asset of ['word-lab-content.js?v=2.0.0','ordlek.js?v=2.1.0-no-repeat',
  ok(sw.includes(asset),'Word Quest asset cached offline '+asset);
  ok(root.includes('lara/'+asset),'root upgrade precaches Word Quest asset '+asset);
 }
-ok(sw.includes('5.11.0-20261210-activity-sync'),'isolated learning cache correctly bumped');
+ok(sw.includes('5.12.0-20261210-diary-studio'),'isolated learning cache correctly bumped');
 ok(root.includes('6.16.0-20261210-activity-sync'),'root PWA cache correctly bumped');
 ok(hub.includes("plainLink('#/ord/'+lang"),'both language studios expose the word lab directly');
 ok(app.includes("MO_ORDLEK.screen(p.split('/')[2])"),'original route preserved');

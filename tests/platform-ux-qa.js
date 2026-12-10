@@ -42,7 +42,7 @@ const debate=read('lara/debatt-app.js');
 ok(debate.includes('document.documentElement.lang=ui.lang'),'debate document language follows selected game');
 const root=read('sw.js'),learning=read('lara/sw.js'),exam=read('prov/sw.js');
 ok(root.includes("6.16.0-20261210-activity-sync"),'root cache version includes learner-first assets');
-ok(learning.includes('5.11.0-20261210-activity-sync'),'learning cache version changed');
+ok(learning.includes('5.12.0-20261210-diary-studio'),'learning cache version changed');
 ok(exam.includes('v1.3.15-20261210-activity-sync'),'exam cache version changed');
 ok(learning.includes("'../css/unified-student-ui.css'"),'offline shared stylesheet intercepted by learning worker');
 ok(!learning.includes("pg?pages[pg]:'./index.html','./studio"),'no accidental multi-item cache navigation key');

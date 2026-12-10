@@ -33,7 +33,7 @@ for(const asset of ['speaking-play.js','speaking-play.css','speaking-lab-example
 }
 ok(page.includes('<html lang="en">'),'the standalone speaking page is marked English');
 ok(!page.includes('speaking-lab-simple.js')&&!page.includes('speaking-lab-simple.css'),'old busy layout not loaded');
-ok(sw.includes('5.11.0-20261210-activity-sync')&&sw.includes('speaking-lab.html?v=3.1.0-pace-words'),'isolated versioned offline cache');
+ok(sw.includes('5.12.0-20261210-diary-studio')&&sw.includes('speaking-lab.html?v=3.1.0-pace-words'),'isolated versioned offline cache');
 for(const forbidden of ['getUserMedia','MediaRecorder','webkitSpeechRecognition','XMLHttpRequest','sendBeacon','fetch(','input type="text"','textarea']){
  ok(!js.includes(forbidden),'no personal response capture '+forbidden);
 }
