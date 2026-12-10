@@ -41,10 +41,12 @@ function learnerProgressNote(g){
    '<a class="btn secondary" href="'+href+'">Öva nu</a><small>Bygger endast på dina sparade försök på den här enheten. Inte ett betyg, en diagnos eller ett meddelande från mentorn.</small></section>';
  }catch{return '';}
 }
+const canShareDiary=l=>typeof l?.mentor_id==='string'&&!!l.mentor_id&&typeof l.linked_at==='string'&&!!l.linked_at;
 function diaryControls(u,l){
  if(u.grade!=='grade8')return '';
- const matching=l&&diaryShare?.mentor_id===l.mentor_id&&diaryShare.linked_at===l.linked_at;
- const options=l?(matching?
+ const canShare=canShareDiary(l);
+ const matching=canShare&&!!diaryShare&&diaryShare.mentor_id===l.mentor_id&&diaryShare.linked_at===l.linked_at;
+ const options=canShare?(matching?
   '<p>Skoluppgiften delas med din kopplade mentor.</p><button class="btn secondary" data-action="diary-stop">Sluta dela skoluppgiften</button>':
   '<p>Den kopplade mentorn kan få läsa texten du redan har skrivit och det du skriver framöver. Dina gamla stödanteckningar delas inte.</p><button class="btn secondary" data-action="diary-share">Dela skoluppgiften med min mentor</button>'):'';
  const versionText=diaryVersions===null?'':diaryVersions.length?diaryVersions.map(x=>{
@@ -106,7 +108,7 @@ async function updateLinks(){
   if(S.profile()?.user_id!==id)return;
   links=fresh;
   diaryShare=null;
-  if(u.role==='learner'&&u.grade==='grade8'&&fresh.some(l=>l.learner_id===id)){
+  if(u.role==='learner'&&u.grade==='grade8'&&fresh.some(l=>l.learner_id===id&&canShareDiary(l))){
    const r=await S.client().from('study_diary_shares').select('mentor_id,linked_at').eq('learner_id',id).maybeSingle();
    if(S.profile()?.user_id===id&&!r.error)diaryShare=r.data;
   }
@@ -159,7 +161,7 @@ document.addEventListener('click',async e=>{
   if(action==='diary-share'||action==='diary-stop'){
    busy=true;const u=S.profile();
    const link=links.find(l=>l.learner_id===u?.user_id);
-   if(action==='diary-share'&&!link)throw Error('Ingen aktuell mentorkoppling.');
+   if(action==='diary-share'&&!canShareDiary(link))throw Error('Ingen aktuell mentorkoppling.');
    await setDiaryShare(u?.user_id,link,action==='diary-share');
    notice=action==='diary-share'?'Skoluppgiften har delats.':'Delningen av skoluppgiften har avslutats.';
   }
@@ -202,7 +204,7 @@ document.addEventListener('submit',async e=>{
    await S.redeem(code);await updateLinks();await S.syncAll();
    const u=S.profile(), link=links.find(l=>l.learner_id===u?.user_id);
    notice='Mentor kopplad.';
-   if(u?.grade==='grade8'&&link)await setDiaryShare(u.user_id,link,true);
+   if(u?.grade==='grade8'&&canShareDiary(link))await setDiaryShare(u.user_id,link,true);
   }
  }catch(ex){
   const m=String(ex.message||'');
