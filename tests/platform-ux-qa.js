@@ -41,9 +41,9 @@ ok(!tc.includes('setItem(')&&!tc.includes('fetch('),'translation has no storage 
 const debate=read('lara/debatt-app.js');
 ok(debate.includes('document.documentElement.lang=ui.lang'),'debate document language follows selected game');
 const root=read('sw.js'),learning=read('lara/sw.js'),exam=read('prov/sw.js');
-ok(root.includes("6.17.1-20261210-language-assets"),'root cache version includes learner-first assets');
+ok(root.includes("6.17.2-20261210-algebra-scope"),'root cache version includes learner-first assets');
 ok(learning.includes('5.14.0-20261210-writing'),'learning cache version changed');
-ok(exam.includes('v1.3.16-20261210-account-sync'),'exam cache version changed');
+ok(exam.includes('v1.3.17-20261210-algebra-scope'),'exam cache version changed');
 ok(learning.includes("'../css/unified-student-ui.css'"),'offline shared stylesheet intercepted by learning worker');
 ok(!learning.includes("pg?pages[pg]:'./index.html','./studio"),'no accidental multi-item cache navigation key');
 ok(root.includes("tillsammans/english-context.js?v=1.0.0"),'root offline precaches English Together module');

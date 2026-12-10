@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
   const CORE = {
-    version: '5.5.8-study-bank',
+    version: '5.5.9-algebra-scope',
     build: '2026-12-09',
     year: 2026,
     profiles: {
@@ -60,8 +60,8 @@
           { w: 46, r: '9–15 nov', a: 'Prov · Geometri', d: 'Kapitelprov Geometri', exam: 'f8-geo' },
           { w: 47, r: '16–22 nov', a: 'Algebra', d: 'Uttryck med variabler, ekvationer, x i båda leden, addition/subtraktion med parenteser' },
           { w: 48, r: '23–29 nov', a: 'Algebra', d: 'Multiplikation med parenteser, problemlösning' },
-          { w: 49, r: '30 nov–6 dec', a: 'Algebra', d: 'Diagnos, uttryck, ekvationer, formler och konjugatregeln' },
-          { w: 50, r: '7–13 dec', a: 'Prov · Algebra', d: 'Kapitelprov: uttryck, ekvationer, parenteser, problemlösning, formler, konjugatregeln och faktorisering', exam: 'f8-alg' },
+          { w: 49, r: '30 nov–6 dec', a: 'Algebra', d: 'Diagnos, uttryck, ekvationer, parenteser och problemlösning' },
+          { w: 50, r: '7–13 dec', a: 'Prov · Algebra', d: 'Kapitelprov: uttryck, ekvationer, parenteser, problemlösning och konjugatregeln', exam: 'f8-alg' },
           { w: 51, r: '14–20 dec', a: 'Repetition', d: 'Repetition och komplettering' }
         ]
       }

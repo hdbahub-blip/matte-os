@@ -8,7 +8,7 @@ ctx.window = ctx; ctx.globalThis = ctx;
 vm.runInNewContext(read('js/knep.js'), ctx, { timeout: 2000 });
 const K = ctx.MOKnep, X = K._test;
 const ids = new Set([...require('../js/content8.js'), ...require('../js/content9.js')].map(x => x.id));
-ok(ids.size === 63, '63 active curriculum skills');
+ok(ids.size === 61, '61 active curriculum skills');
 ok(K.KNEP.length >= 8, 'At least eight memory anchors');
 const seen = new Set(), skillOwner = {};
 for (const k of K.KNEP) {

@@ -194,6 +194,7 @@ jobs:
           node tests/simple-entry-e2e.js http://127.0.0.1:8765/ chromium
           node tests/language-studio-e2e.js http://127.0.0.1:8765/ chromium
           node tests/writing-workbench-e2e.js http://127.0.0.1:8765/ chromium
+          node tests/algebra-scope-e2e.js chromium
           node tests/quick-logout-e2e.js http://127.0.0.1:8765/ chromium
           node tests/legacy-link-recovery-e2e.js http://127.0.0.1:8765/ chromium
           node tests/exam-auth-grade-e2e.js http://127.0.0.1:8765/ chromium
@@ -282,6 +283,7 @@ jobs:
           node tests/simple-entry-e2e.js http://127.0.0.1:8765/ webkit
           node tests/language-studio-e2e.js http://127.0.0.1:8765/ webkit
           node tests/writing-workbench-e2e.js http://127.0.0.1:8765/ webkit
+          node tests/algebra-scope-e2e.js webkit
           node tests/speaking-wordboost-e2e.js http://127.0.0.1:8765/ webkit
           node tests/one-tap-journeys-e2e.js http://127.0.0.1:8765/ webkit
           node tests/netflix-simple-e2e.js http://127.0.0.1:8765/ webkit
