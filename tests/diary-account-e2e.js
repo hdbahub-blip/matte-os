@@ -52,14 +52,14 @@ const server=http.createServer(async(req,res)=>{
   return {c,p};
  }
  async function wait(fn){
-  for(let i=0;i<200;i++){if(fn())return;await new Promise(r=>setTimeout(r,80));}
+  for(let i=0;i<200;i++){if(await fn())return;await new Promise(r=>setTimeout(r,80));}
   throw Error('Timed out waiting for shared draft');
  }
  try{
   const a=await begin(A),one='Jag döpte inget; jag ville förklara vad som hänt.';
   assert.equal(await a.p.locator('#writing').inputValue(),'');
   await a.c.setOffline(true);
-  await a.p.waitForFunction(()=>navigator.onLine===false);
+  await wait(async()=>!(await a.p.evaluate(()=>navigator.onLine)));
   await a.p.locator('#writing').fill(one);
   await a.p.getByRole('button',{name:'Nästa stycke'}).click();
   await a.p.locator('#writing').fill('Eget mittenstycke.');
@@ -70,9 +70,9 @@ const server=http.createServer(async(req,res)=>{
   assert.equal(rows.get(A).body.parts.start,one);
   assert(!(await a.p.locator('main').innerText()).includes('mentorn'));
   const two=await begin(A);
-  await two.p.waitForFunction(v=>document.querySelector('#writing').value===v,one);
+  await wait(async()=>await two.p.locator('#writing').inputValue()===one);
   await two.p.getByRole('button',{name:'Nästa stycke'}).click();
-  await two.p.waitForFunction(()=>document.querySelector('#writing').value==='Eget mittenstycke.');
+  await wait(async()=>await two.p.locator('#writing').inputValue()==='Eget mittenstycke.');
   await two.p.locator('#writing').fill('Fortsättning från andra enheten.');
   await wait(()=>rows.get(A)?.body.parts.body==='Fortsättning från andra enheten.');
   assert.equal(history.at(-1).body.parts.body,'Eget mittenstycke.');
