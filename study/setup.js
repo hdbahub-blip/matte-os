@@ -50,7 +50,7 @@ function syncSummary(inf){
  }
  if(inf.status==='synced')return 'Alla köade ändringar från den här enheten är bekräftat skickade till molnet.';
  if(!inf.online||!inf.connected)return 'Arbete på denna enhet kan finnas lokalt. Logga in och kontrollera synk innan du byter enhet.';
- return 'Arbetet sparas lokalt först och skickas automatiskt. Du behöver inte synkronisera manuellt.';
+ return 'Arbetet sparas först på enheten. Öppna Matte OS på enheten igen när du har internet så synkas det automatiskt. Använd samma elevkonto på dina andra enheter.';
 }
 function memberView(){
  const u=S.profile(),inf=S.info(),isMentor=u.role==='mentor';

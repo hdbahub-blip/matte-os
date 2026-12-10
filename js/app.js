@@ -353,6 +353,8 @@ function boostCard() {
   function newEx(sid, key, mode) { return { sid, key, mode, hints: 0, wrong: 0, done: false, first: null, ok: false, val: '', valE: '', pick: null, msg: null, note: null, status: null, sol: false, mc: null, recorded: false, work: [], workOpen: false, workReview: null }; }
   function exerciseHTML(ex, { label, hideQ, hideVis } = {}) {
     const s = E.SKILLS[ex.sid], x = E.item(ex.sid, ex.key), test = ex.mode === 'test';
+    // A visible exercise starts the clock; rendering hints never resets the same task.
+    if (!ex.done) window.MO_STUDY?.beginActivity?.(pid(), 'math', ex.sid + ':' + ex.key);
     const type = x.type || 'num';
     const showVis = x.vis && !hideVis;
     let input = '';
@@ -678,6 +680,7 @@ function boostCard() {
     const m=UI.micro;if(!m||!m.item)return viewHome();
     if(m.finished)return focusShell('<div class="mo-micro-end"><p class="eyebrow">Klart för idag</p><h1>Du har testat två nya uppgifter.</h1><p>Det viktigaste är hur metoden fungerar. Testa nya tal en annan dag.</p><div class="actions"><button class="btn block" data-a="nav" data-h="#/">Till start</button></div></div>',{title:'Kort repetition',sub:'Två nya uppgifter',exit:'#/'});
     const item=m.item;
+    if (!m.done) window.MO_STUDY?.beginActivity?.(pid(), 'math', m.sid + ':' + item.key);
     const message=m.done?'<div class="box good" role="status"><strong>Rätt!</strong> '+(m.wrong?'Du rättade till metoden.':'Du löste en ny uppgift direkt.')+'<details style="margin-top:8px"><summary>Varför fungerar det?</summary><p>'+esc(item.start||item.method||'Samla likadana termer och kontrollera att uttryckets värde inte ändras.')+'</p></details></div>':m.wrong?'<div class="box bad" role="status"><strong>Prova igen.</strong> '+(m.wrong===1?'Börja med rätt räknesätt – en sak i taget.':'Skriv ett mellanled på papper och kontrollera tecken och parenteser.')+'</div>':'';
     const form=m.done?'':'<form data-form="micro" novalidate><label for="micro-answer" class="mo-micro-label">Ditt svar</label><input id="micro-answer" class="mo-micro-input" inputmode="'+(item.type==='expr'?'text':'decimal')+'" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="'+(item.type==='expr'?'Exempel: 4x+6':'Skriv talet')+'" maxlength="100" value="'+esc(m.value||'')+'"><button class="btn block" type="submit">Kontrollera</button></form>';
     const next=m.done?'<div class="actions"><button class="btn block" data-a="microNext">'+(m.idx===0?'Nästa nya uppgift':'Avsluta')+'</button></div>':'';
@@ -719,15 +722,18 @@ function boostCard() {
   let lastRoute = '';
   function render() {
     if(window.MO_STUDY?.needsAccountCheck?.()){
+      window.MO_STUDY?.endActivity?.();
       app.innerHTML='<main class="container" id="main"><section class="card" aria-live="polite"><h1>Öppnar din studieprofil …</h1><p>Vi kontrollerar att framstegen hör till rätt elev. Dina tidigare svar är bevarade.</p><a class="btn" href="study/">Mitt konto</a></section></main>';return;
     }
     const cloud=window.MO_STUDY?.info?.();
     if(['workspace-blocked','workspace-changed','grade-mismatch'].includes(cloud?.status)){
+      window.MO_STUDY?.endActivity?.();
       app.innerHTML='<main id="main" class="container" style="padding:26px 16px"><section class="card" role="alert"><h1>Vi behöver bekräfta ditt konto</h1><p>En annan flik eller enhet kan ha ändrat studieprofilen. Vi skyddar dina sparade resultat tills du öppnar rätt konto igen.</p><a class="btn" href="study/">Öppna mitt konto</a></section></main>';return;
     }
     applyTheme();
-    if (!pid()) { app.innerHTML = viewOnboarding(); return; }
+    if (!pid()) { window.MO_STUDY?.endActivity?.(); app.innerHTML = viewOnboarding(); return; }
     const h = location.hash.replace(/^#\/?/, '');
+    if (h !== lastRoute) window.MO_STUDY?.endActivity?.();
     // Opening the same lesson anew must draw new solo questions. Keep current
     // questions only while the learner is moving between steps in that lesson.
     if (/^l\//.test(h) && (!lastRoute || !/^l\//.test(lastRoute))) { UI.lesson = null; UI.ex = null; }

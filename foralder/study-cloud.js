@@ -10,7 +10,7 @@
 })(typeof window==='undefined'?globalThis:window,function(root){
 'use strict';
 const CONFIG={url:'https://bjyahpcpthumpbktrxnc.supabase.co',key:'sb_publishable_8ABjgJyALEIqAIT7LjMHeg_AXlyzAzB'};
-const VERSION='1.0.0',CACHE='matteos.study.identity.v1',OUTBOX='matteos.study.outbox.v1',DEVICE='matteos.study.device.v1';
+const VERSION='1.3.0',CACHE='matteos.study.identity.v1',OUTBOX='matteos.study.outbox.v1',DEVICE='matteos.study.device.v1';
 const GRADES=['grade8','grade9'],PARTS={math:'matteos.v5',reading:'matteos.sprak.v3',learning:'matteos.larande.v1',vocab:'matteos.ordlek.v1',memory:'matteos.knep.v1',exam:'matte-prov-v1'};
 const safe=x=>{try{return JSON.parse(x||'null')}catch{return null}};
 const get=k=>{try{return root.localStorage?.getItem(k)||null}catch{return null}};
@@ -20,10 +20,8 @@ const short=(s,n)=>String(s??'').slice(0,n);
 const uuid=()=>root.crypto?.randomUUID?.()||'';
 const dataURL=()=>new URL('study/',new URL(root.location?.pathname||'/',root.location?.origin||'https://example.test/')).href;
 const device=(()=>{const old=get(DEVICE);if(/^[0-9a-f-]{36}$/.test(old||''))return old;const id=uuid();if(id)set(DEVICE,id);return id;})();
-let db=null,session=null,member=null,status='offline',lastError='',flushing=false,timer=null,initialized=false,firstSyncFor='',retryDelay=2500;
-let cache=safe(get(CACHE)),pending=safe(get(OUTBOX))||{events:[],dirty:[]};
-if(!Array.isArray(pending.events))pending.events=[];
-if(!Array.isArray(pending.dirty))pending.dirty=[];
+let db=null,session=null,member=null,status='offline',lastError='',flushing=false,timer=null,initialized=false,retryDelay=2500,reconnecting=false,hydrating=false,touched=false;
+let cache=safe(get(CACHE));
 
 // Ownership boundary: local browser progress has no authenticated owner until
 // explicitly connected. Keep legacy content in a reversible quarantine.
@@ -63,9 +61,6 @@ function activateWorkspace(p){
   }
   restoreWorkspace(safe(get(WORK+user)));
   if(!set(OWNER,user))throw Error('Den nya elevens arbetsyta kunde inte aktiveras.');
-  pending=safe(get(OUTBOX))||{events:[],dirty:[]};
-  if(!Array.isArray(pending.events))pending.events=[];
-  if(!Array.isArray(pending.dirty))pending.dirty=[];
   workspaceBound=true;return {ok:true,changed:true};
  }catch(e){
   try{restoreWorkspace(before);if(owner)set(OWNER,owner);else root.localStorage?.removeItem(OWNER)}catch{}
@@ -79,14 +74,67 @@ function suspendWorkspace(){
  if(knownOwner!==owner){workspaceBound=false;return false;}
  if(!set(WORK+owner,JSON.stringify(workspaceSnapshot())))return false;
  try{restoreWorkspace(null);root.localStorage?.removeItem(OWNER)}catch{return false;}
- pending={events:[],dirty:[]};workspaceBound=false;return true;
+ stopActivity();workspaceBound=false;return true;
 }
 function ownWorkspace(){const p=member||cache;return !!p&&p.role==='learner'&&workspaceBound&&get(OWNER)===p.user_id;}
 function hasLegacy(){try{for(let i=0;i<(root.localStorage?.length||0);i++){if(String(root.localStorage.key(i)||'').startsWith(LEGACY))return true;}}catch{}return false;}
 function canWriteLocal(){const p=member||cache;const owner=get(OWNER);if(owner&&(!p||p.role!=='learner'))return false;return p?.role==='learner'?ownWorkspace():true;}
 
+// Per-record journal: a different tab cannot overwrite another tab's queued
+// answer or a marker created while a request is in flight. Old queues are drained
+// in place, never relabelled as belonging to another authenticated pupil.
+const JOURNAL='matteos.study.outbox.v2.',BACKFILL='matteos.study.backfill.v1.';
+const latestLocalMarkers=new Map(),backfillPlanned=new Set();
+const ownId=()=>ownWorkspace()?(member||cache)?.user_id:null;
+const sameOnline=p=>!!p&&member?.user_id===p.user_id&&member.grade===p.grade&&session?.user?.id===p.user_id&&ownId()===p.user_id;
+const knownParts=x=>typeof x==='string'&&Object.hasOwn(PARTS,x);
+const list=x=>Array.isArray(x)?x:[];
+const readLegacy=()=>safe(get(OUTBOX))||{};
+function scanQueue(p=member||cache){
+ const events=new Map(),dirty=new Map();
+ if(!p||ownId()!==p.user_id)return {events,dirty};
+ const prefix=JOURNAL+p.user_id+'.';
+ const addEvent=(x,key)=>{
+  if(!x||x.learner_id!==p.user_id||x.grade!==p.grade||!knownParts(x.module)||!x.event_id)return;
+  const row=events.get(x.event_id)||{value:x,keys:[],legacy:false};
+  if(key)row.keys.push(key);else row.legacy=true;
+  events.set(x.event_id,row);
+ };
+ const addDirty=(part,key)=>{
+  if(!knownParts(part))return;
+  const row=dirty.get(part)||{keys:[],legacy:false};
+  if(key)row.keys.push(key);else row.legacy=true;
+  dirty.set(part,row);
+ };
+ const old=readLegacy();
+ list(old.events).forEach(x=>addEvent(x,null));list(old.dirty).forEach(x=>addDirty(x,null));
+ try{
+  for(let i=0;i<root.localStorage.length;i++){
+   const k=root.localStorage.key(i);
+   if(!k?.startsWith(prefix))continue;
+   if(k.startsWith(prefix+'e.'))addEvent(safe(get(k)),k);
+   else if(k.startsWith(prefix+'d.'))addDirty(k.slice((prefix+'d.').length).split('.')[0],k);
+  }
+ }catch{}
+ return {events,dirty};
+}
+function remove(k){try{root.localStorage?.removeItem(k);return true;}catch{return false;}}
+function rewriteLegacy(field,fn){
+ const raw=readLegacy();
+ if(!Array.isArray(raw[field]))return true;
+ const previous=raw[field],next=fn(previous);
+ if(next.length===previous.length)return true;
+ return set(OUTBOX,JSON.stringify({...raw,[field]:next}));
+}
+function queueError(){
+ status='storage-full';lastError='Lagringen är full. Kontrollera dina lokala svar innan du byter enhet.';dispatch();return false;
+}
 function dispatch(){try{root.dispatchEvent(new CustomEvent('matte-study-status',{detail:info()}))}catch{}}
-function info(){return {online:!!session,network:root.navigator?.onLine!==false,role:member?.role||cache?.role||null,grade:member?.grade||cache?.grade||null,userId:member?.user_id||cache?.user_id||null,status,error:lastError,waiting:pending.events.length+pending.dirty.length,waitingAnswers:pending.events.length,waitingProgress:pending.dirty.length,syncing:flushing,connected:!!member};}
+function info(){
+ const q=scanQueue(),p=member||cache;
+ return {online:!!session,network:root.navigator?.onLine!==false,role:p?.role||null,grade:p?.grade||null,userId:p?.user_id||null,
+ status,error:lastError,waiting:q.events.size+q.dirty.size,waitingAnswers:q.events.size,waitingProgress:q.dirty.size,syncing:flushing,connected:!!member};
+}
 function client(){return db;}
 function profile(){return member;}
 function validClient(){return root.supabase&&typeof root.supabase.createClient==='function'}
@@ -102,14 +150,30 @@ async function initialize(){
 }
 async function refresh(){
  if(!db||!session?.user){member=null;dispatch();return null;}
- const {data,error}=await db.from('study_profiles').select('user_id,role,grade,display_name').eq('user_id',session.user.id).maybeSingle();
+ const requestedUser=session.user.id;
+ const {data,error}=await db.from('study_profiles').select('user_id,role,grade,display_name').eq('user_id',requestedUser).maybeSingle();
+ if(session?.user?.id!==requestedUser)return null;
  if(error){status='error';lastError=error.message;dispatch();return null;}
  member=data||null;
  if(member){
   const ws=activateWorkspace(member);
   if(!ws.ok){status='workspace-blocked';dispatch();return member;}
-  cache=member;set(CACHE,JSON.stringify(member));status='connected';lastError='';dispatch();
-  if(ws.changed&&root.document&&typeof root.location?.reload==='function'&&!/\/study\/?$/i.test(root.location?.pathname||'')){root.location.reload();return member;}
+  cache=member;set(CACHE,JSON.stringify(member));status='connected';lastError='';
+  const reload=!!root.document&&typeof root.location?.reload==='function'&&!accountPage();
+  const seedKey='matteos.study.seed-on-entry.v1';
+  if(ws.changed&&reload){
+   if(member.role==='learner')try{root.sessionStorage?.setItem(seedKey,requestedUser);}catch{}
+   root.location.reload();return member;
+  }
+  if(member.role==='learner')planBackfill();
+  // Never replace live exercise state. Automatic restore is allowed at account
+  // entry or on an untouched landing page. It merges with a local checkpoint.
+  let seedNext=false;
+  try{seedNext=root.sessionStorage?.getItem(seedKey)===requestedUser;if(seedNext)root.sessionStorage.removeItem(seedKey);}catch{}
+  const seeded=await autoHydrate(ws.changed||seedNext);
+  if(session?.user?.id!==requestedUser)return null;
+  if(seeded&&reload&&!touched){root.location.reload();return member;}
+  dispatch();
   scheduleFlush();
  }else{status='needs-profile';dispatch();}
  return member;
@@ -186,16 +250,52 @@ function canCapture(grade){
  // Cached role is only used for offline queueing: the server still enforces authenticated identity and grade.
  return ownWorkspace()&&p?.role==='learner'&&p.grade===grade&&/^[0-9a-f-]{36}$/i.test(p.user_id||'');
 }
-function saveQueue(){
- if(!set(OUTBOX,JSON.stringify(pending))){lastError='Lagringen är full. Exportera en säkerhetskopia och frigör plats.';status='storage-full';dispatch();return false;}
- dispatch();return true;
+// Time is approximate visible work, not time since timestamp or time in the app.
+const IDLE_CAP=45000,MAX_ACTIVE=7200000;
+let tracking=null;
+const clock=()=>typeof root.performance?.now==='function'?root.performance.now():Date.now();
+const isVisible=()=>root.document?.visibilityState!=='hidden'&&root.document?.hasFocus?.()!==false;
+function pulse(t=clock()){
+ if(!tracking||!tracking.running)return;
+ tracking.ms=Math.min(MAX_ACTIVE,tracking.ms+Math.max(0,Math.min(t,tracking.interaction+IDLE_CAP)-tracking.last));
+ tracking.last=t;
+}
+function beginActivity(grade,module,key){
+ if(!canCapture(grade)||!knownParts(module)||!key)return false;
+ const k=short(key,200),owner=ownId();
+ if(tracking&&tracking.grade===grade&&tracking.module===module&&tracking.key===k&&tracking.owner===owner)return true;
+ const now=clock();tracking={owner,grade,module,key:k,ms:0,last:now,interaction:now,running:isVisible()};
+ return true;
+}
+function stopActivity(){tracking=null;}
+function interaction(){
+ touched=true;
+ if(tracking&&isVisible()){
+  const now=clock();pulse(now);
+  tracking.last=now;tracking.interaction=now;tracking.running=true;
+ }
+}
+function pauseActivity(){pulse();if(tracking)tracking.running=false;}
+function resumeActivity(){
+ if(!tracking||!isVisible())return;
+ // Merely returning to a tab is not an exercise interaction.
+ const now=clock();tracking.last=now;tracking.running=true;
+}
+function takeTime(a,grade,qid){
+ const exam=a.module==='exam'&&a.activity_scope==='exam'&&typeof a.activity_key==='string'&&/^run:\d+:[a-z0-9_-]+:(?:test|diagnosis|diag|diagnos|prov)$/i.test(a.activity_key);
+ const key=exam?short(a.activity_key,200):qid;
+ if(!tracking||tracking.owner!==ownId()||tracking.grade!==grade||tracking.module!==a.module||tracking.key!==key)return {};
+ pulse();const ms=Math.round(tracking.ms);
+ stopActivity();
+ return ms>=1000?{active_ms:ms,...(exam?{activity_scope:'exam'}:{})}:{};
 }
 function capture(a){
  const grade=a?.grade||member?.grade||cache?.grade;
  if(!canCapture(grade))return false;
  const qid=short(a.question_id,200);
- if(!qid||!PARTS[a.module])return false;
+ if(!qid||!knownParts(a.module))return false;
  const id=uuid();if(!id)return false;
+ if(scanQueue().events.size>=MAX_EVENTS){lastError='Synkkön är full. Anslut till internet för att skicka dina sparade svar.';status='queue-full';dispatch();return false;}
  const evt={
  event_id:id,learner_id:(member||cache).user_id,grade,module:a.module,question_id:qid,
  content_version:short(a.content_version||VERSION,60),question_text:short(a.question_text,3000),
@@ -204,19 +304,35 @@ function capture(a){
  is_correct:typeof a.is_correct==='boolean'?a.is_correct:null,
  help_used:!!a.help_used,
  context:{type:short(a.type,40),mode:short(a.mode,40),level:Number(a.level)||0,criteria:a.criteria||null,
-  working:a.module==='math'&&Array.isArray(a.working)?a.working.filter(x=>typeof x==='string'&&x.trim()).slice(0,3).map(x=>short(x.replace(/[\r\n]/g,' '),140)):[]},
+  ...takeTime(a,grade,qid),working:a.module==='math'&&Array.isArray(a.working)?a.working.filter(x=>typeof x==='string'&&x.trim()).slice(0,3).map(x=>short(x.replace(/[\r\n]/g,' '),140)):[]},
  answered_at:new Date().toISOString()
  };
- if(pending.events.length>=MAX_EVENTS){lastError='Synkkön är full. Anslut till internet för att skicka dina sparade svar.';status='queue-full';dispatch();return false;}
- pending.events.push(evt);
- if(!saveQueue()){pending.events.pop();return false;}
- scheduleFlush();return true;
+ if(!set(JOURNAL+evt.learner_id+'.e.'+id,JSON.stringify(evt)))return queueError();
+ dispatch();scheduleFlush();return true;
 }
-function markDirty(part){
- if(!PARTS[part])return false;
- const p=member||cache;if(p?.role!=='learner'||!ownWorkspace())return false;
- if(!pending.dirty.includes(part))pending.dirty.push(part);
- if(!saveQueue())return false;scheduleFlush();return true;
+function markDirty(part,quiet=false){
+ if(!knownParts(part))return false;
+ const owner=ownId(),id=uuid();if(!owner||!id)return false;
+ const slot=JOURNAL+owner+'.d.'+part;
+ const k=slot+'.'+id;
+ if(!set(k,'1'))return queueError();
+ const prior=latestLocalMarkers.get(slot);
+ if(prior)remove(prior); // This tab has already durably queued its replacement.
+ latestLocalMarkers.set(slot,k);
+ if(!quiet){dispatch();scheduleFlush();}
+ return true;
+}
+function planBackfill(){
+ const owner=ownId();if(!owner||get(BACKFILL+owner))return;
+ // Only a workspace with a matching verified owner is eligible. Anonymous,
+ // quarantined and other pupils' snapshots are never assigned to this account.
+ let planned=true;
+ for(const part of Object.keys(PARTS)){
+  const raw=safe(get(PARTS[part]));
+  const exists=part==='exam'?list(raw?.attempts).some(x=>x.grade===member.grade):!!raw?.profiles?.[member.grade];
+  if(exists&&!markDirty(part,true))planned=false;
+ }
+ if(planned){backfillPlanned.add(owner);if(!scanQueue().dirty.size)set(BACKFILL+owner,'done');}
 }
 function compact(part){
  if(!member||member.role!=='learner'||!ownWorkspace())return null;
@@ -244,50 +360,65 @@ function scheduleFlush(){
  timer=setTimeout(()=>{timer=null;flush().catch(()=>{})},1000);
 }
 async function flush(){
- if(flushing||!db||!session?.user||member?.role!=='learner'||!ownWorkspace()||!root.navigator?.onLine)return false;
- if(member.user_id!==session.user.id)return false;
+ const owner=ownId();
+ if(!owner||flushing||root.navigator?.onLine===false)return false;
+ const locks=root.navigator?.locks;
+ if(typeof locks?.request==='function'){
+  try{return await locks.request('matteos.study.upload.'+owner,{mode:'exclusive',ifAvailable:true},lock=>{
+   if(!lock){scheduleFlush();return false;}
+   return ownId()===owner?flushNow():false;
+  });}catch{return false;}
+ }
+ return flushNow();
+}
+async function flushNow(){
+ const p=member;
+ if(flushing||!db||!sameOnline(p)||root.navigator?.onLine===false)return false;
  flushing=true;
  try{
-  let passes=0;
-  while(pending.events.length&&passes++<20){
-   const batch=pending.events.filter(x=>x.learner_id===member.user_id&&x.grade===member.grade).slice(0,20);
+  for(let pass=0;pass<20&&sameOnline(p);pass++){
+   const batch=[...scanQueue(p).events.values()].slice(0,20);
    if(!batch.length)break;
-   const {error}=await db.from('study_events').upsert(batch,{onConflict:'event_id',ignoreDuplicates:true});
+   const {error}=await db.from('study_events').upsert(batch.map(x=>x.value),{onConflict:'event_id',ignoreDuplicates:true});
    if(error)throw error;
-   const sent=new Set(batch.map(x=>x.event_id));
-   pending.events=pending.events.filter(x=>!sent.has(x.event_id));saveQueue();
+   if(!sameOnline(p))return false;
+   for(const x of batch)for(const k of x.keys)remove(k);
+   const sent=new Set(batch.map(x=>x.value.event_id));
+   rewriteLegacy('events',xs=>xs.filter(x=>x?.learner_id!==p.user_id||x?.grade!==p.grade||!sent.has(x.event_id)));
   }
-  for(const part of pending.dirty.slice()){
-   const val=compact(part);
-   if(!val){
-    // Missing model/code is not proof that queued local progress was delivered.
-    // Discard a dirty marker only when the corresponding source genuinely no longer exists.
-    if(get(PARTS[part]))throw Error('Sparade framsteg i '+part+' kunde inte sammanställas. Kontrollera appversionen innan du byter enhet.');
-    pending.dirty=pending.dirty.filter(p=>p!==part);saveQueue();continue;
+  for(const [part,entry] of scanQueue(p).dirty){
+   if(!sameOnline(p))return false;
+   const source=get(PARTS[part]),val=compact(part);
+   if(!val&&source)throw Error('Sparade framsteg i '+part+' kunde inte sammanställas. Lokala ändringar är kvar.');
+   if(val){
+    const payload={learner_id:p.user_id,grade:p.grade,module:part,device_id:device,payload:val,updated_at:new Date().toISOString()};
+    const {error}=await db.from('study_snapshots').upsert(payload,{onConflict:'learner_id,module,device_id'});
+    if(error)throw error;
    }
-   const payload={learner_id:member.user_id,grade:member.grade,module:part,device_id:device,payload:val,updated_at:new Date().toISOString()};
-   const {error}=await db.from('study_snapshots').upsert(payload,{onConflict:'learner_id,module,device_id'});
-   if(error)throw error;
-   pending.dirty=pending.dirty.filter(p=>p!==part);saveQueue();
+   if(!sameOnline(p))return false;
+   for(const k of entry.keys)remove(k);
+   // A previous app version could still be writing this queue from another tab.
+   if(entry.legacy&&get(PARTS[part])===source)rewriteLegacy('dirty',xs=>xs.filter(x=>x!==part));
   }
-  // Never claim a confirmed cloud save while ANY local change remains queued.
-  const allDelivered=pending.events.length===0&&pending.dirty.length===0;
+  if(!sameOnline(p))return false;
+  const left=scanQueue(p),allDelivered=!left.events.size&&!left.dirty.size;
   status=allDelivered?'synced':'pending';
-  if(allDelivered)lastError='';retryDelay=2500;dispatch();return allDelivered;
+  if(allDelivered){lastError='';if(backfillPlanned.has(p.user_id))set(BACKFILL+p.user_id,'done');}
+  retryDelay=2500;dispatch();
+  if(!allDelivered)scheduleFlush();
+  return allDelivered;
  }catch(e){
+  if(!sameOnline(p))return false;
   status='pending';lastError=e.message||'Kunde inte synkronisera.';dispatch();
-  // Retry transient upload failures without losing the on-device queue.
-  // The browser may defer timers in background; focus/online also retries.
   const delay=retryDelay;retryDelay=Math.min(retryDelay*2,60000);
-  setTimeout(()=>{if(!flushing&&member?.role==='learner')flush().catch(()=>{});},delay);
+  setTimeout(()=>{if(!flushing&&sameOnline(p))flush().catch(()=>{});},delay);
   return false;
- }
- finally{flushing=false;}
+ }finally{flushing=false;}
 }
 function syncAll(){
  if(member?.role!=='learner'||!ownWorkspace())return false;
- Object.keys(PARTS).forEach(part=>{if(get(PARTS[part]))markDirty(part)});
- scheduleFlush();return true;
+ Object.keys(PARTS).forEach(part=>{if(get(PARTS[part]))markDirty(part,true);});
+ dispatch();scheduleFlush();return true;
 }
 /* Explicit, reversible recovery. Never auto-replace local state while a learner studies.
    A local pre-restore checkpoint must succeed before a single existing store is changed. */
@@ -341,77 +472,137 @@ function mergeProfile(part,local,cloud){
  }
  return {...b,...a};
 }
+const accountPage=()=>/\/study(?:\/index\.html|\/)?$/i.test(root.location?.pathname||'');
+function safeLanding(){
+ const path=root.location?.pathname||'';
+ const hash=root.location?.hash||'';
+ return accountPage()||(
+  /^(?:\/|\/index\.html|\/matte-os\/(?:index\.html)?)$/i.test(path)&&
+  ['', '#', '#/', '#/home', '#/trana'].includes(hash)
+ );
+}
+async function autoHydrate(newWorkspace=false){
+ const p=member;
+ const allowed=()=>sameOnline(p)&&root.navigator?.onLine!==false&&(accountPage()||(!touched&&(newWorkspace||safeLanding())));
+ if(!root.document||hydrating||!allowed())return false;
+ hydrating=true;
+ try{
+  // Flush local writes first. A disconnection leaves the data safely queued.
+  const queued=scanQueue(p);
+  if((queued.events.size||queued.dirty.size)&&!(await flush()))return false;
+  if(!allowed())return false;
+  const r=await recoverCore(p,{automatic:true,allowed});
+  return r.parts.length>0;
+ }catch{return false;}
+ finally{hydrating=false;}
+}
 async function recover(){
- if(!db||member?.role!=='learner'||!ownWorkspace()||session?.user?.id!==member.user_id)throw Error('Logga in som rätt elev.');
- if(pending.events.some(x=>x.learner_id===member.user_id))throw Error('Synka väntande lokala svar innan återställning.');
- const {data,error}=await db.from('study_snapshots').select('module,grade,payload,updated_at').eq('learner_id',member.user_id).order('updated_at',{ascending:true}).limit(250);
+ const p=member;
+ if(!sameOnline(p))throw Error('Logga in som rätt elev.');
+ if(scanQueue(p).events.size)throw Error('Synka väntande lokala svar innan återställning.');
+ return recoverCore(p,{automatic:false,allowed:()=>sameOnline(p)});
+}
+async function recoverCore(p,{automatic,allowed}){
+ if(!db||!allowed())return {parts:[],checkpoint:null};
+ const owner=p.user_id,grade=p.grade;
+ const {data,error}=await db.from('study_snapshots').select('module,grade,device_id,payload,updated_at').eq('learner_id',owner).order('updated_at',{ascending:true}).limit(250);
  if(error)throw error;
- const rows=(data||[]).filter(x=>x.grade===member.grade);
- if(!rows.length)throw Error('Inga molnsäkerhetskopior finns att hämta.');
+ if(!allowed())return {parts:[],checkpoint:null};
+ if(automatic&&(scanQueue(p).events.size||scanQueue(p).dirty.size))return {parts:[],checkpoint:null};
+ const rows=(data||[]).filter(x=>x.grade===grade&&(!automatic||(x.device_id&&x.device_id!==device&&x.payload?.backup)));
+ if(!rows.length){
+  if(automatic)return {parts:[],checkpoint:null};
+  throw Error('Inga molnsäkerhetskopior finns att hämta.');
+ }
  const before=Object.fromEntries(Object.entries(PARTS).map(([part,key])=>[part,get(key)]));
- const checkpoint='matteos.study.pre-restore.'+Date.now();
- if(!set(checkpoint,JSON.stringify(before)))throw Error('Kunde inte skapa en lokal säkerhetskopia. Inga data har ändrats.');
  const updates={};
  for(const part of Object.keys(PARTS)){
   const relevant=rows.filter(x=>x.module===part);
   if(!relevant.length)continue;
-  let raw=safe(before[part]);
+  let raw=mapObj(safe(before[part])),payload;
   if(part==='exam'){
-   raw=mapObj(raw);const a=Array.isArray(raw.attempts)?raw.attempts:[];
-   const remote=relevant.flatMap(x=>Array.isArray(x.payload?.backup?.attempts)?x.payload.backup.attempts:[]).filter(x=>x.grade===member.grade);
-   updates[part]={...raw,grade:raw.grade||member.grade,attempts:mergedList(a,remote,100),
-    attemptNo:Math.max(raw.attemptNo||0,a.length+remote.length)};
+   const a=list(raw.attempts);
+   const remote=relevant.flatMap(x=>list(x.payload?.backup?.attempts)).filter(x=>x.grade===grade);
+   if(!remote.length&&automatic)continue;
+   const attempts=mergedList(a,remote,100).sort((a,b)=>(a.finishedAt||0)-(b.finishedAt||0));
+   payload={...raw,grade:raw.grade||grade,attempts,
+    attemptNo:Math.max(Number(raw.attemptNo)||0,attempts.length,...relevant.map(r=>Number(r.payload?.backup?.attemptNo)||0))};
   }else{
-   raw=mapObj(raw);if(!raw.v)raw.v={math:5,learning:1,reading:3,vocab:1,memory:1}[part];
+   if(!raw.v)raw.v={math:5,learning:1,reading:3,vocab:1,memory:1}[part];
    if(!raw.profiles)raw.profiles={grade8:{},grade9:{}};
-   let merged=mapObj(raw.profiles[member.grade]);
+   let merged=mapObj(raw.profiles[grade]);
    for(const row of relevant)merged=mergeProfile(part,merged,row.payload.backup||row.payload);
-   updates[part]={...raw,profiles:{...raw.profiles,[member.grade]:merged}};
+   payload={...raw,profiles:{...raw.profiles,[grade]:merged}};
   }
+  if(JSON.stringify(payload)!==before[part])updates[part]=payload;
  }
- // Only JSON serialization and localStorage writes; never modify a second pupil's profile.
+ const keys=Object.keys(updates);
+ if(!keys.length)return {parts:[],checkpoint:null};
+ if(!allowed()||Object.keys(PARTS).some(part=>get(PARTS[part])!==before[part]))return {parts:[],checkpoint:null};
+ const checkpoint=automatic?'matteos.study.pre-auto-merge.v1.'+owner:'matteos.study.pre-restore.'+Date.now();
+ if(!set(checkpoint,JSON.stringify(before)))throw Error('Kunde inte skapa en lokal säkerhetskopia. Inga data har ändrats.');
  const written=[];
  try{
   for(const [part,payload] of Object.entries(updates)){
-   const key=PARTS[part];if(!set(key,JSON.stringify(payload)))throw Error('Lagringen är full.');
+   if(!allowed()||get(PARTS[part])!==before[part])throw Error('Appen används på enheten. Försök igen från Mina studier.');
+   if(!set(PARTS[part],JSON.stringify(payload)))throw Error('Lagringen är full.');
    written.push(part);
   }
  }catch(e){
-  // Roll back every store using the pre-restore checkpoint, including absent keys.
-  for(const part of written){const old=before[part];try{if(old===null)root.localStorage.removeItem(PARTS[part]);else set(PARTS[part],old)}catch{}}
-  throw Error('Återställningen avbröts och tidigare data återställdes: '+e.message);
+  for(const part of written){
+   const old=before[part],key=PARTS[part];
+   if(get(key)!==JSON.stringify(updates[part]))continue; // do not undo a later write by another tab
+   if(old===null)remove(key);else set(key,old);
+  }
+  throw Error('Sammanslagningen avbröts. En lokal säkerhetskopia finns: '+e.message);
  }
- written.forEach(markDirty);
+ // An automatic merge is a local cache refresh, not a new study session.
+ // Re-uploading it would cause two devices to endlessly update each other.
+ if(!automatic)written.forEach(part=>markDirty(part,true));
+ dispatch();
+ if(!automatic)scheduleFlush();
  return {parts:written,checkpoint};
 }
 function onActiveGrade(grade){
  if((member||cache)?.role==='learner'&&(member||cache).grade!==grade){status='grade-mismatch';dispatch();}
 }
+async function reconnect(){
+ if(reconnecting||root.navigator?.onLine===false||!get('matteos-study-auth-v1'))return;
+ reconnecting=true;
+ try{
+  if(!validClient())await loadSignInSDK();
+  if(!db)await initialize();
+  else if(!session){const r=await db.auth.getSession();session=r.data?.session||null;if(session)await refresh();}
+  else await refresh();
+  scheduleFlush();
+ }catch(e){if(!member){status='no-sdk';lastError='Molnsynk är offline. Dina väntande svar är kvar på enheten.';dispatch();}}
+ finally{reconnecting=false;}
+}
 function start(){
- // Avoid a third-party network fetch in unauthenticated learner/Cup sessions.
- // Sign-in page explicitly calls init() and loads the pinned SDK itself.
+ // No CDN request or learner upload from a signed-out device.
  if(!get('matteos-study-auth-v1')){
-    if(!get(OWNER)||suspendWorkspace()){cache=null;try{root.localStorage?.removeItem(CACHE)}catch{}}
-    else{status='workspace-blocked';dispatch();}
-  }
-  const shouldLoad=!!get('matteos-study-auth-v1')||!!get(CACHE);
-  if(!shouldLoad&&get(OWNER)){
-  if(suspendWorkspace()&&root.document&&typeof root.location?.reload==='function')root.location.reload();
+  if(!get(OWNER)||suspendWorkspace()){cache=null;remove(CACHE);}
+  else{status='workspace-blocked';dispatch();}
  }
- if(shouldLoad&&validClient())initialize().catch(()=>{});
- else if(shouldLoad&&root.document){const el=root.document.createElement('script');
-  el.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js';
-  el.async=true;el.crossOrigin='anonymous';el.onload=()=>initialize().catch(()=>{});
-  el.onerror=()=>{status='no-sdk';lastError='Molnsynk är offline. Fortsätt öva lokalt.';dispatch();};
-  root.document.head.appendChild(el);
- }
+ if(get('matteos-study-auth-v1'))reconnect().catch(()=>{});
  if(root.addEventListener){
- root.addEventListener('online',()=>scheduleFlush());
- root.addEventListener('focus',()=>{refresh().catch(()=>{});scheduleFlush()});
- root.addEventListener('matte-study-saved',e=>markDirty(e.detail?.part));
-  root.addEventListener('storage',e=>{if(e.key===OWNER&&get(OWNER)!==(member||cache)?.user_id){workspaceBound=false;status='workspace-changed';dispatch();}});
+  root.addEventListener('online',()=>reconnect());
+  root.addEventListener('offline',()=>{pauseActivity();dispatch();});
+  root.addEventListener('focus',()=>{resumeActivity();reconnect();});
+  root.addEventListener('blur',pauseActivity);
+  root.addEventListener('pointerdown',interaction,{capture:true,passive:true});
+  root.addEventListener('keydown',interaction,{capture:true,passive:true});
+  root.addEventListener('input',interaction,{capture:true,passive:true});
+  root.document?.addEventListener?.('visibilitychange',()=>{
+   if(root.document.visibilityState==='hidden')pauseActivity();else{resumeActivity();reconnect();}
+  });
+  root.addEventListener('matte-study-saved',e=>markDirty(e.detail?.part));
+  root.addEventListener('storage',e=>{
+   if(e.key===OWNER&&get(OWNER)!==(member||cache)?.user_id){workspaceBound=false;stopActivity();status='workspace-changed';dispatch();return;}
+   if(e.key===OUTBOX||e.key?.startsWith(JOURNAL+ownId()+'.')){dispatch();scheduleFlush();}
+  });
  }
 }
 if(typeof root.document!=='undefined')start();
-return {CONFIG,PARTS,VERSION,init:initialize,client,info,profile,refresh,signUp,signIn,signOut,enroll,issueInvite,redeem,links,unlink,capture,markDirty,flush,syncAll,recover,onActiveGrade,hashCode,compact,canCapture,canWriteLocal,hasLegacy,offlineProfile,needsAccountCheck,mergeProfile};
+return {CONFIG,PARTS,VERSION,init:initialize,client,info,profile,refresh,signUp,signIn,signOut,enroll,issueInvite,redeem,links,unlink,capture,markDirty,flush,syncAll,recover,onActiveGrade,hashCode,compact,canCapture,canWriteLocal,hasLegacy,offlineProfile,needsAccountCheck,mergeProfile,beginActivity,endActivity:stopActivity};
 });

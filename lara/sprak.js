@@ -257,6 +257,9 @@ function textToggle(t,k){if(ui.mode==='listen'||k.type==='evidence')return '';co
 function askOf(k){return k.type==='evidence'?(k.claim):k.type==='cloze'?'':k.ask;}
 
 function taskView(t,active){const list=tasksFor(t,ui.mode);const k=list[ui.i];if(!k){ui.view='talk';return talkView(t);}
+ if(!ui.checked&&['solo','listen'].includes(ui.mode)){
+  root.MO_STUDY?.beginActivity?.(active,'reading',t.lang+':'+t.id+':'+k.id);
+ }
  const skill=(t.lang==='en'?SKILLS_EN:SKILLS)[k.skill]||'';const label=`<p class="wk-eyebrow">${tr(t,'UPPGIFT','TASK')} ${ui.i+1} ${tr(t,'AV','OF')} ${list.length} · ${e(skill.toUpperCase())}</p>`;
  const ask=k.type==='evidence'?`<h2 tabindex="-1" data-wfocus>${tr(t,'Tryck på meningen som bäst visar att påståendet stämmer','Tap the sentence that best shows the claim is true')}</h2><p class="wk-claim">${e(k.claim)}</p>`:k.type==='cloze'?`<h2 tabindex="-1" data-wfocus>${tr(t,'Vilket ord saknas?','Which word is missing?')}</h2>`:`<h2 tabindex="-1" data-wfocus>${e(k.ask)}</h2>`;
  if(ui.mode==='pair')return stepsBar(list)+label+pairTask(t,k,ask);
