@@ -62,7 +62,7 @@ async function run(engine,base){
    await page.locator('#wb-own').fill('Fler bibliotek på lördag');
    assert.match(await page.locator('#wb-own-context').innerText(),/Fler bibliotek/);
    await page.getByText('Visa exempel och mening att börja med',{exact:true}).click();
-   assert(await page.locator('.wb-tip').isVisible());
+   assert(await page.locator('.wb-builder .wb-tip').isVisible());
    await page.locator('#wb-draft').fill('TESTTEXT: Jag vill att biblioteket ska ha öppet på lördag.');
    await page.getByRole('button',{name:'Nästa del',exact:true}).click();
    await page.locator('#wb-draft').fill('TESTTEXT: Då kan fler läsa efter träningen.');
