@@ -138,10 +138,18 @@ function question(a,isSolo){const listen=a.type==='listen',choices=['choice','li
 function renderAnswer(a,isSolo){const choices=['choice','listen'].includes(a.type);if(choices){const correct=M.checkChoice(a,ui.answer);const msg=correct?'Rätt slutsats':'Titta på förklaringen';return `<div class="feedback ${correct?'ok':'review'}" role="status"><h3>${msg}</h3><p><b>Facit:</b> ${esc(a.options[a.correct])}</p><p>${esc(a.why)}</p>${isSolo?`<p class="small mut">${ui.assist?'Du använde stöd under uppgiften.':'Det här försöket sparas som '+(correct?'rätt':'behöver övas')+'.'}</p>`:''}</div><button class="btn wide" data-a="${isSolo?'go-partner':'go-solo'}">${isSolo?'Nästa steg: förklara':'Nästa steg: klara själv'} ›</button>`;}
  return `<div class="feedback review"><h3>Jämför med ett exempel</h3><p>${esc(a.model)}</p><h4>Kolla ditt eget svar:</h4><ul>${a.criteria.map(c=>`<li>${esc(c)}</li>`).join('')}</ul><p class="small mut">Det här är en egen bedömning, inte automatisk rättning. Texten sparas inte.</p></div><div class="rating"><button class="btn" data-a="${isSolo?'rate-self':'go-solo'}" data-ok="true">${isSolo?'Jag uppfyllde punkterna':'Gå vidare'}</button>${isSolo?`<button class="btn ghost" data-a="rate-self" data-ok="false">Jag behöver öva mer</button>`:''}</div>`;}
 function lesson(id){const l=D.lessons.find(x=>x.id===id);if(!l)return '<div class="card">Lektionen hittades inte. <a href="#/">Gå hem</a></div>';
+ const nextWrite={
+  'sv-skriva':['#/studio/sv/area/Skriva','Öppna Skrivverkstaden'],
+  'sv-presentera':['#/studio/sv/write/sv-tala-presentera/presentera','Se modelltal och stödord'],
+  'en-write':['#/studio/en/write/en-write-message','Read an example and write your message'],
+  'en-present':['#/studio/en/write/en-talk-present/presentera','See a model presentation']
+ }[id];
+ const writingLink=nextWrite&&ui.phase===0?'<a class="btn wide" href="'+esc(nextWrite[0])+'">'+esc(nextWrite[1])+' ›</a>':'';
+
  if(!ui.show&&(ui.phase===1||ui.phase===2)){
   window.MO_STUDY?.beginActivity?.(active(),'learning',l.id+':'+(ui.phase===1?'guided':'solo'));
  }
- return `<a class="back" href="#/${l.subject}">‹ ${cats[l.subject]}</a><div class="eyebrow">${esc(l.category)} · ${short[active()]}</div><h1>${esc(l.title)}</h1><p class="mut">${esc(l.goal)}</p>${steps(ui.phase)}
+ return `<a class="back" href="#/${l.subject}">‹ ${cats[l.subject]}</a><div class="eyebrow">${esc(l.category)} · ${short[active()]}</div><h1>${esc(l.title)}</h1><p class="mut">${esc(l.goal)}</p>${writingLink}${steps(ui.phase)}
  ${ui.phase===0?`<div class="card teaching"><span class="eyebrow">EN IDÉ I TAGET</span><h2>Så fungerar det</h2><p>${esc(l.explain)}</p><div class="example"><b>EXEMPEL</b><p>${esc(l.example)}</p></div><button class="btn wide" data-a="go-guided">Prova med stöd ›</button></div>`:''}
  ${ui.phase===1?question(l.guided,false):''}${ui.phase===2?question(l.solo,true):''}
  ${ui.phase===3?`<div class="card"><span class="eyebrow">SAMTAL · VALFRITT</span><h2>Förklara för varandra</h2><p>${esc(l.partner.prompt)}</p><div class="example"><b>FÖLJDFRÅGA</b><p>${esc(l.partner.follow)}</p><details><summary>Visa exempeltanke</summary><p>${esc(l.partner.model)}</p></details></div><div class="rowbuttons"><button class="btn ghost" data-a="partner-done">Vi gjorde samtalet</button><a class="btn" href="#/${l.subject}">Till alla lektioner</a></div><p class="small mut">Pratövningen sparas inte som ett kunskapsprov. Syftet är att använda orden och idéerna tillsammans.</p></div>`:''}

@@ -81,18 +81,18 @@ for(const lemma of ['tydlig','representativ']){
 const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
 const index=read('lara/index.html'),sw=read('lara/sw.js'),root=read('sw.js'),app=read('lara/app.js'),hub=read('lara/language-studio.js');
 ok(index.indexOf('speaking-wordbank.js')<index.indexOf('word-lab-content.js')&&index.indexOf('word-lab-content.js')<index.indexOf('ordlek.js'),'content dependencies load before game');
-for(const asset of ['word-lab-content.js?v=2.0.0','ordlek.js?v=2.1.0-no-repeat','ordlab.css?v=2.0.0']){
+for(const asset of ['word-lab-content.js?v=2.1.0-contexts','ordlek.js?v=2.2.0-rotation','ordlab.css?v=2.0.0']){
  ok(index.includes(asset),'Word Quest asset loaded '+asset);
  ok(sw.includes(asset),'Word Quest asset cached offline '+asset);
  ok(root.includes('lara/'+asset),'root upgrade precaches Word Quest asset '+asset);
 }
-ok(sw.includes('5.13.0-20261210-account-draft'),'isolated learning cache correctly bumped');
-ok(root.includes('6.17.0-20261210-account-sync'),'root PWA cache correctly bumped');
+ok(sw.includes('5.14.0-20261210-writing'),'isolated learning cache correctly bumped');
+ok(root.includes('6.17.1-20261210-language-assets'),'root PWA cache correctly bumped');
 ok(hub.includes("plainLink('#/ord/'+lang"),'both language studios expose the word lab directly');
 ok(app.includes("MO_ORDLEK.screen(p.split('/')[2])"),'original route preserved');
 ok(app.includes('ordlek:window.MO_ORDLEK?.exportData?.()'),'existing backup still includes vocabulary');
 for(const p of ['foralder/index.html','studera/index.html']){
- const html=read(p),a=html.indexOf('speaking-wordbank.js?v=1.0.0'),b=html.indexOf('word-lab-content.js?v=2.0.0'),c=html.indexOf('ordlek.js?v=2.1.0-no-repeat');
+ const html=read(p),a=html.indexOf('speaking-wordbank.js?v=1.0.0'),b=html.indexOf('word-lab-content.js?v=2.1.0-contexts'),c=html.indexOf('ordlek.js?v=2.2.0-rotation');
  ok(a>=0&&a<b&&b<c,'parent and cooperative learning see the same full vocabulary without extra account steps: '+p);
 }
 ok(!/fetch\s*\(|XMLHttpRequest|sendBeacon|MediaRecorder|getUserMedia/.test(read('lara/ordlek.js')+read('lara/word-lab-content.js')),'no new network calls or recordings');

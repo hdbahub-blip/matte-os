@@ -9,6 +9,7 @@
 const BANK=(root.MO_BANK3||[]).slice();
 const EXTRA=root.MO_READING_VARIANTS||(typeof require==='function'?require('./reading-variety.js'):null);
 const EXTRA_TASKS=new Map(BANK.map(t=>[t.lang+':'+t.id,EXTRA?.questions?.(t)||[]]));
+const CLOZE_TASKS=new Map(BANK.map(t=>[t.lang+':'+t.id,EXTRA?.clozeQuestions?.(t,sentences)||[]]));
 const ENGINE='3.0.0';
 const STORE='matteos.sprak.v3', OLD_STORE='matteos.sprak.v2';
 const PROFILES=['grade8','grade9'];
@@ -89,7 +90,7 @@ function evaluate(t,k,ans){
 
 /* ---------- storage: one key, both profiles separate ---------- */
 const KNOWN_TEXTS=new Set(BANK.map(t=>t.lang+':'+t.id));
-const KNOWN_TASKS=new Map();BANK.forEach(t=>[...t.tasks,...(EXTRA_TASKS.get(t.lang+':'+t.id)||[])].forEach(k=>KNOWN_TASKS.set(t.lang+':'+t.id+':'+k.id,{t,k})));
+const KNOWN_TASKS=new Map();BANK.forEach(t=>[...t.tasks,...(EXTRA_TASKS.get(t.lang+':'+t.id)||[]),...(CLOZE_TASKS.get(t.lang+':'+t.id)||[])].forEach(k=>KNOWN_TASKS.set(t.lang+':'+t.id+':'+k.id,{t,k})));
 function emptyProfile(){return {tasks:{},texts:{}};}
 function empty(){return {v:3,engine:ENGINE,profiles:{grade8:emptyProfile(),grade9:emptyProfile()}};}
 function validAt(x){return Number.isFinite(x)&&x>1600000000000&&x<Date.now()+DAY;}
@@ -154,10 +155,20 @@ function freshReadDeck(t,p){
  // Resume interrupted reading with unanswered authored tasks; after finishing,
  // prefer unseen text-anchored questions. Peer/guest mode remains reproducible.
  const extras=EXTRA_TASKS.get(textKey)||[];
- const all=done?[...extras,...t.tasks]:[...t.tasks,...extras];
- const ranked=all.map((k,i)=>{const a=data.tasks[textKey+':'+k.id];return{k,i,seen:!!a,at:a?.lastAt||a?.at||0}})
- .sort((a,b)=>Number(a.seen)-Number(b.seen)||a.at-b.at||a.i-b.i);
- return ranked.slice(0,Math.min(10,ranked.length)).map(x=>x.k);
+ const cloze=CLOZE_TASKS.get(textKey)||[];
+ const rank=arr=>arr.map((k,i)=>{const a=data.tasks[textKey+':'+k.id];return{k,i,seen:!!a,at:a?.lastAt||a?.at||0}})
+  .sort((a,b)=>Number(a.seen)-Number(b.seen)||a.at-b.at||a.i-b.i);
+ const mixed=done?[...extras,...cloze,...t.tasks]:[...t.tasks,...extras,...cloze];
+ if(!done)return rank(mixed).slice(0,10).map(x=>x.k);
+ // Offer genuinely different typed vocabulary when revisiting, without
+ // replacing reading comprehension or skipping unfinished authored tasks.
+ const freshCloze=rank(cloze).filter(x=>!x.seen).slice(0,2).map(x=>x.k);
+ const newCloze=freshCloze.length?freshCloze:rank([...cloze,...t.tasks.filter(x=>x.type==='cloze')]).slice(0,1).map(x=>x.k);
+ const chosen=new Set(newCloze.map(k=>k.id));
+ const rest=rank(mixed).filter(x=>!chosen.has(x.k.id)).slice(0,10-newCloze.length).map(x=>x.k);
+ // Interleave with reading work rather than putting two clozes side by side.
+ newCloze.forEach((k,i)=>rest.splice(Math.min(1+i*3,rest.length),0,k));
+ return rest;
 }
 function resetTask(){ui.sel=null;ui.typed='';ui.picks=[];ui.checked=false;ui.res=null;ui.help=0;ui.open='';ui.self=[];ui.modelShown=false;ui.focus=true;if(ui.pair){ui.pair.turn=0;ui.pair.phase='answer';ui.pair.ans=[null,null];ui.pair.help=[0,0];ui.pair.res=[null,null];ui.pair.peer=[[],[]];ui.pair.peerTurn=0;}}
 const first=i=>i%2; /* who answers first alternates every task */
@@ -165,7 +176,7 @@ function playerNow(){return (first(ui.i)+ui.pair.turn)%2;}
 
 /* ---------- rendering helpers ---------- */
 function hintText(t,k){const base=(t.lang==='en'?HINTS_EN:HINTS)[k.skill]||'';return k.hint||base;}
-function whereText(t,k){const needle=k.type==='evidence'?k.targets[0]:k.type==='choice'?k.evidence:'';const p=paragraphOf(t,needle);if(p<0)return '';return t.lang==='en'?'Look in paragraph '+(p+1)+'.':'Titta i stycke '+(p+1)+'.';}
+function whereText(t,k){if(Number.isInteger(k.sourceParagraph))return t.lang==='en'?'Look in paragraph '+(k.sourceParagraph+1)+'.':'Titta i stycke '+(k.sourceParagraph+1)+'.';const needle=k.type==='evidence'?k.targets[0]:k.type==='choice'?k.evidence:'';const p=paragraphOf(t,needle);if(p<0)return '';return t.lang==='en'?'Look in paragraph '+(p+1)+'.':'Titta i stycke '+(p+1)+'.';}
 function textBlock(t,{highlight=-1,compact=false}={}){return `<article class="wk-reading${compact?' wk-compact':''}" lang="${t.lang}">${t.paragraphs.map((p,i)=>`<p class="${i===highlight?'wk-hl':''}"><span class="wk-pn" aria-hidden="true">${i+1}</span>${e(p)}</p>`).join('')}</article>`;}
 function stepsBar(list){return `<div class="wk-steps" role="img" aria-label="Uppgift ${ui.i+1} av ${list.length}">${list.map((_,j)=>`<span class="${j===ui.i?'active':j<ui.i?'past':''}"></span>`).join('')}</div>`;}
 function chip(s){return `<span class="wk-chip ${s.cls}">${e(s.label)}</span>`;}
@@ -219,14 +230,14 @@ function page(route,active){const parts=route.replace(/^\/verkstad\/?/,'').split
    :'';
  return head+guestBanner+body;}
 function intro(t,link,guestLink){return `<p class="wk-lead">${e(t.lead)}</p><div class="wk-inline"><span>${words(t)} ord</span><span>${t.tasks.length} uppgifter</span><span>ca ${minutes(t)} min</span>${t.note?`<span>${e(t.note)}</span>`:''}</div>
- <div class="wk-challenge"><div><small>UTMANINGSKOD</small><strong>${e(code(t))}</strong><span class="mut small">Samma kod ger samma text, frågor och svarsordning på alla mobiler och för båda årskurserna.</span></div><button data-w="share" data-link="${e(link)}" class="wk-link">Kopiera länken</button></div>
+ <div class="wk-challenge"><div><small>UTMANINGSKOD</small><strong>${e(code(t))}</strong><span class="mut small">Samma kod ger samma text. I gästläge och parläsning får ni samma frågor. Tränar du själv byts frågorna ut efter hand.</span></div><button data-w="share" data-link="${e(link)}" class="wk-link">Kopiera länken</button></div>
  <div class="wk-guest-invite"><div><strong>Kompis på en annan mobil?</strong><small>Skicka samma text och frågor. Ingen inloggning, inga gästsvar sparas och inga svar synkas live.</small></div><button type="button" class="wk-link" data-w="share" data-link="${e(guestLink)}">Dela gästlänk</button></div>
  <h2 class="wk-section">Hur vill ni träna?</h2><div class="wk-modes">
  <button class="wk-mode" data-w="mode" data-mode="solo"><strong>Själv</strong><span>Läs, svara och få återkoppling. Ditt första försök sparas på den här profilen.</span></button>
  <button class="wk-mode wk-guest-mode" data-w="mode" data-mode="guest"><strong>Joker / gäst</strong><span>Alla läsuppgifter utan konto, sparade svar eller skolpoäng.</span></button>
  <button class="wk-mode" data-w="mode" data-mode="pair"><strong>Två på en mobil</strong><span>Turas om att svara. Svaren låses och visas först när båda har svarat. Sparas inte som individuell nivå.</span></button>
  <button class="wk-mode" data-w="mode" data-mode="listen"><strong>Lyssna-läge</strong><span>En läser texten högt, den andra svarar utan att se texten. Tränar hörförståelse med en riktig uppläsare.</span></button></div>
- <p class="mut small">Två mobiler? Välj ”Själv” på båda och jämför bokstäverna högt efter varje fråga.</p>`;}
+ <p class="mut small">Två mobiler? Använd gästlänken på båda för samma frågor och svarsordning.</p>`;}
 function reading(t){const tts=`<button type="button" data-w="tts" class="wk-link">${tr(t,'Läs upp med talsyntes','Read aloud with speech synthesis')}</button>`;
  if(ui.mode==='listen'&&!ui.listenReady)return `<div class="wk-card"><h2 tabindex="-1" data-wfocus>Lyssna-läge · uppläsaren läser</h2><p><strong>Lyssnaren:</strong> titta bort från skärmen. <strong>Uppläsaren:</strong> läs texten högt i lugn takt. Läs gärna en gång till om lyssnaren ber om det.</p><p class="mut small">Uppgifter där man pekar ut meningar i texten hoppas över i lyssna-läge. Ingen uppläsare? Talsyntes kan läsa, men det är ett stöd och inte samma sak som provets inspelade ljud.</p><div class="wk-toolbar">${tts}</div>${ui.voice?`<p class="wk-note" role="status">${e(ui.voice)}</p>`:''}${textBlock(t)}<button class="wk-btn wk-wide" data-w="listen-done">Uppläsningen är klar – dölj texten →</button></div>`;
  return `<div class="wk-card"><h2 tabindex="-1" data-wfocus>Läs texten</h2><div class="wk-purpose"><small>LÄSMÅL</small><p>${e(t.purpose)}</p></div>
@@ -253,7 +264,7 @@ function helpTools(t,k,disabled){if(disabled||k.type==='open')return '';const wh
  return `<div class="wk-help">${ui.help>=1?`<p class="wk-note"><strong>${tr(t,'Ledtråd','Hint')}:</strong> ${e(hintText(t,k))}${ui.help>=2&&where?' '+e(where):''}${ui.help>=2&&k.type==='cloze'?' '+tr(t,'Välj ett av orden nedan eller skriv själv.','Pick one of the words below or write your own.'):''}</p>`:''}
  ${ui.help<1?`<button type="button" class="wk-link" data-w="hint">${tr(t,'Jag behöver en ledtråd','I need a hint')}</button>`:ui.help<2&&(where||k.type==='cloze')?`<button type="button" class="wk-link" data-w="hint">${k.type==='cloze'?tr(t,'Visa tre ord att välja mellan','Show three words to choose from'):tr(t,'Visa var i texten','Show where in the text')}</button>`:''}
  <span class="mut small">${ui.help?tr(t,'Uppgiften räknas som gjord med stöd.','This task counts as done with support.'):''}</span></div>`;}
-function textToggle(t,k){if(ui.mode==='listen'||k.type==='evidence')return '';const p=ui.help>=2?paragraphOf(t,k.type==='choice'?k.evidence:''):-1;return `<button type="button" class="wk-link" data-w="toggle-text" aria-expanded="${ui.showText}">${ui.showText?tr(t,'Dölj texten','Hide the text'):tr(t,'Visa texten','Show the text')}</button>${ui.showText?textBlock(t,{highlight:p,compact:true}):''}`;}
+function textToggle(t,k){if(ui.mode==='listen'||k.type==='evidence')return '';const p=ui.help>=2?(Number.isInteger(k.sourceParagraph)?k.sourceParagraph:paragraphOf(t,k.type==='choice'?k.evidence:'')):-1;return `<button type="button" class="wk-link" data-w="toggle-text" aria-expanded="${ui.showText}">${ui.showText?tr(t,'Dölj texten','Hide the text'):tr(t,'Visa texten','Show the text')}</button>${ui.showText?textBlock(t,{highlight:p,compact:true}):''}`;}
 function askOf(k){return k.type==='evidence'?(k.claim):k.type==='cloze'?'':k.ask;}
 
 function taskView(t,active){const list=tasksFor(t,ui.mode);const k=list[ui.i];if(!k){ui.view='talk';return talkView(t);}
@@ -261,7 +272,7 @@ function taskView(t,active){const list=tasksFor(t,ui.mode);const k=list[ui.i];if
   root.MO_STUDY?.beginActivity?.(active,'reading',t.lang+':'+t.id+':'+k.id);
  }
  const skill=(t.lang==='en'?SKILLS_EN:SKILLS)[k.skill]||'';const label=`<p class="wk-eyebrow">${tr(t,'UPPGIFT','TASK')} ${ui.i+1} ${tr(t,'AV','OF')} ${list.length} · ${e(skill.toUpperCase())}</p>`;
- const ask=k.type==='evidence'?`<h2 tabindex="-1" data-wfocus>${tr(t,'Tryck på meningen som bäst visar att påståendet stämmer','Tap the sentence that best shows the claim is true')}</h2><p class="wk-claim">${e(k.claim)}</p>`:k.type==='cloze'?`<h2 tabindex="-1" data-wfocus>${tr(t,'Vilket ord saknas?','Which word is missing?')}</h2>`:`<h2 tabindex="-1" data-wfocus>${e(k.ask)}</h2>`;
+ const ask=k.type==='evidence'?`<h2 tabindex="-1" data-wfocus>${tr(t,'Tryck på meningen som bäst visar att påståendet stämmer','Tap the sentence that best shows the claim is true')}</h2><p class="wk-claim">${e(k.claim)}</p>`:k.type==='cloze'?`<h2 tabindex="-1" data-wfocus>${tr(t,'Vilket ord saknas?','Which word is missing?')}</h2>${k.context?`<p class="mut small">${e(k.context)}</p>`:''}`:`<h2 tabindex="-1" data-wfocus>${e(k.ask)}</h2>`;
  if(ui.mode==='pair')return stepsBar(list)+label+pairTask(t,k,ask);
  if(k.type==='open')return stepsBar(list)+label+openSolo(t,k,ask);
  const done=ui.checked;
@@ -359,6 +370,6 @@ function importData(obj){if(!obj||typeof obj!=='object')return false;let changed
 function resetProfile(p){if(!PROFILES.includes(p))return;store.profiles[p]=emptyProfile();save();ui=fresh('');}
 const audit=()=>({texts:BANK.length,perLang:Object.fromEntries(Object.keys(LANG).map(l=>[l,BANK.filter(t=>t.lang===l).length])),tasks:BANK.reduce((a,t)=>a+t.tasks.length,0),extraOpenTasks:[...EXTRA_TASKS.values()].reduce((a,t)=>a+t.length,0),store:STORE,engine:ENGINE});
 return {library,page,mistakes,audit,exportData,importData,resetProfile,STORE,OLD_STORE,ENGINE,
- _test:{BANK,hash,permutation,displayOrder,sentences,sentenceList,evaluate,sanitize,empty,norm,skillStatus,recommend,textStats,code,words,tasksFor,setStore:s=>{store=sanitize(s);},getStore:()=>JSON.parse(JSON.stringify(store)),SKILLS,LEVEL,freshReadDeck,EXTRA_TASKS},
+ _test:{BANK,hash,permutation,displayOrder,sentences,sentenceList,evaluate,sanitize,empty,norm,skillStatus,recommend,textStats,code,words,tasksFor,setStore:s=>{store=sanitize(s);},getStore:()=>JSON.parse(JSON.stringify(store)),SKILLS,LEVEL,freshReadDeck,EXTRA_TASKS,CLOZE_TASKS},
  _debug:()=>({ui:JSON.parse(JSON.stringify(ui)),store:JSON.parse(JSON.stringify(store))})};
 });

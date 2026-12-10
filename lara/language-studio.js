@@ -1,6 +1,7 @@
 /* Matte OS Language Studio — original, assessment-neutral interactive practice. */
 (function(root,factory){const api=factory(root);if(typeof module==='object'&&module.exports)module.exports=api;root.MOL_STUDIO=api;})(typeof window!=='undefined'?window:globalThis,function(root){
 'use strict';
+const WB=root.MOL_WRITING;
 const DATA=root.MOL_STUDIO_DATA || (typeof require==='function'?require('./language-studio-content.js'):null);
 const E=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const validLang=x=>x==='en'?'en':'sv';
@@ -62,7 +63,7 @@ function hub(lang,grade){
  return '<div class="ls-root" data-ls-screen="hub">'
  +back('../#/',lang==='sv'?'Start':'Start')
  +backdrop(lang,grade,W.title,lang==='sv'?'Välj vad du vill öva. Börja enkelt, få stöd och prova själv.':'Choose a skill. Learn it, try it and make it your own.')
- +'<div class="ls-start-now">'+(lang==='en'&&grade==='grade9'?plainLink('speaking-lab.html','Speak Quest – play and speak','Pick one idea. Build four steps. Then speak in your own words.','◎','ls-feature ls-speaking'):plainLink(base(lang)+'/area/'+encodeURIComponent(learning[0].name),lang==='en'?'Start here – first skill':'Börja här: första uppgiften',lang==='en'?'One clear step at a time.':'Ett lugnt steg i taget','→','ls-feature'))+'</div>'
+ +'<div class="ls-start-now">'+(lang==='sv'&&WB?.get('sv','sv-skriva-argument')?plainLink(base(lang)+'/write/sv-skriva-argument','Argumenterande text','Skoluniform: se en hel text för och en emot, och förbered din presentation.','✎','ls-feature'):lang==='en'&&grade==='grade9'?plainLink('speaking-lab.html','Speak Quest – play and speak','Pick one idea. Build four steps. Then speak in your own words.','◎','ls-feature ls-speaking'):plainLink(base(lang)+'/area/'+encodeURIComponent(learning[0].name),lang==='en'?'Start here – first skill':'Börja här: första uppgiften',lang==='en'?'One clear step at a time.':'Ett lugnt steg i taget','→','ls-feature'))+'</div>'
  +'<div class="ls-word-spotlight">'+plainLink('#/ord/'+lang,lang==='sv'?'Ordjakten · ord & luckor':'Word Quest · words & gaps',lang==='sv'?'Förstå begrepp eller fyll luckor. Välj 10–30 ord.':'Explain words or fill the gaps. Choose 10–30 words.','Aa','ls-feature ls-wordlab')+'</div>'
   +'<h2 class="ls-section-heading">'+(lang==='sv'?'Vad vill du lära dig?':'What do you want to learn?')+'</h2>'
  +'<div class="ls-shelf-grid">'+sections+'</div>'
@@ -95,6 +96,7 @@ function gamesHub(grade){
 function area(lang,grade,name){
  const g=DATA.paths[lang].find(x=>x.name===name);if(!g)return hub(lang,grade);
  const a=groupUnits(lang,name),W=words[lang];
+ if(WB&&(name==='Skriva'||name==='Writing'))return WB.catalog(lang,grade,a);
  return '<div class="ls-root" data-ls-screen="area">'+back(base(lang),W.back+' · '+W.title)
  +backdrop(lang,grade,g.name,g.detail)
  +'<div class="ls-list">'+a.map((u,i)=>plainLink(base(lang)+'/unit/'+u.id,u.title,u.teach,i+1,'ls-unit-row')).join('')+'</div>'
@@ -103,13 +105,15 @@ function area(lang,grade,name){
 }
 function unitView(lang,grade,id){
  const u=findUnit(lang,id);if(!u)return hub(lang,grade);
+ const hasModel=WB?.get(lang,id);
+ if(hasModel&&['Skriva','Writing'].includes(u.group))return guidedWriting(lang,grade,id);
  return '<div class="ls-root" data-ls-screen="unit">'
  +back(base(lang)+'/area/'+encodeURIComponent(u.group),lang==='sv'?'Till '+u.group:'Back to '+u.group)
  +backdrop(lang,grade,u.title,u.teach)
  +panel(lang==='sv'?'Så fungerar det':'How it works','<p class="ls-explain">'+E(u.teach)+'</p><div class="ls-example"><strong>'+(lang==='sv'?'Exempel':'Example')+'</strong><p>'+E(u.example)+'</p></div>'+(lang==='en'&&u.group==='Listening'?'<button class="ls-button ls-outline" type="button" data-ls="listen-example">Listen to the example</button><p id="ls-voice-status" class="ls-quiet" role="status">You can listen again, or read it together with a partner.</p>':''),'ls-guide-panel')
  +'<div class="ls-action-stack">'
  +plainLink(base(lang)+'/quiz/'+u.id,lang==='sv'?'Prova två frågor':'Try two questions',lang==='sv'?'Du får förklaringar efter varje fråga':'Explanations after each answer','1','ls-primary-link')
- +plainLink(base(lang)+'/write/'+u.id,lang==='sv'?'Skriv med egna ord':'Write in your own words',lang==='sv'?'En uppgift med checklista':'One task with a checklist','✎')
+ +plainLink(base(lang)+'/write/'+u.id,hasModel?(lang==='sv'?'Läs ett helt exempel':'Read a full example'):(lang==='sv'?'Skriv med egna ord':'Write in your own words'),lang==='sv'?'Exempel och stöd innan du skriver':'Example and support before writing','✎')
  +plainLink(base(lang)+'/talk/'+u.id,lang==='sv'?'Prata och förklara':'Speak and explain',lang==='sv'?'Gör själv eller med en kompis':'Solo or with a friend','◉')
  +'</div><p class="ls-quiet">'+(lang==='sv'?'Du behöver inte vara snabb. Förståelsen kommer först.':'No rush. Understanding comes first.')+'</p></div>';
 }
@@ -161,8 +165,19 @@ function gradeQuiz(lang,grade,id){
  :'<button type="button" class="ls-button" data-ls="check"'+(ui.selected===null?' disabled':'')+'>'+(lang==='sv'?'Kontrollera svar':'Check answer')+'</button>'
  +'<p class="ls-quiet">'+(lang==='sv'?'Välj lugnt. Det finns ingen tidtagning.':'Take your time. No timer.')+'</p>')+'</div>';
 }
-function writeView(lang,grade,id){
+function guidedWriting(lang,grade,id,mode){
+ const built=WB.render(lang,grade,id,null,mode==='presentera');
+ if(!findUnit(lang,id)||mode==='presentera')return built;
+ const more=lang==='sv'?'Fler sätt att öva':'More ways to practise';
+ return built+'<div class="ls-root wb"><details class="wb-detail"><summary>'+more+'</summary><div class="wb-tip">'
+ +plainLink(base(lang)+'/quiz/'+id,lang==='sv'?'Prova två frågor':'Try two questions',lang==='sv'?'Öva begreppen med förklaringar':'Practise the terms with feedback','2')
+ +plainLink(base(lang)+'/talk/'+id,lang==='sv'?'Prata och förklara':'Speak and explain',lang==='sv'?'Prova att säga tanken högt':'Explain your idea aloud','◎')+'</div></details></div>';
+}
+function writeView(lang,grade,id,mode){
+ if(WB?.get(lang,id))return guidedWriting(lang,grade,id,mode);
  const u=findUnit(lang,id);if(!u)return hub(lang,grade);
+ const compact=root.MOL_WRITING_APPLICATIONS?.get?.(u);
+ if(WB&&compact)return WB.render(lang,grade,id,compact);
  const isSv=lang==='sv',advanced=grade==='grade9';
  const title=isSv?'Skriv och utveckla':'Write and improve';
  const prompt=isSv?'Din uppgift':'Your task';
@@ -179,8 +194,10 @@ function writeView(lang,grade,id){
 }
 function talkView(lang,grade,id){
  const u=findUnit(lang,id);if(!u)return hub(lang,grade);
+ const speech=WB?.get(lang,id)?.speech;
  return '<div class="ls-root" data-ls-screen="talk">'+back(base(lang)+'/unit/'+u.id,words[lang].back)
  +backdrop(lang,grade,lang==='sv'?'Säg det med egna ord':'Say it in your own words',u.title)
+ +(speech?'<div class="ls-action-stack">'+plainLink(base(lang)+'/write/'+u.id+'/presentera',lang==='sv'?'Se ett helt muntligt exempel':'See a complete speech',lang==='sv'?'Modelltal och stödord':'Model talk and speaking notes','◎','ls-primary-link')+'</div>':'')
  +panel(lang==='sv'?'Prata eller tänk':'Talk or think','<p class="ls-talk-prompt">'+E(u.talk)+'</p><div class="ls-talk-steps"><span>1. '+(lang==='sv'?'Tänk en stund':'Think first')+'</span><span>2. '+(lang==='sv'?'Säg din tanke':'Share your idea')+'</span><span>3. '+(lang==='sv'?'Fråga varför':'Ask why')+'</span></div><p class="ls-quiet">'+(lang==='sv'?'Inget spelas in. Använd en kompis eller svara för dig själv.':'No recording. Work with a friend or think aloud alone.')+'</p>'
  +'<button class="ls-button ls-outline" data-ls="speak" type="button">'+(lang==='sv'?'Läs upp uppgiften':'Read prompt aloud')+'</button>','ls-talking')
  +'<div class="ls-action-stack">'+plainLink(gameBase(lang)+'/talk/pair',lang==='sv'?'Fler samtalskort för två':'More talk cards for two',lang==='sv'?'Turas om att fråga och förklara':'Take turns asking and explaining','2')+'</div></div>';
@@ -292,7 +309,7 @@ function render(path,grade){
   if(r.section==='area')return area(lang,grade,r.id);
   if(r.section==='unit')return unitView(lang,grade,r.id);
   if(r.section==='quiz')return gradeQuiz(lang,grade,r.id);
-  if(r.section==='write')return writeView(lang,grade,r.id);
+  if(r.section==='write')return writeView(lang,grade,r.id,r.mode);
   if(r.section==='talk')return talkView(lang,grade,r.id);
   return hub(lang,grade);
  }

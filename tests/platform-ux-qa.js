@@ -41,12 +41,12 @@ ok(!tc.includes('setItem(')&&!tc.includes('fetch('),'translation has no storage 
 const debate=read('lara/debatt-app.js');
 ok(debate.includes('document.documentElement.lang=ui.lang'),'debate document language follows selected game');
 const root=read('sw.js'),learning=read('lara/sw.js'),exam=read('prov/sw.js');
-ok(root.includes("6.17.0-20261210-account-sync"),'root cache version includes learner-first assets');
-ok(learning.includes('5.13.0-20261210-account-draft'),'learning cache version changed');
+ok(root.includes("6.17.1-20261210-language-assets"),'root cache version includes learner-first assets');
+ok(learning.includes('5.14.0-20261210-writing'),'learning cache version changed');
 ok(exam.includes('v1.3.16-20261210-account-sync'),'exam cache version changed');
 ok(learning.includes("'../css/unified-student-ui.css'"),'offline shared stylesheet intercepted by learning worker');
 ok(!learning.includes("pg?pages[pg]:'./index.html','./studio"),'no accidental multi-item cache navigation key');
 ok(root.includes("tillsammans/english-context.js?v=1.0.0"),'root offline precaches English Together module');
 ok(root.includes("tillsammans/app.js?v=2.2.0-english"),'root offline uses current Together code');
-ok(root.includes("lara/language-studio.js?v=1.5.0-variety"),'root offline uses current language code');
+ok(root.includes("lara/language-studio.js?v=1.6.0-writing"),'root offline uses current language code');
 console.log('PLATFORM UX QA '+n+'/'+n+' PASS · '+surfaces.length+' entrypoint documents');
