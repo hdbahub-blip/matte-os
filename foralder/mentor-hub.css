@@ -126,3 +126,26 @@ html[data-mode=dark] .mh-activity-open,html[data-mode=dark] .mh-log-metrics>span
 html[data-mode=dark] .mh-activity-open:hover,html[data-mode=dark] .mh-activity-open:active{background:#304858;border-color:#a1bdcc}
 html[data-mode=dark] .mh-activity-heading>strong,html[data-mode=dark] .mh-activity-cta,html[data-mode=dark] .mh-day>summary::before,html[data-mode=dark] .mh-day-time,html[data-mode=dark] .mh-log-time{color:#c3e6f4}
 @media(max-width:480px){.mh-activity-open{padding:11px}.mh-log-panel{padding:14px}.mh-menu nav button{min-height:44px}.mh-log-item{grid-template-columns:37px minmax(0,1fr) minmax(0,65px);gap:7px}.mh-day>summary{padding:10px}.mh-activity-heading{gap:7px}}
+
+/* Teacher-approved school task; draft shown as plain, read-only text. */
+.mh-school-card{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:17px 0}
+.mh-school-card h3{margin:5px 0;color:var(--mh-ink)}
+.mh-school-card p{margin:0}
+.mh-school-card button,.mh-diary-toolbar button,.mh-diary-back{min-height:44px}
+.mh-school-view #mh-view-heading{scroll-margin-top:94px;margin:5px 0 7px}
+.mh-school-lead{max-width:63ch;margin:0 0 10px}
+.mh-school-format{display:inline-block;margin:0 0 15px;padding:7px 10px;border-radius:8px;background:#edf3fa;color:#274d6d;border:1px solid #c8d9e8;font-size:.81rem;font-weight:760}
+.mh-diary-toolbar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:3px 0 14px}
+.mh-diary-toolbar p{margin:0}
+.mh-diary-paper{padding:clamp(12px,4vw,25px);border:1px solid #bed0df;border-radius:13px;background:#f7fafc;max-width:75ch}
+.mh-diary-paper[hidden]{display:none}
+.mh-diary-paper h3{margin:3px 0 5px}
+.mh-diary-paper-top{padding-bottom:10px;border-bottom:1px solid var(--mh-line)}
+.mh-diary-date{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.mh-diary-part{margin:13px 0 0}
+.mh-diary-part h4{margin:0 0 4px;color:#294c6e;font-size:.85rem}
+.mh-diary-part p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+.mh-diary-note{margin:12px 0}
+html[data-mode=dark] .mh-school-format,html[data-mode=dark] .mh-diary-paper{background:#2a3e4d;border-color:#58758b;color:#eff8ff}
+html[data-mode=dark] .mh-diary-part h4{color:#c3e6f4}
+@media(max-width:500px){.mh-school-card{display:block}.mh-school-card button{margin-top:11px}}

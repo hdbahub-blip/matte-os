@@ -1,0 +1,54 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const { PGlite }=require(process.env.MATTE_TEST_PGLITE||'@electric-sql/pglite');
+(async()=>{
+ const A='10000000-0000-4000-8000-000000000001', B='10000000-0000-4000-8000-000000000002',
+ M='10000000-0000-4000-8000-000000000003', U='10000000-0000-4000-8000-000000000004';
+ const db=new PGlite();await db.waitReady;
+ await db.exec(`create role anon;create role authenticated;create schema auth;
+ create table auth.users(id uuid primary key);
+ create function auth.uid() returns uuid language sql stable as $$
+ select nullif(current_setting('request.jwt.claim.sub', true),'')::uuid $$;
+ grant usage on schema auth to authenticated,anon;
+ create table public.study_profiles(user_id uuid primary key, role text, grade text);
+ create table public.study_links(learner_id uuid primary key, mentor_id uuid, grade text, linked_at timestamptz not null);
+ alter table public.study_links enable row level security;
+ create policy own_link on public.study_links for select to authenticated using (auth.uid() in (learner_id,mentor_id));
+ alter table public.study_profiles enable row level security;
+ create policy own_profile on public.study_profiles for select to authenticated using (
+ user_id=auth.uid() or exists(select from public.study_links where learner_id=user_id and mentor_id=auth.uid()));
+ grant select on public.study_profiles,public.study_links to authenticated;
+ insert into auth.users values ('${A}'),('${B}'),('${M}'),('${U}');
+ insert into public.study_profiles values ('${A}','learner','grade8'),('${B}','learner','grade9'),('${M}','mentor',null),('${U}','mentor',null);
+ insert into public.study_links values ('${A}','${M}','grade8','2026-12-10T07:00Z');`);
+ await db.exec(fs.readFileSync('study/supabase/0005_diary_draft_sync.sql','utf8'));
+ const auth=async(id,role='authenticated')=>db.exec(`reset role; set role ${role};set request.jwt.claim.sub='${id}';`);
+ const body=text=>JSON.stringify({date:'2 mars',parts:{start:text,body:'',end:''},checks:[],progress:{answers:[],lesson:1,part:0}});
+ const count=async(table)=>(await db.query('select * from public.'+table)).rows.length;
+ const insert=(who,text)=>db.query('insert into public.study_diary_drafts(learner_id,body) values($1,$2)',[who,body(text)]);
+ const update=(who,rev,text)=>db.query('update public.study_diary_drafts set body=$1 where learner_id=$2 and revision=$3 returning revision',[body(text),who,rev]);
+ await auth('', 'anon');await assert.rejects(()=>count('study_diary_drafts'),/permission denied/);
+ await auth(B);await assert.rejects(()=>insert(B,'Nionde klass'),/row-level security/);
+ await auth(A);await insert(A,'syntetisk text');
+ await assert.rejects(()=>db.query("update public.study_diary_drafts set revision=91"),/permission denied/);
+ await assert.rejects(()=>db.query(`update public.study_diary_drafts set body=body||'{"notes":"no"}'::jsonb`),/check constraint/);
+ await auth(U);assert.equal(await count('study_diary_drafts'),0);
+ await auth(M);assert.equal(await count('study_diary_drafts'),0);
+ await assert.rejects(()=>insert(M,'mentor'),/row-level security/);
+ await auth(A);
+ await assert.rejects(()=>db.query('insert into public.study_diary_shares values ($1,$2,$3)',[A,U,'2026-12-10T07:00Z']),/row-level security/);
+ await db.query('insert into public.study_diary_shares values ($1,$2,$3)',[A,M,'2026-12-10T07:00Z']);
+ assert.equal((await update(A,1,'andra')).rows[0].revision,2);assert.equal((await update(A,1,'stale')).rows.length,0);
+ assert.equal(await count('study_diary_history'),1);
+ await assert.rejects(()=>db.query('delete from public.study_diary_history'),/permission denied/);
+ await auth(M);assert.equal(await count('study_diary_drafts'),1);assert.equal(await count('study_diary_history'),0);
+ assert.equal((await update(A,2,'mentor')).rows.length,0);
+ await auth(U);assert.equal(await count('study_diary_drafts'),0);
+ await auth(A);await db.query('delete from public.study_diary_shares where learner_id=$1',[A]);
+ await auth(M);assert.equal(await count('study_diary_drafts'),0);
+ await auth(A);await db.query('insert into public.study_diary_shares values($1,$2,$3)',[A,M,'2026-12-10T07:00Z']);
+ await db.exec("reset role; update public.study_links set linked_at='2026-12-10T08:00Z'");
+ await auth(M);assert.equal(await count('study_diary_drafts'),0);
+ await auth(A);assert.equal(await count('study_diary_drafts'),1);
+ await db.close();console.log('PASS: PostgreSQL role and grade isolation, exact-link consent and revocation, CAS, and private history');
+})().catch(err=>{console.error(err);process.exitCode=1;});

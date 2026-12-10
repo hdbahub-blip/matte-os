@@ -179,6 +179,8 @@ jobs:
           node tests/mentor-hub-e2e.js http://127.0.0.1:8765/
           node tests/mentor-activity-e2e.js http://127.0.0.1:8765/
           node tests/dagbok-studio-e2e.js
+          node tests/diary-account-e2e.js
+          node tests/mentor-diary-e2e.js http://127.0.0.1:8765/
           node tests/learner-feedback-e2e.js http://127.0.0.1:8765/
           node tests/study-cloud-e2e.js http://127.0.0.1:8765/ chromium
           node tests/study-login-only-e2e.js http://127.0.0.1:8765/ chromium

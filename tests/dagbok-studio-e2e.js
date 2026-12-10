@@ -20,7 +20,7 @@ const fixture=http.createServer(async(req,res)=>{
   res.end(bytes);
  }catch{res.writeHead(404);res.end('Not found');}
 });
-const warmCache='matte-os-larande-5.12.0-20261210-diary-studio';
+const warmCache='matte-os-larande-5.13.0-20261210-account-draft';
 const privateLine='Min egen syntetiska scen, aldrig till molnet: åäö & <prov>';
 const A='15550000-0000-4000-8000-000000000001', B='15550000-0000-4000-8000-000000000002';
 const activityId='offline-synthetic-activity';
@@ -44,7 +44,7 @@ async function chooseGrade(page,grade='grade8') {
   await page.goto(base+'lara/#/studio/sv');
   await page.locator('a[href$="dagbok.html"]').first().click();
   await page.getByRole('heading',{name:'Så skriver du ett dagboksinlägg'}).waitFor();
-  const files=['dagbok.html','dagbok-guide.js?v=3.0.0-studio','dagbok-studio.js?v=3.0.0-studio','dagbok-studio.css?v=3.0.0-studio','dagbok-local.js?v=3.0.0-studio','dagbok-store.js?v=2.0.0-verkstad','dagbok-docx.js?v=2.0.0-verkstad'];
+  const files=['dagbok.html','dagbok-guide.js?v=3.0.0-studio','dagbok-studio.js?v=3.1.0-account-draft','dagbok-sync.js?v=1.0.0-account-draft','vendor/supabase-2.118.0.js','dagbok-studio.css?v=3.0.0-studio','dagbok-local.js?v=3.0.0-studio','dagbok-store.js?v=2.0.0-verkstad','dagbok-docx.js?v=2.0.0-verkstad'];
   await page.waitForFunction(async ({key,files})=>{
    if(!navigator.serviceWorker.controller||!(await caches.keys()).includes(key))return false;
    const c=await caches.open(key);
@@ -100,6 +100,7 @@ async function chooseGrade(page,grade='grade8') {
    localStorage.setItem('matteos-study-auth-v1',JSON.stringify({user:{id:owner}}));
    localStorage.setItem('matteos.study.identity.v1',JSON.stringify({user_id:owner,role:role||'learner',grade}));
   };
+  await privacy.route('https://bjyahpcpthumpbktrxnc.supabase.co/**',r=>r.abort());
   await one.goto(base+'lara/dagbok.html');
   await one.evaluate(seed,{owner:A,grade:'grade8'});
   await one.reload();
