@@ -83,7 +83,7 @@ const BASE=(process.argv[2]||'http://127.0.0.1:8765/').replace(/\/?$/,'/');
   assert.equal(await w9.count(),1,'grade9 numeric answer has optional working');checks++;
   await w9.locator('summary').click();
   assert.match(await w9.innerText(),/bedöms inte automatiskt/i);checks++;
-  assert.match(await w9.innerText(),/kopplade mentor/i);checks++;
+  assert.doesNotMatch(await w9.innerText(),/mentor|synkstatus/i, "no sharing/sync prompts during practice");checks++;
   await w9.locator('#mo-work-1').fill('10% av 200 = 20');
   const a9=await p9.evaluate(()=>window.MOEngine.item(window.__MO_UI.ex.sid,window.__MO_UI.ex.key).a);
   await p9.locator('#ans').fill(String(a9));
