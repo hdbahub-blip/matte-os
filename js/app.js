@@ -345,7 +345,7 @@ function boostCard() {
     return `<main id="main" class="pc-onboarding">
       <div class="pc-onboarding-brand"><span aria-hidden="true">M</span> MATTE OS</div>
       ${window.MOProfileChooser.render({active:pid(),closable:false})}
-      <p class="pc-onboard-privacy">Dina övningar sparas medan du tränar. Med elevkonto kan dina egna framsteg synkas automatiskt och visas för en redan kopplad mentor.</p>
+      <p class="pc-onboard-privacy">Dina övningar sparas medan du tränar.</p>
       </main>`;
   }
 
@@ -402,7 +402,7 @@ function boostCard() {
     // The full-speed path remains ONE answer field. Working steps are optional and collapsed.
     const supportsWorking = !test && type !== 'choice';
     const algebraCoach = /^f8-(expressions|equations)$/.test(ex.sid);
-    const workUI = supportsWorking ? `<details class="mo-work" ${ex.workOpen ? 'open' : ''}><summary>Visa hur du räknar (valfritt)</summary><div class="mo-work-fields"><label for="mo-work-1">Mellanled 1<input id="mo-work-1" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="140" placeholder="${algebraCoach ? 'Exempel: 2x + 6 = 16' : 'Skriv ditt första beräkningssteg'}" value="${esc(ex.work?.[0] || '')}" ${ex.done ? 'disabled' : ''}></label><label for="mo-work-2">Mellanled 2<input id="mo-work-2" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="140" placeholder="${algebraCoach ? 'Exempel: 2x = 10' : 'Skriv nästa steg (valfritt)'}" value="${esc(ex.work?.[1] || '')}" ${ex.done ? 'disabled' : ''}></label><p>Du kan hoppa över båda. ${algebraCoach ? 'Vissa vanliga algebraomskrivningar kan kontrolleras automatiskt.' : 'Dina mellanled bedöms inte automatiskt.'} Med elevsynk skickas anteckningar tillsammans med svaret och kan läsas av din kopplade mentor.</p></div></details>` : '';
+    const workUI = supportsWorking ? `<details class="mo-work" ${ex.workOpen ? 'open' : ''}><summary>Visa hur du räknar (valfritt)</summary><div class="mo-work-fields"><label for="mo-work-1">Mellanled 1<input id="mo-work-1" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="140" placeholder="${algebraCoach ? 'Exempel: 2x + 6 = 16' : 'Skriv ditt första beräkningssteg'}" value="${esc(ex.work?.[0] || '')}" ${ex.done ? 'disabled' : ''}></label><label for="mo-work-2">Mellanled 2<input id="mo-work-2" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="140" placeholder="${algebraCoach ? 'Exempel: 2x = 10' : 'Skriv nästa steg (valfritt)'}" value="${esc(ex.work?.[1] || '')}" ${ex.done ? 'disabled' : ''}></label><p>Du kan hoppa över båda. ${algebraCoach ? 'Vissa vanliga algebraomskrivningar kan kontrolleras automatiskt.' : 'Dina mellanled bedöms inte automatiskt.'}</p></div></details>` : '';
     const workFeedback = !test && ex.workReview?.message && ['wrong','correct'].includes(ex.status) ? `<div class="mo-step-result" role="status">${esc(ex.workReview.message)}</div>` : '';
     return `<section class="exercise" aria-label="Uppgift">
       ${label ? `<p class="eyebrow mut">${esc(label)}</p>` : ''}

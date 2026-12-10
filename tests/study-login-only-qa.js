@@ -15,8 +15,8 @@ ok(page.includes('Har du inget konto? Be den som ansvarar för Matte OS'),'accou
 ok(!page.includes('Så kommer du igång')&&!page.includes('Information för den som administrerar kontona'),'long public admin onboarding removed');
 ok(!page.includes('id="create-profile"')&&!page.includes('S.enroll(')&&page.includes('Din profil väntar på aktivering'),'roles require administrator activation');
 ok(page.includes('data-action="invite"')&&page.includes('S.issueInvite(')&&page.includes('S.redeem('),'mentor consent-based linking preserved');
-ok(html.includes('setup.js?v=1.3.3-activity-sync')&&sw.includes('./study/setup.js?v=1.3.3-activity-sync'),'PWA pre-cache uses updated account UI');
-ok(sw.includes('6.16.0-20261210-activity-sync'),'old app cache invalidated');
+ok(html.includes('setup.js?v=1.4.0-diary-account')&&sw.includes('./study/setup.js?v=1.4.0-diary-account'),'PWA pre-cache uses updated account UI');
+ok(sw.includes('6.17.0-20261210-account-sync'),'old app cache invalidated');
 ok(!/service_role|sb_secret_/.test(page),'no admin API secrets in public page');
 ok(page.includes("window.location.assign('../foralder/')")&&page.includes("signedIn?.role==='mentor'"),'authenticated mentor lands directly in the linked overview');
 ok(page.includes("code==='email_not_confirmed'")&&page.includes('E-postadressen är inte bekräftad i Supabase.'),'user sees actionable email confirmation error');

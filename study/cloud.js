@@ -10,7 +10,7 @@
 })(typeof window==='undefined'?globalThis:window,function(root){
 'use strict';
 const CONFIG={url:'https://bjyahpcpthumpbktrxnc.supabase.co',key:'sb_publishable_8ABjgJyALEIqAIT7LjMHeg_AXlyzAzB'};
-const VERSION='1.3.0',CACHE='matteos.study.identity.v1',OUTBOX='matteos.study.outbox.v1',DEVICE='matteos.study.device.v1';
+const VERSION='1.4.0',CACHE='matteos.study.identity.v1',OUTBOX='matteos.study.outbox.v1',DEVICE='matteos.study.device.v1';
 const GRADES=['grade8','grade9'],PARTS={math:'matteos.v5',reading:'matteos.sprak.v3',learning:'matteos.larande.v1',vocab:'matteos.ordlek.v1',memory:'matteos.knep.v1',exam:'matte-prov-v1'};
 const safe=x=>{try{return JSON.parse(x||'null')}catch{return null}};
 const get=k=>{try{return root.localStorage?.getItem(k)||null}catch{return null}};
@@ -83,7 +83,8 @@ function canWriteLocal(){const p=member||cache;const owner=get(OWNER);if(owner&&
 // Per-record journal: a different tab cannot overwrite another tab's queued
 // answer or a marker created while a request is in flight. Old queues are drained
 // in place, never relabelled as belonging to another authenticated pupil.
-const JOURNAL='matteos.study.outbox.v2.',BACKFILL='matteos.study.backfill.v1.';
+const JOURNAL='matteos.study.outbox.v2.',BACKFILL='matteos.study.backfill.v2.';
+const backfillKey=p=>BACKFILL+p.user_id+'.'+p.grade;
 const latestLocalMarkers=new Map(),backfillPlanned=new Set();
 const ownId=()=>ownWorkspace()?(member||cache)?.user_id:null;
 const sameOnline=p=>!!p&&member?.user_id===p.user_id&&member.grade===p.grade&&session?.user?.id===p.user_id&&ownId()===p.user_id;
@@ -175,6 +176,7 @@ async function refresh(){
   if(seeded&&reload&&!touched){root.location.reload();return member;}
   dispatch();
   scheduleFlush();
+  bootSchoolDraft();
  }else{status='needs-profile';dispatch();}
  return member;
 }
@@ -323,16 +325,17 @@ function markDirty(part,quiet=false){
  return true;
 }
 function planBackfill(){
- const owner=ownId();if(!owner||get(BACKFILL+owner))return;
+ const p=member,owner=ownId();if(!owner||!p||!GRADES.includes(p.grade))return;
+ const key=backfillKey(p);if(get(key))return;
  // Only a workspace with a matching verified owner is eligible. Anonymous,
  // quarantined and other pupils' snapshots are never assigned to this account.
  let planned=true;
  for(const part of Object.keys(PARTS)){
   const raw=safe(get(PARTS[part]));
-  const exists=part==='exam'?list(raw?.attempts).some(x=>x.grade===member.grade):!!raw?.profiles?.[member.grade];
+  const exists=part==='exam'?list(raw?.attempts).some(x=>x?.grade===p.grade):!!raw?.profiles?.[p.grade];
   if(exists&&!markDirty(part,true))planned=false;
  }
- if(planned){backfillPlanned.add(owner);if(!scanQueue().dirty.size)set(BACKFILL+owner,'done');}
+ if(planned){backfillPlanned.add(key);if(!scanQueue(p).dirty.size)set(key,'done');}
 }
 function compact(part){
  if(!member||member.role!=='learner'||!ownWorkspace())return null;
@@ -340,7 +343,8 @@ function compact(part){
  if(!raw)return null;
  const m=root.MO_PARENT_MODEL;
  if(!m?.compactModule)return null;
- const value=m.compactModule(part,raw,member.grade);
+ const boundExam=part==='exam'?list(raw.attempts).filter(a=>a?.grade===member.grade):null;
+ const value=m.compactModule(part,boundExam?{...raw,attempts:boundExam}:raw,member.grade);
  if(!value)return null;
  // A complete, grade-isolated copy is kept alongside the parent-safe rollups.
  // This preserves original exercise IDs, feedback, timestamps and retry details.
@@ -350,7 +354,7 @@ function compact(part){
  }
  if(part==='exam'){
   // A finished exam already has exact answers/results in localStorage. Preserve that history for recovery.
-  value.backup={grade:member.grade,attempts:(Array.isArray(raw.attempts)?raw.attempts:[]).filter(x=>x.grade===member.grade).slice(-50),
+  value.backup={grade:member.grade,attempts:boundExam.slice(-50),
    attemptNo:Math.max(0,Number(raw.attemptNo)||0)};
  }
  return value;
@@ -403,7 +407,7 @@ async function flushNow(){
   if(!sameOnline(p))return false;
   const left=scanQueue(p),allDelivered=!left.events.size&&!left.dirty.size;
   status=allDelivered?'synced':'pending';
-  if(allDelivered){lastError='';if(backfillPlanned.has(p.user_id))set(BACKFILL+p.user_id,'done');}
+  if(allDelivered){lastError='';const key=backfillKey(p);if(backfillPlanned.has(key))set(key,'done');}
   retryDelay=2500;dispatch();
   if(!allDelivered)scheduleFlush();
   return allDelivered;
@@ -423,32 +427,43 @@ function syncAll(){
 /* Explicit, reversible recovery. Never auto-replace local state while a learner studies.
    A local pre-restore checkpoint must succeed before a single existing store is changed. */
 const mapObj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
-function mergedList(a,b,limit){
- const x=[...(Array.isArray(a)?a:[]),...(Array.isArray(b)?b:[])];
+// JSONB preserves objects, not key ordering. One stored record across devices counts once.
+const canonicalJSON=x=>JSON.stringify(x,(_k,v)=>v&&typeof v==='object'&&!Array.isArray(v)
+ ?Object.fromEntries(Object.keys(v).sort().map(key=>[key,v[key]])):v);
+function storedTime(x){
+ const n=typeof x==='number'?x:typeof x==='string'&&/^\d{4}-\d{2}-\d{2}T/.test(x)?Date.parse(x):0;
+ return Number.isFinite(n)&&n>0?n:0;
+}
+function mergedList(a,b,limit,stamp){
  const seen=new Set();
- return x.filter(v=>{const key=JSON.stringify(v);if(seen.has(key))return false;seen.add(key);return true;}).slice(-limit);
+ const unique=[...list(a),...list(b)].filter(v=>{
+  const key=canonicalJSON(v);if(seen.has(key))return false;seen.add(key);return true;
+ });
+ if(stamp)unique.sort((x,y)=>storedTime(x?.[stamp])-storedTime(y?.[stamp]));
+ return unique.slice(-limit);
 }
 function mergeProfile(part,local,cloud){
  const a=mapObj(local),b=mapObj(cloud);
  if(part==='math'){
-  return {...a,name:a.name||b.name||'',attempts:mergedList(a.attempts,b.attempts,3000),
+  return {...a,name:a.name||b.name||'',attempts:mergedList(a.attempts,b.attempts,3000,'t'),
   practiceNext:Object.fromEntries(Object.keys({...mapObj(b.practiceNext),...mapObj(a.practiceNext)}).map(k=>[k,Math.max(0,Number(a.practiceNext?.[k])||0,Number(b.practiceNext?.[k])||0)]).slice(0,100)),
   bankNext:Object.fromEntries(Object.keys({...mapObj(b.bankNext),...mapObj(a.bankNext)}).map(k=>[k,Math.max(0,Number(a.bankNext?.[k])||0,Number(b.bankNext?.[k])||0)]).slice(0,100)),
   practiceSeen:[...new Set([...(Array.isArray(b.practiceSeen)?b.practiceSeen:[]),...(Array.isArray(a.practiceSeen)?a.practiceSeen:[])].filter(x=>typeof x==='string'&&/^[a-z0-9]{14}$/.test(x)))].slice(0,30000),
   lessons:{...mapObj(b.lessons),...mapObj(a.lessons)},
   rests:{...mapObj(b.rests),...mapObj(a.rests)},
-  tests:mergedList(a.tests,b.tests,50).sort((x,y)=>(x.t||0)-(y.t||0)),
+  tests:mergedList(a.tests,b.tests,50,'t'),
   tables:{...mapObj(a.tables),
     facts:{...mapObj(b.tables?.facts),...mapObj(a.tables?.facts)},
-    sessions:mergedList(a.tables?.sessions,b.tables?.sessions,120)}};
+    sessions:mergedList(a.tables?.sessions,b.tables?.sessions,120,'finishedAt')}};
  }
- if(part==='learning')return {...a,attempts:mergedList(a.attempts,b.attempts,1500),
+ if(part==='learning')return {...a,attempts:mergedList(a.attempts,b.attempts,1500,'at'),
   baseline:{...mapObj(b.baseline),...mapObj(a.baseline)}};
  if(part==='reading'){
   const tasks={...mapObj(b.tasks)};for(const [key,x] of Object.entries(mapObj(a.tasks)))
    if(!tasks[key]||(x.at||0)>=(tasks[key].at||0))tasks[key]=x;
   const texts={...mapObj(b.texts)};for(const [key,x] of Object.entries(mapObj(a.texts))){
-   const prev=mapObj(texts[key]);texts[key]={started:Math.min(...[x.started,prev.started].filter(Boolean))||0,
+   const prev=mapObj(texts[key]),known=[x.started,prev.started].map(storedTime).filter(Boolean);
+   texts[key]={started:known.length?Math.min(...known):0,
     done:Math.max(x.done||0,prev.done||0),pair:Math.max(x.pair||0,prev.pair||0)};
   }
   return {...a,tasks,texts};
@@ -524,7 +539,7 @@ async function recoverCore(p,{automatic,allowed}){
    const a=list(raw.attempts);
    const remote=relevant.flatMap(x=>list(x.payload?.backup?.attempts)).filter(x=>x.grade===grade);
    if(!remote.length&&automatic)continue;
-   const attempts=mergedList(a,remote,100).sort((a,b)=>(a.finishedAt||0)-(b.finishedAt||0));
+   const attempts=mergedList(a,remote,100,'finishedAt');
    payload={...raw,grade:raw.grade||grade,attempts,
     attemptNo:Math.max(Number(raw.attemptNo)||0,attempts.length,...relevant.map(r=>Number(r.payload?.backup?.attemptNo)||0))};
   }else{
@@ -534,7 +549,7 @@ async function recoverCore(p,{automatic,allowed}){
    for(const row of relevant)merged=mergeProfile(part,merged,row.payload.backup||row.payload);
    payload={...raw,profiles:{...raw.profiles,[grade]:merged}};
   }
-  if(JSON.stringify(payload)!==before[part])updates[part]=payload;
+  if(canonicalJSON(payload)!==canonicalJSON(safe(before[part])))updates[part]=payload;
  }
  const keys=Object.keys(updates);
  if(!keys.length)return {parts:[],checkpoint:null};
@@ -577,6 +592,22 @@ async function reconnect(){
   scheduleFlush();
  }catch(e){if(!member){status='no-sdk';lastError='Molnsynk är offline. Dina väntande svar är kvar på enheten.';dispatch();}}
  finally{reconnecting=false;}
+}
+// Bring a pending account-bound school draft online even if another room opens first.
+const diaryOrigin=root.document?.currentScript?.src;
+let diaryBoot=null;
+function bootSchoolDraft(){
+ if(!diaryOrigin||diaryBoot||member?.role!=='learner'||member.grade!=='grade8'||
+    !ownWorkspace()||root.navigator?.onLine===false)return;
+ const owner=member.user_id.toLowerCase();
+ if(!get('matteos.dagbok.studio.v1.learner.grade8.'+owner)&&!get('matteos.dagbok.v2.learner.grade8.'+owner))return;
+ const base=diaryOrigin.replace(/(?:study|lara|foralder|prov\/js)\/(?:study-)?cloud\.js(?:\?.*)?$/,'lara/');
+ if(base===diaryOrigin)return;
+ const files=['dagbok-store.js?v=2.0.0-verkstad','dagbok-local.js?v=3.0.0-studio',
+  'dagbok-sync.js?v=1.0.0-account-draft','dagbok-background.js?v=1.0.0-account-draft'];
+ diaryBoot=files.reduce((done,file)=>done.then(()=>new Promise((resolve,reject)=>{
+  const tag=root.document.createElement('script');tag.src=base+file;tag.onload=resolve;tag.onerror=reject;root.document.head.appendChild(tag);
+ })),Promise.resolve()).catch(()=>{diaryBoot=null;});
 }
 function start(){
  // No CDN request or learner upload from a signed-out device.

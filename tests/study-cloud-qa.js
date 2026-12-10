@@ -11,11 +11,11 @@ const script=fs.readFileSync('study/cloud.js','utf8');
 for(const copy of ['lara/study-cloud.js','prov/js/study-cloud.js','foralder/study-cloud.js'])
  assert.equal(fs.readFileSync(copy,'utf8'),script,copy+' must match canonical Study Cloud');
 for(const [file,url] of [
- ['lara/index.html','study-cloud.js?v=1.3.0-offline-activity'],
- ['lara/np-muntligt.html','study-cloud.js?v=1.3.0-offline-activity'],
- ['lara/sw.js','study-cloud.js?v=1.3.0-offline-activity'],
- ['prov/index.html','study-cloud.js?v=1.3.0-offline-activity'],
- ['prov/sw.js','study-cloud.js?v=1.3.0-offline-activity']
+ ['lara/index.html','study-cloud.js?v=1.4.0-account-sync'],
+ ['lara/np-muntligt.html','study-cloud.js?v=1.4.0-account-sync'],
+ ['lara/sw.js','study-cloud.js?v=1.4.0-account-sync'],
+ ['prov/index.html','study-cloud.js?v=1.4.0-account-sync'],
+ ['prov/sw.js','study-cloud.js?v=1.4.0-account-sync']
 ])assert(fs.readFileSync(file,'utf8').includes(url),file+' must reference the audited client');
 
 const user='55550000-0000-4000-8000-000000000002';
@@ -90,6 +90,12 @@ async function test(){
  assert.equal(snap.payload.attempts[0].x,'A');n++; // distinct question key is preserved, raw answers remain excluded
  const m=S.mergeProfile('memory',{}, {records:{'k1':{t0:{at:1762820000000,ok:true}}}});
  assert.equal(m.k1.t0.ok,true);assert.equal(m.records,undefined);n++;
+ const orderA={t:1762820000000,x:'same',detail:{b:2,a:1}}, orderB={detail:{a:1,b:2},x:'same',t:1762820000000};
+ const once=S.mergeProfile('math',{attempts:[orderA]},{attempts:[orderB]}).attempts;
+ assert.equal(once.length,1,'same historical attempt after SQL JSONB reordering');n++;
+ const batch=Array.from({length:3000},(_,i)=>({t:1000+i,x:'old-'+i}));
+ const capped=S.mergeProfile('math',{attempts:batch},{attempts:[{t:1,x:'earliest'}]}).attempts;
+ assert.equal(capped.length,3000);assert.equal(capped.at(-1).x,'old-2999');assert.equal(capped[0].x,'old-0');n++;
  const copy=JSON.parse(local.getItem('matteos.v5'));
  const cloudBackup={attempts:[{s:'f8-fractions',x:'C',t:1762821000000,first:false,ok:false}],
  lessons:{},tables:{facts:{},sessions:[]},name:'Elev'};

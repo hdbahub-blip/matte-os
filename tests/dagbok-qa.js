@@ -21,12 +21,13 @@ for(const q of C.exercises){
 }
 assert.equal(C.rubric.length,4);assert.equal(C.rubric.at(-1).levels.A,null);
 const h=f('lara/dagbok.html'),app=f('lara/dagbok-studio.js'),local=f('lara/dagbok-local.js'),entry=f('lara/app.js'),sw=f('lara/sw.js');
-assert(h.includes("connect-src 'none'")&&h.includes("script-src 'self'"));
+assert(h.includes("connect-src https://bjyahpcpthumpbktrxnc.supabase.co;")&&h.includes("script-src 'self'"));
 assert(!/\bfetch\(|\.capture\(|sendBeacon\(|MO_STUDY\.markDirty\(/.test(app+local));
 assert(entry.includes("active()==='grade8'")&&entry.includes("p==='/studio/sv'?diaryEntry()"));
 assert(sw.includes("'dagbok.html':'./dagbok.html'"));
 for(const a of ['dagbok-store.js','dagbok-docx.js'])assert(sw.includes(a+'?v=2.0.0-verkstad')&&h.includes(a+'?v=2.0.0-verkstad'),a);
-for(const a of ['dagbok-local.js','dagbok-guide.js','dagbok-studio.js','dagbok-studio.css'])assert(sw.includes(a+'?v=3.0.0-studio')&&h.includes(a+'?v=3.0.0-studio'),a);
+for(const a of ['dagbok-local.js','dagbok-guide.js','dagbok-studio.css'])assert(sw.includes(a+'?v=3.0.0-studio')&&h.includes(a+'?v=3.0.0-studio'),a);
+for(const a of ['dagbok-studio.js?v=3.1.0-account-draft','dagbok-sync.js?v=1.0.0-account-draft','vendor/supabase-2.118.0.js'])assert(sw.includes(a)&&h.includes(a),a);
 const vm=require('node:vm'),guide={window:{}};
 vm.runInNewContext(f('lara/dagbok-guide.js'),guide);
 const G=guide.window.DiaryGuide;

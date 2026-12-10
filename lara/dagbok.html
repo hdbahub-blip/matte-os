@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex,nofollow,noarchive">
-  <meta name="matte-diary-build" content="3.0.0-studio">
+  <meta name="matte-diary-build" content="3.1.0-account-draft">
   <meta name="theme-color" content="#12243c">
   <meta name="description" content="Lär dig skriva dagbok som en karaktär i Ondskan. Följ ett exempel och skriv själv, ett stycke i taget.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://bjyahpcpthumpbktrxnc.supabase.co; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Dagboksstudion · Svenska årskurs 8</title>
   <link rel="icon" href="../icon.svg">
   <link rel="stylesheet" href="../css/unified-student-ui.css?v=1.0.0">
@@ -16,7 +16,9 @@
   <script defer src="./dagbok-local.js?v=3.0.0-studio"></script>
   <script defer src="./dagbok-docx.js?v=2.0.0-verkstad"></script>
   <script defer src="./dagbok-guide.js?v=3.0.0-studio"></script>
-  <script defer src="./dagbok-studio.js?v=3.0.0-studio"></script>
+  <script defer src="./vendor/supabase-2.118.0.js"></script>
+  <script defer src="./dagbok-sync.js?v=1.0.0-account-draft"></script>
+  <script defer src="./dagbok-studio.js?v=3.1.0-account-draft"></script>
 </head>
 <body>
   <a class="skip" href="#app">Till innehållet</a>
@@ -66,7 +68,7 @@
         <details class="soft-help" id="older-notes" hidden><summary>Dina tidigare stödord</summary><div id="older-notes-content"></div></details>
         <div class="wide-help"><button type="button" class="quiet" id="write-help" aria-controls="write-help-body" aria-expanded="false">Jag kommer inte på hur jag ska börja</button></div>
         <div class="soft-help" id="write-help-body" hidden></div>
-        <p class="local-note" id="save-note" role="status">Utkastet sparas bara på den här enheten, även offline. Det delas inte med mentorn.</p>
+        <p class="local-note" id="save-note" role="status">Utkastet sparas automatiskt.</p>
         <div class="actions section-actions"><button type="button" class="quiet" id="write-back"></button><button type="button" class="primary" id="write-next"></button></div>
       </div>
     </section>

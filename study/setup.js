@@ -5,6 +5,7 @@ const S=window.MO_STUDY,app=document.getElementById('app');
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const gradeText=g=>g==='grade8'?'Årskurs 8':'Årskurs 9';
 let error='',notice='',invitation='',invitations=[],links=[],busy=false,ready=false,updating=false;
+let diaryShare=null,diaryVersions=null,viewId=null;
 function header(){return '<header class="topbar"><div class="topinner"><a class="brand" href="../"><span class="monogram">M</span><span><b>MATTE OS</b><small>MINA STUDIER</small></span></a>'+(S.profile()?.role==='mentor'?'<a class="tiny" href="../foralder/">Mentoröversikt</a>':'')+''+(S.info().online?'<button type="button" class="quick-logout" data-action="logout">Logga ut</button>':'')+'</div></header>'}
 function field(label,name,type='text',extra=''){return '<div class="field"><label for="'+name+'">'+label+'</label><input id="'+name+'" name="'+name+'" type="'+type+'" '+extra+' required></div>'}
 function alerts(){return (error?'<div class="notice error" role="alert">'+esc(error)+'</div>':'')+(notice?'<div class="notice" role="status">'+esc(notice)+'</div>':'')}
@@ -40,21 +41,37 @@ function learnerProgressNote(g){
    '<a class="btn secondary" href="'+href+'">Öva nu</a><small>Bygger endast på dina sparade försök på den här enheten. Inte ett betyg, en diagnos eller ett meddelande från mentorn.</small></section>';
  }catch{return '';}
 }
-function syncSummary(inf){
- if(inf.status==='storage-full'||inf.status==='queue-full')
-  return 'Det finns ett problem med lokalt sparade ändringar. Kontrollera varningen och säkerhetskopiera arbetet innan du byter enhet.';
- const answers=Number(inf.waitingAnswers)||0,progress=Number(inf.waitingProgress)||0,total=answers+progress;
- if(total){
-  const kinds=[answers?answers+' inskickade svar':'',progress?progress+' delar av dina framsteg':''].filter(Boolean).join(' och ');
-  return kinds+' väntar på molnsynk. '+(inf.network===false?'Du är offline. Dina lokala uppgifter ligger kvar på den här enheten.':inf.syncing?'Appen skickar dem nu.':'Appen försöker skicka dem automatiskt.')+' Mentorn kan ännu inte se allt.';
- }
- if(inf.status==='synced')return 'Alla köade ändringar från den här enheten är bekräftat skickade till molnet.';
- if(!inf.online||!inf.connected)return 'Arbete på denna enhet kan finnas lokalt. Logga in och kontrollera synk innan du byter enhet.';
- return 'Arbetet sparas först på enheten. Öppna Matte OS på enheten igen när du har internet så synkas det automatiskt. Använd samma elevkonto på dina andra enheter.';
+const canShareDiary=l=>typeof l?.mentor_id==='string'&&!!l.mentor_id&&typeof l.linked_at==='string'&&!!l.linked_at;
+function diaryControls(u,l){
+ if(u.grade!=='grade8')return '';
+ const canShare=canShareDiary(l);
+ const matching=canShare&&!!diaryShare&&diaryShare.mentor_id===l.mentor_id&&diaryShare.linked_at===l.linked_at;
+ const options=canShare?(matching?
+  '<p>Skoluppgiften delas med din kopplade mentor.</p><button class="btn secondary" data-action="diary-stop">Sluta dela skoluppgiften</button>':
+  '<p>Den kopplade mentorn kan få läsa texten du redan har skrivit och det du skriver framöver. Dina gamla stödanteckningar delas inte.</p><button class="btn secondary" data-action="diary-share">Dela skoluppgiften med min mentor</button>'):'';
+ const versionText=diaryVersions===null?'':diaryVersions.length?diaryVersions.map(x=>{
+  const d=new Date(x.updated_at),time=Number.isFinite(d.getTime())?d.toLocaleString('sv-SE'):'Tidigare utkast';
+  return '<details><summary>'+esc(time)+'</summary>'+['start','body','end'].filter(k=>x.body?.parts?.[k]).map(k=>'<p style="white-space:pre-wrap">'+esc(x.body.parts[k])+'</p>').join('')+'</details>';
+ }).join(''):'<p>Inga äldre textversioner att visa.</p>';
+ return '<hr><section aria-label="Svenska · Dagboksinlägg"><h3>Dagboksinlägg · Ondskan</h3><p>Dina skolutkast följer ditt elevkonto. Endast den här skoluppgiften kan delas här.</p>'+options+
+  '<p><button class="btn secondary" data-action="diary-history">Visa tidigare utkast</button></p>'+versionText+'</section>';
+}
+async function setDiaryShare(id,link,on){
+ if(S.profile()?.role!=='learner'||S.profile()?.grade!=='grade8'||S.profile()?.user_id!==id)throw Error('Öppna rätt elevkonto först.');
+ const source=()=>S.client().from('study_diary_shares');
+ let r;
+ if(on){
+  const wanted={mentor_id:link.mentor_id,linked_at:link.linked_at};
+  const old=await source().select('learner_id').eq('learner_id',id).maybeSingle();
+  if(old.error||S.profile()?.user_id!==id)throw Error('Kunde inte ändra delningen.');
+  r=old.data?await source().update(wanted).eq('learner_id',id):await source().insert({learner_id:id,...wanted});
+ }else r=await source().delete().eq('learner_id',id);
+ if(r.error)throw Error('Kunde inte ändra delningen. Försök igen när du är uppkopplad.');
+ await updateLinks();
 }
 function memberView(){
  const u=S.profile(),inf=S.info(),isMentor=u.role==='mentor';
- const linked=links.some(l=>l.learner_id===u.user_id);
+ const linked=links.find(l=>l.learner_id===u.user_id);
  let s='<section class="hero study-welcome"><span class="eyebrow">'+(isMentor?'MENTOR · PRIVAT ÖVERSIKT':esc(gradeText(u.grade))+' · MINA STUDIER')+'</span>'+
  '<h1>'+(isMentor?'Följ deras lärande.':'Vad vill du lära dig idag?')+'</h1>'+
  '<p>'+(isMentor?'Befintligt kopplade elever och deras mottagna framsteg hämtas automatiskt.':'Välj ett ämne och fortsätt direkt. Dina framsteg sparas automatiskt när du är inloggad.')+'</p></section>';
@@ -72,26 +89,40 @@ function memberView(){
   '<a class="study-subject study-sv" href="../lara/#/studio/sv"><span class="study-subject-icon">S</span><strong>Svenska</strong><small>Läsa · Skriva · Tala</small></a>'+
   '<a class="study-subject study-en" href="../lara/#/studio/en"><span class="study-subject-icon">E</span><strong>Engelska</strong><small>Read · Write · Speak</small></a>'+
   '<a class="study-subject study-play" href="../lara/#/spel"><span class="study-subject-icon">✦</span><strong>Spela</strong><small>Öva själv eller tillsammans</small></a></div>';
-  s+='<p class="study-autosave" data-sync-state="'+(inf.waiting?'waiting':inf.status==='synced'?'synced':'checking')+'" role="status" aria-live="polite">'+esc(syncSummary(inf))+'</p>';
+  if(['storage-full','queue-full'].includes(inf.status))s+='<p class="notice error" role="alert">Vissa ändringar kunde inte sparas. Behåll sidan öppen så länge.</p>';
   s+=learnerProgressNote(u.grade);
-  s+='<details class="study-advanced"><summary>Integritet och hjälp</summary><div class="card">'+
+  s+='<details class="study-advanced" id="study-privacy"><summary>Integritet och hjälp</summary><div class="card">'+
   (linked?'<p>Din redan kopplade mentor kan se dina inlämnade svar. Du kan när som helst avsluta den delningen.</p><button class="btn secondary" data-action="unlink">Avsluta mentordelning</button>':
   '<p>Du kan lära dig direkt. Ingen mentor kan läsa dina svar förrän en privat koppling har gjorts.</p><details><summary>Har du fått en privat inbjudan?</summary><form id="redeem">'+field('Engångskod','invite-code','text','maxlength="32" minlength="32" inputmode="text" autocapitalize="off" autocomplete="off" spellcheck="false"')+
-  '<label class="checkbox-row"><input type="checkbox" required><span>Jag godkänner att den inbjudande mentorn får läsa mina inskickade svar och framsteg. Jag kan avsluta delningen senare.</span></label><button class="btn" type="submit">Aktivera mentordelning</button></form></details>')+
-  '<hr><p>För felsökning kan du återställa tidigare resultat från ditt eget konto. Först skapas en lokal säkerhetskopia.</p><button class="btn secondary" data-action="recover">Återställ mina egna framsteg</button></div></details>';
+  '<label class="checkbox-row"><input type="checkbox" required><span>Jag godkänner att den inbjudande mentorn får läsa mina inskickade svar och framsteg.'+(u.grade==='grade8'?' I Svenska ingår hela skoluppgiften Dagboksinlägg, även tidigare och pågående utkast.':'')+' Jag kan avsluta delningen senare.</span></label><button class="btn" type="submit">Aktivera mentordelning</button></form></details>')+
+  diaryControls(u,linked)+ '<hr><p>För felsökning kan du återställa tidigare resultat från ditt eget konto. Först skapas en lokal säkerhetskopia.</p><button class="btn secondary" data-action="recover">Återställ mina egna framsteg</button></div></details>';
   if(u.grade==='grade9')s+='<div class="study-next-card"><strong>Muntlig träning · Årskurs 9</strong><span>Öva på presentation och diskussion.</span><a href="../lara/np-muntligt.html#/home">Börja öva ›</a></div>';
  }
  return s;
 }
 async function updateLinks(){
  if(!S.profile())return;
- try{links=await S.links();}catch(e){error='Kunde inte läsa kopplingar: '+e.message;}
+ const u=S.profile(), id=u.user_id;
+ try{
+  const fresh=await S.links();
+  if(S.profile()?.user_id!==id)return;
+  links=fresh;
+  diaryShare=null;
+  if(u.role==='learner'&&u.grade==='grade8'&&fresh.some(l=>l.learner_id===id&&canShareDiary(l))){
+   const r=await S.client().from('study_diary_shares').select('mentor_id,linked_at').eq('learner_id',id).maybeSingle();
+   if(S.profile()?.user_id===id&&!r.error)diaryShare=r.data;
+  }
+ }catch(e){error='Kunde inte läsa kopplingar: '+e.message;}
 }
 function render(){
+ const nextId=S.profile()?.user_id||null;
+ if(nextId!==viewId){diaryVersions=null;viewId=nextId;}
  const inf=S.info();if(!ready){shell('<div class="card"><h2>Kontrollerar kontot …</h2></div>');return;}
  if(!inf.online){shell(authView());return;}
  if(!S.profile()){shell(createProfile());return;}
+ const privacyOpen=document.getElementById('study-privacy')?.open;
  shell(memberView());
+ if(privacyOpen&&document.getElementById('study-privacy'))document.getElementById('study-privacy').open=true;
  // Preserve the invitation code across first signup, email verification and role selection.
  if(S.profile().role==='learner'&&location.hash.startsWith('#/connect/')){
   const code=location.hash.split('/')[2]||'';
@@ -127,14 +158,28 @@ document.addEventListener('click',async e=>{
    else window.prompt('Kopiera länken',url.href);
    notice='Inbjudningslänken har kopierats.';
   }
-  if(action==='sync'){await S.syncAll();await S.flush();notice='Synkstatus har uppdaterats.';}
+  if(action==='diary-share'||action==='diary-stop'){
+   busy=true;const u=S.profile();
+   const link=links.find(l=>l.learner_id===u?.user_id);
+   if(action==='diary-share'&&!canShareDiary(link))throw Error('Ingen aktuell mentorkoppling.');
+   await setDiaryShare(u?.user_id,link,action==='diary-share');
+   notice=action==='diary-share'?'Skoluppgiften har delats.':'Delningen av skoluppgiften har avslutats.';
+  }
+  if(action==='diary-history'){
+   busy=true;const u=S.profile();
+   if(u?.grade!=='grade8'||u.role!=='learner')return;
+   const r=await S.client().from('study_diary_history').select('body,updated_at,revision').eq('learner_id',u.user_id).order('revision',{ascending:false}).limit(12);
+   if(S.profile()?.user_id!==u.user_id)return;
+   if(r.error)throw Error('Kunde inte hämta tidigare utkast.');
+   diaryVersions=r.data||[];
+  }
   if(action==='recover'){
    if(!window.confirm('Hämta din tidigare sparade studiehistorik från molnet? Det skapas först en lokal säkerhetskopia. Dina egna resultat i andra årskurser påverkas inte.'))return;
    await S.flush();
    const r=await S.recover();
    notice='Återställda delar: '+r.parts.join(', ')+'. Din tidigare lokala kopia finns kvar som återställningspunkt. Öppna Matte OS igen för att se sammanslagningen.';
   }
-  if(action==='logout'){await S.signOut();links=[];notice='Du har loggat ut.';}
+  if(action==='logout'){await S.signOut();links=[];diaryShare=null;diaryVersions=null;notice='Du har loggat ut.';}
   if(action==='reload'){await updateLinks();notice='Kopplingarna uppdaterade.';}
   if(action==='unlink'){
    if(!window.confirm('Avsluta delning med mentorn? Din mentor kan därefter inte läsa nya eller gamla svar direkt från databasen.'))return;
@@ -156,7 +201,10 @@ document.addEventListener('submit',async e=>{
   if(e.target.id==='redeem'){
    const code=String(f.get('invite-code')||'').replace(/\s/g,'');
    if(code.length!==32)throw Error('Koden måste vara 32 tecken.');
-   await S.redeem(code);await updateLinks();await S.syncAll();notice='Mentor kopplad. Dina framtida svar och synkade framsteg blir synliga i mentorvyn.';
+   await S.redeem(code);await updateLinks();await S.syncAll();
+   const u=S.profile(), link=links.find(l=>l.learner_id===u?.user_id);
+   notice='Mentor kopplad.';
+   if(u?.grade==='grade8'&&canShareDiary(link))await setDiaryShare(u.user_id,link,true);
   }
  }catch(ex){
   const m=String(ex.message||'');
@@ -173,8 +221,9 @@ document.addEventListener('submit',async e=>{
  }
  finally{busy=false;render()}
 });
+window.addEventListener('pagehide',()=>{if(diaryVersions){diaryVersions=null;render();}});
 window.addEventListener('matte-study-status',()=>{if(ready&&!busy&&document.visibilityState==='visible')render()});
-window.addEventListener('online',()=>{notice='Anslutningen är tillbaka. Synk återupptas.';render()});
+window.addEventListener('online',()=>{if(ready)updateLinks().then(render)});
 window.addEventListener('hashchange',()=>{if(S.profile()?.role==='learner'&&location.hash.startsWith('#/connect/')){
  const code=location.hash.split('/')[2];const field=document.getElementById('invite-code');if(field)field.value=code;
 }});

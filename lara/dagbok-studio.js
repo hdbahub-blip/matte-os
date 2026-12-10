@@ -1,4 +1,4 @@
-/* Dagboksstudion v4 — guidance and private on-device drafts. */
+/* Dagboksstudion v4 — guidance and local-first school drafts. */
 (function(){
 'use strict';
 const q=(id)=>document.getElementById(id);
@@ -21,6 +21,33 @@ const text=(tag,value,className)=>{
 };
 const button=(label,cls)=>{const b=text('button',label,cls);b.type='button';return b;};
 const scope=()=>Local.scope(window,Old);
+const signedId=()=>identity?.kind==='learner'?identity.key.split('.').at(-1):'';
+const ownCloud=id=>!!id&&signedId()===id&&scope().key===identity?.key&&!conflict;
+const sync=window.DiarySync?.connect(window,{
+ get:()=>ownCloud(signedId())?{id:signedId(),state,token}:null,
+ current:ownCloud,
+ apply(id,expected,body){
+  if(!ownCloud(id)||expected!==token)return false;
+  const previous=state;
+  const parts=['start','body','end'].map(k=>body.parts[k]);
+  state={...state,parts,date:body.date,checks:body.checks,answers:body.progress.answers,
+   lesson:state.mode==='home'?body.progress.lesson:state.lesson,
+   part:state.mode==='home'?body.progress.part:state.part};
+  if(!save(false)){state=previous;return false;}
+  if(state.mode==='write'){
+   const next=parts[state.part];
+   if(field.value!==next){
+    const from=field.selectionStart,to=field.selectionEnd;
+    field.value=next;
+    if(document.activeElement===field)field.setSelectionRange(Math.min(from,next.length),Math.min(to,next.length));
+   }
+   wordCount();
+  }else if(state.mode==='review'){
+   renderReview();
+  }else if(state.mode==='home')renderHome();
+  return true;
+ }
+});
 function showBlocked(result){
   state=Local.blank();identity=null;token=null;conflict=false;
   field.value='';dateField.value='';q('paper-body').replaceChildren();q('paper-date').textContent='';
@@ -57,13 +84,13 @@ function allowed(){
   bind(false);
   return false;
 }
-function save(){
+function save(schedule=true){
   if(!allowed())return false;
   const result=Local.save(window,Old,identity,state,token);
-  if(result.ok)token=result.token;
+  if(result.ok){token=result.token;if(schedule&&signedId())sync?.poke();}
   if(result.reason==='account'){bind(false);return false;}
   if(result.reason==='conflict'){conflict=true;q('draft-conflict').hidden=false;}
-  q('save-note').textContent=result.ok?'Utkastet sparas bara på den här enheten, även offline. Det delas inte med mentorn.':
+  q('save-note').textContent=result.ok?'Utkastet sparas automatiskt.':
     conflict?'Nyare utkast finns i en annan flik. Ladda ner dina egna ändringar som Word-utkast om du vill behålla dem separat.':
     'Kunde inte spara på enheten. Behåll sidan öppen och ladda ner ett Word-utkast innan du stänger.';
   q('save-note').classList.toggle('failed',!result.ok);
@@ -304,13 +331,18 @@ window.addEventListener('storage',e=>{
  if(e.key==='matteos.appearance.v1'){setAppearance();return;}
  if(e.key===null||e.key==='matteos-study-auth-v1'||e.key==='matteos.study.workspace-owner.v1'||
   e.key==='matteos.study.identity.v1'||e.key==='matteos.v5'||e.key==='matteos.larande.v1'){
-  bind(false);return;
+  resume();return;
  }
  if(identity?.key===e.key&&e.newValue!==token){conflict=true;q('draft-conflict').hidden=false;}
 });
-window.addEventListener('pageshow',()=>bind(false));
-window.addEventListener('focus',()=>bind(false));
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)bind(false);});
+function resume(){
+ if(bind(false)&&signedId())sync?.poke(100);
+}
+window.addEventListener('pageshow',resume);
+window.addEventListener('focus',resume);
+window.addEventListener('online',resume);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)resume();});
+setInterval(()=>{if(!document.hidden&&ownCloud(signedId()))sync?.poke(100);},20000);
 setAppearance();
 bind(true);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
