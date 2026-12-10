@@ -14,8 +14,13 @@ const entryChapter=entryParams.get('ch');
 const signedLearner=()=>{const p=window.MO_STUDY?.profile?.()||window.MO_STUDY?.offlineProfile?.();return p?.role==='learner'&&['grade8','grade9'].includes(p.grade)?p:null;};
 const needsAccountCheck=()=>!!window.MO_STUDY?.needsAccountCheck?.();
 const cloudBlocked=()=>['workspace-blocked','workspace-changed','grade-mismatch'].includes(window.MO_STUDY?.info?.()?.status);
+// This clock covers the active assessment in this tab, not a duration for every
+// answer. The submission's legacy per-question IDs remain unchanged.
+const runActivityKey=()=>Number.isSafeInteger(run?.startedAt)&&run.startedAt>0
+ ?'run:'+run.startedAt+':'+run.chapter+':'+run.mode:null;
 function quarantineActive(){
  if(!run)return;
+ window.MO_STUDY?.endActivity?.();
  try{sessionStorage.setItem('matte-prov-v1-active-quarantined.'+Date.now(),JSON.stringify(run));}catch{}
  run=null;clearActive();
 }
@@ -54,8 +59,8 @@ function shell(content,focus=false){
  return `<div class="app">${focus?'':header()}<main class="wrap ${focus?'focus-wrap':''}">${content}</main></div>`;
 }
 function render(){
- if(needsAccountCheck()){app.innerHTML='<main class="wrap" role="status"><section class="exam-card"><h1>Öppnar din studieprofil …</h1><p>Vi kontrollerar att provet hör till rätt elev.</p><a href="../study/">Mitt konto</a></section></main>';return;}
- if(cloudBlocked()){app.innerHTML='<main class="wrap" role="alert"><section class="exam-card"><h1>Öppna rätt elevkonto</h1><p>Dina svar är bevarade, men vi måste bekräfta rätt arbetsyta innan provet fortsätter.</p><a href="../study/">Mitt konto</a></section></main>';return;}
+ if(needsAccountCheck()){window.MO_STUDY?.endActivity?.();app.innerHTML='<main class="wrap" role="status"><section class="exam-card"><h1>Öppnar din studieprofil …</h1><p>Vi kontrollerar att provet hör till rätt elev.</p><a href="../study/">Mitt konto</a></section></main>';return;}
+ if(cloudBlocked()){window.MO_STUDY?.endActivity?.();app.innerHTML='<main class="wrap" role="alert"><section class="exam-card"><h1>Öppna rätt elevkonto</h1><p>Dina svar är bevarade, men vi måste bekräfta rätt arbetsyta innan provet fortsätter.</p><a href="../study/">Mitt konto</a></section></main>';return;}
  const pupil=signedLearner();
  if(pupil){
   if(run&&(run.accountId!==pupil.user_id||run.grade!==pupil.grade))quarantineActive();
@@ -66,8 +71,15 @@ function render(){
   scopeChanged=true;
  }
  setTheme();
- if(!store.grade){app.innerHTML=shell(renderGradePick());bindHome();return}
- if(run){app.innerHTML=shell(run.review?renderReview():renderQuestion(),true);run.review?bindReview():bindQuestion();return}
+ if(!store.grade){window.MO_STUDY?.endActivity?.();app.innerHTML=shell(renderGradePick());bindHome();return}
+ if(run){
+  const activityKey=runActivityKey();
+  if(pupil&&run.accountId===pupil.user_id&&run.grade===pupil.grade&&activityKey){
+   window.MO_STUDY?.beginActivity?.(run.grade,'exam',activityKey);
+  }
+  app.innerHTML=shell(run.review?renderReview():renderQuestion(),true);run.review?bindReview():bindQuestion();return
+ }
+ window.MO_STUDY?.endActivity?.();
  app.innerHTML=shell(renderHome());bindHome();
 }
 function renderGradePick(){
@@ -177,10 +189,13 @@ function submit(){
  const correct=results.filter(r=>r.ok).length,total=results.length;
  const a={id:Date.now(),grade:store.grade,chapter:run.chapter,chapterName:run.chapterName,mode:run.mode,startedAt:run.startedAt,finishedAt:Date.now(),correct,total,percent:Math.round(100*correct/total),results};
  store.attempts.push(a);saveStore();
+ const activityKey=runActivityKey();
  for(const [i,r] of results.entries())window.MO_STUDY?.capture({grade:store.grade,module:'exam',
   question_id:a.id+':'+i+':'+r.sid+':'+r.key,question_text:r.q,answer:r.raw,
   solution_text:r.correct+' · '+r.sol.join(' '),is_correct:r.ok,help_used:false,
-  type:run.mode,mode:run.mode,content_version:'1.3.7-fraga'});
+  type:run.mode,mode:run.mode,content_version:'1.3.7-fraga',
+  ...(i===0&&activityKey?{activity_key:activityKey,activity_scope:'exam'}:{})});
+ window.MO_STUDY?.endActivity?.();
  run=null;clearActive();renderResult(a);
 }
 function renderResult(a){

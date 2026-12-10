@@ -133,7 +133,21 @@ const configs = [
           await page.locator('[data-submit]').click();
           await page.locator('.result-head').waitFor();
           assert.equal(await page.locator('.review-list').count(), 1, name + ' no post-submit review'); n++;
-          assert.equal(await page.evaluate(() => localStorage.getItem('matteos.v5')), progressBeforeExam, name + ' exam modified learning progress'); n++;
+          const progressAfterExam=await page.evaluate(()=>localStorage.getItem('matteos.v5'));
+          const before=JSON.parse(progressBeforeExam),after=JSON.parse(progressAfterExam);
+          // The separate exam keeps its results out of learning progress, but the
+          // shared no-repeat question bank intentionally reserves shown exam questions.
+          const stripReservations=state=>{
+            const copy=structuredClone(state);
+            for(const k of ['bankNext','practiceNext','practiceSeen'])delete copy.profiles[grade][k];
+            return copy;
+          };
+          assert.deepEqual(stripReservations(after),stripReservations(before),name+' exam changed learning progress or another grade');n++;
+          const old=before.profiles[grade],next=after.profiles[grade];
+          for(const k of ['bankNext','practiceNext'])for(const [id,value] of Object.entries(old[k]||{}))
+            assert((next[k]?.[id]??-1)>=value,name+' exam reset a no-repeat cursor');
+          assert((old.practiceSeen||[]).every(key=>next.practiceSeen?.includes(key)),name+' exam forgot a previously seen question');n++;
+
         } finally {
           await context.close();
         }

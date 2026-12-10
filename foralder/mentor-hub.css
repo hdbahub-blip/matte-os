@@ -79,3 +79,50 @@ html[data-mode=dark] .mh-device-top{background:#304657;color:#fff}
 .mh-activity-day small{font-size:.55rem;color:var(--mh-muted);white-space:nowrap;overflow:hidden;text-overflow:clip}.mh-data-coverage{display:block;margin-top:8px;color:var(--mh-muted)}
 html[data-mode=dark] .mh-activity-column{background:#2d414f}html[data-mode=dark] .mh-activity-column i{background:#9daee2}html[data-mode=dark] .mh-activity-grade9 .mh-activity-column i{background:#e2a8c0}
 @media(max-width:480px){.mh-activity-bars{gap:2px}.mh-activity-day small{font-size:.48rem}}
+
+/* Linked pupil routes and the activity log. Keep mobile targets large and obvious. */
+button.mh-pupil{width:100%;touch-action:manipulation;isolation:isolate}
+.mh-pupil-title{display:block;margin:12px 0 7px;font-size:1.48rem;font-weight:800;letter-spacing:-.025em}
+.mh-pupil-status{display:block;margin:0 0 20px;font-size:.87rem;line-height:1.5;color:var(--mh-muted)}
+.mh-root #mh-view-heading{scroll-margin:20px}
+.mh-root .mh-student-select button{min-height:44px;touch-action:manipulation}
+.mh-root .mh-student-select .mh-back{background:#e8f0f3;color:#234e64;border:1px solid #b7cbd4}
+.mh-activity-open{display:block;width:100%;margin:0;padding:14px;border:1px solid #b6c8d8;border-radius:12px;text-align:left;background:#f5f8fc;color:var(--mh-ink);touch-action:manipulation;cursor:pointer}
+.mh-activity-open:hover,.mh-activity-open:active{border-color:#496e8e;background:#edf3fa}
+.mh-activity-open .mh-muted{display:block;margin:9px 0 5px}
+.mh-activity-title{display:block;margin-top:3px;font-size:clamp(1.05rem,3vw,1.35rem)}
+.mh-activity-heading>strong{font-size:.77rem;line-height:1.3;text-align:right;max-width:13ch}
+.mh-activity-open .mh-activity-bars{height:88px;margin:12px 0 10px}
+.mh-activity-cta{display:block;font-size:.9rem;font-weight:850;margin:7px 0 0;color:#204e69}
+.mh-log-panel h2{margin-bottom:5px}
+.mh-log-metrics{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0 8px}
+.mh-log-metrics>span{display:grid;align-content:center;gap:4px;flex:1 0 110px;min-width:0;padding:10px 12px;border:1px solid var(--mh-line);border-radius:11px;background:#f5f8fb}
+.mh-log-metrics small{font-weight:750;color:var(--mh-muted);line-height:1.25;font-size:.78rem}
+.mh-log-metrics strong{font-size:clamp(.94rem,3.8vw,1.16rem);overflow-wrap:anywhere}
+.mh-log-controls{display:flex;align-items:end;gap:10px;margin:12px 0 20px;flex-wrap:wrap}
+.mh-log-controls .mh-filter{margin:0;flex:1 1 155px}
+.mh-log-controls button{min-height:44px}
+.mh-day{margin:9px 0;border:1px solid #b9ccd8;border-radius:12px;background:#fcfdff;overflow:hidden}
+.mh-day>summary{display:flex;min-height:58px;align-items:center;justify-content:space-between;gap:9px;padding:11px 12px;cursor:pointer;list-style:none;touch-action:manipulation}
+.mh-day>summary::-webkit-details-marker{display:none}
+.mh-day>summary::before{content:'›';font-size:1.2rem;line-height:1;color:#2d5a74;flex:none}
+.mh-day[open]>summary::before{transform:rotate(90deg)}
+.mh-day>summary>span:first-child{flex:1;min-width:0}
+.mh-day>summary b{display:block;font-size:.91rem;overflow-wrap:anywhere}
+.mh-day>summary small{display:block;margin-top:2px;color:var(--mh-muted);font-size:.75rem}
+.mh-day-time{font-size:.74rem;line-height:1.3;font-weight:750;color:#28566d;text-align:right;max-width:11ch}
+.mh-log{margin:0;padding:0 12px;list-style:none}
+.mh-log-item{display:grid;grid-template-columns:42px minmax(0,1fr) minmax(0,85px);gap:8px;align-items:start;padding:10px 0;border-top:1px solid var(--mh-line)}
+.mh-log-item time{font-variant-numeric:tabular-nums;font-size:.78rem}
+.mh-log-description{display:grid;gap:3px;overflow-wrap:anywhere;line-height:1.35;font-size:.85rem}
+.mh-log-description small,.mh-log-description em{font-size:.75rem;font-style:normal;color:var(--mh-muted)}
+.mh-log-time{text-align:right;font-size:.75rem;line-height:1.25;font-weight:740;color:#28566d}
+.mh-log-time small{display:block;margin-top:3px;font-size:.68rem;color:var(--mh-muted)}
+.mh-older-summary{padding:9px 12px;border-top:1px solid var(--mh-line);background:#f3f6fa;font-size:.84rem;color:var(--mh-ink)}
+.mh-older-summary ul{margin:5px 0;padding-left:17px}
+.mh-older-summary p{margin:4px 0;color:var(--mh-muted);font-size:.75rem}
+html[data-mode=dark] .mh-root .mh-student-select .mh-back{background:#314e60;color:#eff8ff;border-color:#7896ac}
+html[data-mode=dark] .mh-activity-open,html[data-mode=dark] .mh-log-metrics>span,html[data-mode=dark] .mh-day,html[data-mode=dark] .mh-older-summary{background:#2a3e4d;border-color:#597489;color:#eff8ff}
+html[data-mode=dark] .mh-activity-open:hover,html[data-mode=dark] .mh-activity-open:active{background:#304858;border-color:#a1bdcc}
+html[data-mode=dark] .mh-activity-heading>strong,html[data-mode=dark] .mh-activity-cta,html[data-mode=dark] .mh-day>summary::before,html[data-mode=dark] .mh-day-time,html[data-mode=dark] .mh-log-time{color:#c3e6f4}
+@media(max-width:480px){.mh-activity-open{padding:11px}.mh-log-panel{padding:14px}.mh-menu nav button{min-height:44px}.mh-log-item{grid-template-columns:37px minmax(0,1fr) minmax(0,65px);gap:7px}.mh-day>summary{padding:10px}.mh-activity-heading{gap:7px}}

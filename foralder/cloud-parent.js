@@ -54,9 +54,11 @@ async function load(reset=true){
  const db=S.client(),p=S.profile();
  if(!db||p?.role!=='mentor')return;
  if(state.loading)return;
+ const current=()=>S.profile()?.role==='mentor'&&S.profile().user_id===p.user_id&&lastUser===p.user_id;
  state.loading=true;state.error='';
  try{
-  state.links=await S.links();state.links.forEach(l=>linked.add(l.learner_id));
+  const nextLinks=await S.links();if(!current())return;
+  state.links=nextLinks.filter(l=>l.mentor_id===p.user_id);state.links.forEach(l=>linked.add(l.learner_id));
   // Realtime is an optional accelerator; RLS-authenticated polling must work without it.
   if(!realtime)subscribe();
   const ids=state.links.map(x=>x.learner_id);
@@ -68,6 +70,7 @@ async function load(reset=true){
     db.from('study_snapshots').select('device_id,updated_at').in('learner_id',ids).order('updated_at',{ascending:false}).limit(1),
     db.from('study_events').select('event_id,received_at').in('learner_id',ids).order('received_at',{ascending:false}).limit(1)
    ]);
+   if(!current())return;
    if(headSnapshot.error)throw headSnapshot.error;
    if(headEvent.error)throw headEvent.error;
    const signature=JSON.stringify({
@@ -80,22 +83,27 @@ async function load(reset=true){
     state.lastLoad=Date.now();
     return;
    }
-   const [snap,events]=await Promise.all([
+   // A busy sibling must not push another pupil's history out of the result.
+   // Keep the existing private projection and cap work per allowed pupil.
+   const take=Math.min(500,Math.max(100,state.offset+100));
+   const [snap,...perLearner]=await Promise.all([
     db.from('study_snapshots').select('learner_id,grade,module,device_id,payload,updated_at').in('learner_id',ids).order('updated_at',{ascending:false}).limit(120),
-    db.from('study_events').select('event_id,learner_id,grade,module,question_id,question_text,passage_title,passage_text,answer,solution_text,is_correct,help_used,content_version,context,answered_at,received_at').in('learner_id',ids).order('received_at',{ascending:false}).range(0,Math.max(99,state.offset+99))
+    ...[...new Set(ids)].map(id=>db.from('study_events').select('event_id,learner_id,grade,module,question_id,question_text,passage_title,passage_text,answer,solution_text,is_correct,help_used,content_version,context,answered_at,received_at').in('learner_id',[id]).order('received_at',{ascending:false}).range(0,take-1))
    ]);
+   if(!current())return;
    if(snap.error)throw snap.error;
-   if(events.error)throw events.error;
-   state.rows=snap.data||[];
-   state.attempts=events.data||[];
-   state.more=state.attempts.length>=Math.max(100,state.offset+100);
+   if(perLearner.some(x=>x.error))throw perLearner.find(x=>x.error).error;
+   state.rows=(snap.data||[]).filter(row=>state.links.some(l=>l.learner_id===row.learner_id&&l.grade===row.grade));
+   const rows=perLearner.flatMap(x=>x.data||[]).filter(row=>state.links.some(l=>l.learner_id===row.learner_id&&l.grade===row.grade));
+   state.attempts=[...new Map(rows.map(row=>[row.event_id,row])).values()].sort((a,b)=>Date.parse(b.received_at||b.answered_at)-Date.parse(a.received_at||a.answered_at));
+   state.more=take<500&&perLearner.some(x=>(x.data||[]).length===take);
    lastRemoteSignature=signature;lastFullFetch=Date.now();
   }else{state.rows=[];state.attempts=[];state.more=false;}
   state.ready=true;state.lastLoad=Date.now();
   // Authoritative RLS-filtered refresh occurs every 20 seconds and on focus.
   notify();
- }catch(e){state.error='Molnöversikten kunde inte uppdateras: '+e.message;notify();}
- finally{state.loading=false;}
+ }catch(e){if(current()){state.error='Molnöversikten kunde inte uppdateras: '+e.message;notify();}}
+ finally{state.loading=false;if(lastUser&&lastUser!==p.user_id)schedule();}
 }
 function subscribe(){
  const db=S.client(),p=S.profile();
@@ -116,7 +124,7 @@ function notify(){
 }
 function stop(){
  if(realtime&&S.client())S.client().removeChannel(realtime).catch(()=>{});
- realtime=null;lastRemoteSignature='';lastFullFetch=0;state.ready=false;state.rows=[];state.attempts=[];state.links=[];state.lastLoad=0;
+ realtime=null;linked.clear();lastRemoteSignature='';lastFullFetch=0;state.ready=false;state.rows=[];state.attempts=[];state.links=[];state.lastLoad=0;
 }
 function start(){
  const p=S.profile();
@@ -187,7 +195,10 @@ document.addEventListener('change',e=>{
  if(['cloud-grade','cloud-module'].includes(e.target.id))notify();
 });
 root.addEventListener('matte-study-status',start);
-root.addEventListener('focus',()=>{if(S.profile()?.role==='mentor')load().catch(()=>{});});
+const refreshMentor=()=>{if(S.profile()?.role==='mentor')load().catch(()=>{});};
+root.addEventListener('focus',refreshMentor);
+root.addEventListener('online',refreshMentor);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshMentor();});
 if(root.document?.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 root.MO_STUDY_PARENT={has,reportForGrade,reportForLearner,panel,load,start,info:()=>({...state})};
 })(window);

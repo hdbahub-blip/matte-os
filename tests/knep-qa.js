@@ -92,8 +92,8 @@ ok(post.includes('../#/knep') && post.includes('id="poster-formler8"') && post.i
 ok(/10 − 4 \+ 1/.test(ts) && !/Förenkla 5 − \(2 \+ 1\)/.test(ts), 'minus-parenthesis example now demonstrates the sign change');
 // Wiring and offline.
 const app = read('js/app.js'), idx = read('index.html'), sw = read('sw.js');
-ok(idx.indexOf('js/knep.js?v=5.5.6') > 0 && idx.indexOf('js/knep.js') < idx.indexOf('js/app.js'), 'knep.js loaded before app.js');
-ok(sw.includes("./js/knep.js?v=5.5.6"), 'knep.js cached offline');
+ok(idx.indexOf('js/knep.js?v=5.5.7-activity-sync') > 0 && idx.indexOf('js/knep.js') < idx.indexOf('js/app.js'), 'knep.js loaded before app.js');
+ok(sw.includes("./js/knep.js?v=5.5.7-activity-sync"), 'knep.js cached offline');
 ok(app.includes("case 'knep'") && app.includes('KNEP.card(s.id)'), 'route and lesson card wired');
 ok(!/matteos\.(v5|larande|sprak|cup)/.test(read('js/knep.js').replace("'matteos.knep.v1'", '')), 'Minnesknep never touches other stores');
 console.log('MINNESKNEP QA ' + n + '/' + n + ' PASS (' + K.KNEP.length + ' knep, ' + K.KNEP.length * 2 + ' transfer tasks)');

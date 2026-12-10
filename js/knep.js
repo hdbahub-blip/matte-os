@@ -250,7 +250,7 @@
         type:'num',mode:'practice',content_version:'5.5.6'});
       const r = rec(id); const slot = 't' + i; if (!r[slot]) { r[slot] = { at: Date.now(), ok }; save(); }
       ui.open = id; redraw(); root.requestAnimationFrame?.(() => root.document?.getElementById('kf-' + key)?.scrollIntoView?.({ block: 'nearest' })); return; }
-    if (act === 'rpick') { if (ui.recallDone[el.dataset.id]) return; ui.recallPick[el.dataset.id] = Number(el.dataset.i); redraw(); return; }
+    if (act === 'rpick') { if (ui.recallDone[el.dataset.id]) return; root.MO_STUDY?.beginActivity?.(pid(),'memory',el.dataset.id+':recall'); ui.recallPick[el.dataset.id] = Number(el.dataset.i); redraw(); return; }
     if (act === 'rcheck') { const id = el.dataset.id, k = find(id); const pick = ui.recallPick[id]; if (!k || pick === undefined) return; ui.recallDone[id] = true;
       const ok = displayOrder(k)[pick] === 0;
       root.MO_STUDY?.capture({grade:pid(),module:'memory',question_id:id+':recall',
@@ -261,7 +261,12 @@
   }
   if (typeof document !== 'undefined') {
     document.addEventListener('click', ev => { const b = ev.target.closest('[data-kn]'); if (!b || b.disabled) return; ev.preventDefault(); handle(b.dataset.kn, b); });
-    document.addEventListener('input', ev => { const k = ev.target?.dataset?.kin; if (k) ui.inputs[k] = ev.target.value; });
+    document.addEventListener('focusin', ev => {
+      const t=ev.target, key=t?.dataset?.kin;
+      if(key&&!ui.results[key])root.MO_STUDY?.beginActivity?.(pid(),'memory',key);
+      if(t?.dataset?.kn==='rpick'&&!ui.recallDone[t.dataset.id])root.MO_STUDY?.beginActivity?.(pid(),'memory',t.dataset.id+':recall');
+    });
+    document.addEventListener('input', ev => { const k = ev.target?.dataset?.kin; if (k) { root.MO_STUDY?.beginActivity?.(pid(),'memory',k); ui.inputs[k] = ev.target.value; } });
     document.addEventListener('keydown', ev => { const k = ev.target?.dataset?.kin; if (k && ev.key === 'Enter') { ev.preventDefault(); const b = document.querySelector(`[data-kn="check"][data-key="${k}"]`); if (b) handle('check', b); } });
     document.addEventListener('toggle', ev => { const d = ev.target; if (d?.dataset?.kid && d.open) ui.open = d.dataset.kid; }, true);
   }
