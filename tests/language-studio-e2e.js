@@ -52,10 +52,14 @@ const engines=process.argv[3]==='chromium'?[['Chromium',chromium]]:process.argv[
      const saved=await p.evaluate(()=>localStorage.getItem('matteos.studio.v1'));
      ok(saved===null,'no new sensitive learner storage');
      await p.goto(base+'lara/#/studio/sv/write/'+unitId,{waitUntil:'domcontentloaded'});
-     await p.locator('#ls-draft').fill('Första försöket med egna ord. Det är ett test, inte elevinformation.');
-     await p.locator('[data-ls=checklist]').click();
-     ok((await p.locator('#ls-draft').inputValue()).includes('Första försöket'),'draft survives showing feedback');
-     ok(await p.locator('.ls-feedback').isVisible(),'writing checklist works');
+     await p.locator('.wb-part').first().waitFor();
+     ok(await p.locator('#wb-draft').count()===0,'learn first: example before the draft');
+     await p.getByRole('button',{name:'Skriv själv',exact:true}).click();
+     await p.locator('#wb-draft').fill('Första försöket med egna ord. Det är ett test, inte elevinformation.');
+     await p.getByRole('button',{name:'Läs ihop texten',exact:true}).click();
+     ok((await p.locator('.wb-review').innerText()).includes('Första försöket'),'draft survives showing feedback');
+     await p.getByText('Kolla texten en gång',{exact:true}).click();
+     ok(await p.locator('.wb-checks').isVisible(),'writing checklist works');
      await p.goto(base+'lara/#/studio/sv/talk/'+unitId,{waitUntil:'domcontentloaded'});
      await p.locator('[data-ls-screen=talk]').waitFor();
      ok(await p.locator('.ls-talk-steps').isVisible(),'speaking practice');

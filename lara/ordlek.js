@@ -45,17 +45,26 @@ function hash(s){let x=2166136261>>>0;for(let i=0;i<s.length;i++)x=Math.imul(x^s
 function shuffled(a,seed){const out=a.slice();let h=hash(seed);for(let i=out.length-1;i>0;i--){h=(Math.imul(1664525,h)+1013904223)>>>0;const j=h%(i+1);[out[i],out[j]]=[out[j],out[i]];}return out}
 function wordsFor(lang,cfg){return LAB?LAB.available(WORDS,{lang,level:cfg.level,category:cfg.category,topic:cfg.topic}):WORDS.filter(w=>w.lang===lang&&(!cfg.level||w.level===cfg.level))}
 function pending(lang,g=profile()){return Object.entries(state.profiles[g].attempts).filter(([k,r])=>k.startsWith(lang+':')&&r.wrong>0&&!r.last).map(([k])=>k)}
-function options(w,kind){
- const k=kind==='explain'?'meaning':kind,field=k==='sentence'?'word':'meaning';
- let pool=WORDS.filter(x=>x.lang===w.lang&&x.word!==w.word&&x[field]!==w[field]);
+// Avoid presenting close synonyms as simultaneous accepted-looking choices.
+const confusable={
+ sv:['orsak|skäl','följd|konsekvens|implikation','åsikt|ståndpunkt|tes','pålitlig|trovärdig','förklara|förtydliga','granska|undersöka|bedöma','sammanhang|perspektiv','avsikt|målsättning','relevant|lämplig','underlag|beslutsunderlag','samband|orsakssamband','delaktighet|medbestämmande','glädje|lättnad'],
+ en:['consequence|consequences|implication','opinion|point of view|perspective|different perspective','confident|confidence|self-belief','reliable source|credible source','reliable|credible','trust|mutual trust','approach|practical alternative|alternative way','inclusion|belonging|sense of belonging','equal opportunity|fair chance','equality|equity|fairness','team spirit|team effort','fair play|sportsmanship','reason|root cause','audience|public attention','due|deadline']
+};
+function nearSynonym(a,b,lang){return confusable[lang].some(raw=>{const words=raw.split('|');return words.includes(a)&&words.includes(b);});}
+function options(w,kind,round=0){
+ const k=kind==='explain'?'meaning':kind,field=k==='sentence'?'word':'meaning',norm=LAB?.answerKey||((v)=>String(v).trim().toLowerCase());
+ const seed=round?'|'+round:'';
+ let pool=WORDS.filter(x=>x.lang===w.lang&&norm(x.word)!==norm(w.word)&&norm(x.meaning)!==norm(w.meaning)&&norm(x[field])!==norm(w[field])&&!nearSynonym(norm(x.word),norm(w.word),w.lang));
  pool=pool.sort((a,b)=>{
   const score=x=>Number(x.category===w.category)*6+Number(x.topic===w.topic)*4+Number(x.level===w.level)*3+Number(Math.abs(x.word.length-w.word.length)<4);
-  return score(b)-score(a)||hash(w.word+'|'+k+'|'+a.word)-hash(w.word+'|'+k+'|'+b.word);
+  return score(b)-score(a)||hash(w.word+'|'+k+'|'+a.word+seed)-hash(w.word+'|'+k+'|'+b.word+seed);
  });
- const pick=[],seen=new Set([w[field]]);
- for(const a of pool){if(seen.has(a[field]))continue;seen.add(a[field]);pick.push(a);if(pick.length===2)break;}
+ const pick=[],seen=new Set([norm(w[field])]);
+ for(const a of pool){const value=norm(a[field]);if(seen.has(value))continue;seen.add(value);pick.push(a);if(pick.length===2)break;}
  const items=[w[field],...pick.map(x=>x[field])];
  const ids=shuffled(items.map((_,i)=>i),idOf(w,k));
+ // Rotate the correct slot with a round, but never re-shuffle an in-flight answer.
+ if(ids.length===3&&round){const from=ids.indexOf(0),to=(from+round)%3;[ids[from],ids[to]]=[ids[to],ids[from]];}
  return {items:ids.map(i=>items[i]),correct:ids.indexOf(0),sources:ids.map(i=>i===0?w:pick[i-1])};
 }
 function tasks(lang,kind,review=false){
@@ -66,7 +75,9 @@ function tasks(lang,kind,review=false){
   const seen=new Set();chosen=shuffled(all,'review|'+lang+'|'+round).filter(x=>{const key=x.w.word.toLocaleLowerCase();if(seen.has(key))return false;seen.add(key);return true;});
  }else{
   // Preserve explicit category and level filters, favour previously unseen words.
-  const seeded=shuffled(pool,'new|'+lang+'|'+round+'|'+cfg.category+'|'+cfg.topic+'|'+cfg.level);
+  const ordered=shuffled(pool,'new|'+lang+'|'+cfg.category+'|'+cfg.topic+'|'+cfg.level);
+  const pivot=ordered.length?round%ordered.length:0;
+  const seeded=ordered.slice(pivot).concat(ordered.slice(0,pivot));
   const recent=w=>record.drawn?.[w.lang+':'+w.word]||0;
   const fresh=seeded.map((w,order)=>({w,order,at:recent(w)})).sort((a,b)=>a.at-b.at||a.order-b.order);
   chosen=fresh.slice(0,cfg.count).map(({w},i)=>{
@@ -74,7 +85,13 @@ function tasks(lang,kind,review=false){
    return {w,kind:actualKind,key:idOf(w,actualKind)};
   });
  }
- return chosen.slice(0,review?cfg.count:chosen.length);
+ // Context and options are frozen for this round so UI, grading and replay agree.
+ return chosen.slice(0,review?cfg.count:chosen.length).map(item=>{
+  const r=review?round+1+(record.attempts[item.key]?.n||0):round;
+  const sentence=LAB?.contextSentence(item.w,r)||item.w.sentence;
+  const opt=item.kind==='explain'?null:options(item.w,item.kind,r);
+  return {...item,sentence,opt};
+ });
 }
 function begin(lang,kind,review=false){
  if(!['sv','en'].includes(lang)||!['mixed','meaning','sentence','explain'].includes(kind))return;
@@ -124,14 +141,15 @@ function landing(lang){
 function round(lang,s){
  const T=I[lang],item=s.items[s.idx],total=s.items.length,percent=Math.round((s.idx/total)*100);
  if(!item)return '<div class="ov-root" data-ov-screen="finished" data-ov-lang="'+lang+'"><div class="ov-result"><span class="ov-result-star" aria-hidden="true">✦</span><h1>'+T.summary+'</h1><strong>'+s.correct+' / '+total+'</strong><p>'+T.summaryNote+'</p><button class="ov-main" data-ord="repeat">'+T.tryAgain+'</button><button class="ov-secondary" data-ord="review"'+(pending(lang).length?'':' disabled')+'>'+T.againReview+'</button><button class="ov-secondary" data-ord="end">'+T.home+'</button></div></div>';
- const w=item.w,kind=item.kind,opt=kind==='explain'?null:options(w,kind);
- const gap=(LAB?.makeGap(w)||w.sentence.replace(w.word,'_____'));
- const selected=s.pick===null?'_____':opt.items[s.pick];
+ const w=item.w,kind=item.kind,opt=item.opt,sentence=item.sentence;
+ const gap=LAB?.makeGap(w,sentence)||sentence.replace(w.word,'_____');
+ const picked=s.pick===null?'_____':opt.items[s.pick];
+ const selected=gap.startsWith('_____')&&sentence[0]===sentence[0]?.toUpperCase()?picked?.replace(/^./u,c=>c.toUpperCase()):picked;
  const filled=esc(gap).replace('_____',s.pick===null?'<span class="ov-blank">_____</span>':'<span class="ov-insert">'+esc(selected)+'</span>');
  const title=kind==='sentence'?T.sentence:kind==='meaning'?T.meaningQ+' “'+esc(w.word)+'”'+(lang==='en'?' mean?':'?'):T.explainQ;
  const choices=kind==='explain'?'':'<div class="ov-answer-grid" aria-label="'+T.fill+'">'+opt.items.map((v,i)=>'<button class="ov-answer'+(s.pick===i?' is-picked':'')+'" type="button" data-ord="pick" data-i="'+i+'" aria-pressed="'+(s.pick===i)+'"'+(s.checked?' disabled':'')+'><b>'+('ABC'[i])+'</b><span>'+esc(v)+'</span></button>').join('')+'</div>';
- const feedback=s.checked?(kind==='explain'?'<div class="ov-feedback" role="status"><h2>'+T.means+': '+esc(w.meaning)+'</h2><p>'+T.example+': '+esc(w.sentence)+'</p><p>'+T.self+'</p></div><div class="ov-self"><button data-ord="self" data-ok="1">'+T.could+'</button><button data-ord="self" data-ok="0">'+T.need+'</button></div>':
- '<div class="ov-feedback '+(s.pick===opt.correct?'good':'try')+'" role="status"><h2>'+(s.pick===opt.correct?T.correct:T.try)+'</h2><p><strong>'+T.word+':</strong> '+esc(w.word)+'</p><p><strong>'+T.means+':</strong> '+esc(w.meaning)+'</p><p><strong>'+T.example+':</strong> '+esc(w.sentence)+'</p>'
+ const feedback=s.checked?(kind==='explain'?'<div class="ov-feedback" role="status"><h2>'+T.means+': '+esc(w.meaning)+'</h2><p>'+T.example+': '+esc(sentence)+'</p><p>'+T.self+'</p></div><div class="ov-self"><button data-ord="self" data-ok="1">'+T.could+'</button><button data-ord="self" data-ok="0">'+T.need+'</button></div>':
+ '<div class="ov-feedback '+(s.pick===opt.correct?'good':'try')+'" role="status"><h2>'+(s.pick===opt.correct?T.correct:T.try)+'</h2><p><strong>'+T.word+':</strong> '+esc(w.word)+'</p><p><strong>'+T.means+':</strong> '+esc(w.meaning)+'</p><p><strong>'+T.example+':</strong> '+esc(sentence)+'</p>'
  +(s.pick!==opt.correct?'<p><strong>'+T.other+':</strong> '+esc(opt.items[s.pick])+' – '+T.why+' '+esc(opt.sources[s.pick]?.meaning||'')+'.</p>':'')+'</div><button class="ov-main" type="button" data-ord="next">'+(s.idx===total-1?T.finish:T.next)+' →</button>'):'';
  return '<div class="ov-root" data-ov-screen="round" data-ov-lang="'+lang+'"><div class="ov-round-top"><button class="ov-back-btn" data-ord="end">‹ '+T.home+'</button><span class="ov-round-label">'+T.round+' '+(s.idx+1)+' '+T.of+' '+total+'</span></div>'
  +'<div class="ov-progress" role="progressbar" aria-label="'+T.progress+'" aria-valuenow="'+s.idx+'" aria-valuemin="0" aria-valuemax="'+total+'"><span style="width:'+percent+'%"></span></div>'
@@ -164,9 +182,9 @@ function act(type,b){
   const yes=b.dataset.ok==='1';remember(s.items[s.idx],yes);if(yes)s.correct++;s.idx++;s.checked=false;s.pick=null;s.draft='';draw();return;
  }
  if(type==='check'&&!s.checked&&s.pick!==null){
-  const item=s.items[s.idx],opt=options(item.w,item.kind),yes=s.pick===opt.correct;
+  const item=s.items[s.idx],opt=item.opt,yes=s.pick===opt.correct;
   s.checked=true;if(yes)s.correct++;
-  root.MO_STUDY?.capture?.({grade:profile(),module:'vocab',question_id:item.key,question_text:item.kind==='meaning'?'Meaning: '+item.w.word:item.w.sentence,answer:opt.items[s.pick],solution_text:opt.items[opt.correct],is_correct:yes,help_used:false,type:'choice',mode:item.kind,level:item.w.level,content_version:'2.0.0'});
+  root.MO_STUDY?.capture?.({grade:profile(),module:'vocab',question_id:item.key,question_text:item.kind==='meaning'?'Meaning: '+item.w.word:(LAB?.makeGap(item.w,item.sentence)||item.sentence),answer:opt.items[s.pick],solution_text:opt.items[opt.correct],is_correct:yes,help_used:false,type:'choice',mode:item.kind,level:item.w.level,content_version:'2.2.0'});
   remember(item,yes);draw();return;
  }
  if(type==='next'&&s.checked){s.idx++;s.pick=null;s.checked=false;s.draft='';draw();}

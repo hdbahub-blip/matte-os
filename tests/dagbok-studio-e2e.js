@@ -20,7 +20,7 @@ const fixture=http.createServer(async(req,res)=>{
   res.end(bytes);
  }catch{res.writeHead(404);res.end('Not found');}
 });
-const warmCache='matte-os-larande-5.13.0-20261210-account-draft';
+const warmCache='matte-os-larande-5.14.0-20261210-writing';
 const privateLine='Min egen syntetiska scen, aldrig till molnet: åäö & <prov>';
 const A='15550000-0000-4000-8000-000000000001', B='15550000-0000-4000-8000-000000000002';
 const activityId='offline-synthetic-activity';

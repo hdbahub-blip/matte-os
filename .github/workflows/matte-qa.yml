@@ -103,6 +103,7 @@ jobs:
           node --check lara/language-studio-content.js
           node --check lara/language-studio.js
           node tests/language-studio-qa.js
+          node tests/writing-workbench-qa.js
           node tests/fullspec-release-qa.js
           node --check lara/sprak.js
           node --check lara/texts-sv.js
@@ -146,6 +147,7 @@ jobs:
           node --check tests/ordlek-night-e2e.js
           node tests/ordlek-qa.js
           node tests/word-lab-qa.js
+          node tests/language-rotation-qa.js
           node --check lara/word-lab-content.js
           node --check tests/word-lab-e2e.js
 
@@ -191,6 +193,7 @@ jobs:
           node tests/student-first-e2e.js http://127.0.0.1:8765/
           node tests/simple-entry-e2e.js http://127.0.0.1:8765/ chromium
           node tests/language-studio-e2e.js http://127.0.0.1:8765/ chromium
+          node tests/writing-workbench-e2e.js http://127.0.0.1:8765/ chromium
           node tests/quick-logout-e2e.js http://127.0.0.1:8765/ chromium
           node tests/legacy-link-recovery-e2e.js http://127.0.0.1:8765/ chromium
           node tests/exam-auth-grade-e2e.js http://127.0.0.1:8765/ chromium
@@ -278,6 +281,7 @@ jobs:
           node tests/profile-chooser-e2e.js http://127.0.0.1:8765/ webkit
           node tests/simple-entry-e2e.js http://127.0.0.1:8765/ webkit
           node tests/language-studio-e2e.js http://127.0.0.1:8765/ webkit
+          node tests/writing-workbench-e2e.js http://127.0.0.1:8765/ webkit
           node tests/speaking-wordboost-e2e.js http://127.0.0.1:8765/ webkit
           node tests/one-tap-journeys-e2e.js http://127.0.0.1:8765/ webkit
           node tests/netflix-simple-e2e.js http://127.0.0.1:8765/ webkit
