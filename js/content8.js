@@ -839,7 +839,11 @@
   const ORDER = ["f8-fractions-compare","f8-fractions-add","f8-fractions-multiply","f8-fractions-divide","f8-decimals","f8-powers","f8-powers-ten","f8-negative","f8-order","f8-primes","f8-simplify-fraction","f8-units","f8-perimeter","f8-area","f8-large-area","f8-circle-circ","f8-circle-area","f8-sector","f8-volume-units","f8-cylinder","f8-pyramid","f8-cone","f8-sphere","f8-surface-area","f8-area-more","f8-density","f8-expressions","f8-equations","f8-x-both-sides","f8-parentheses-add","f8-parentheses-multiply","f8-equations-more","f8-equation-problems","f8-formulas","f8-conjugate","f8-factor"];
   S.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 
-  // The grade 8 algebra exam again includes formulas, conjugates and factoring.
-  root.MO_CONTENT8 = S;
-  if (typeof module !== 'undefined' && module.exports) module.exports = S;
+  // Local syllabus: keep old work resolvable without offering these two skills.
+  // Konjugatregeln and prime factorization are separate and remain active.
+  const retired = Object.freeze(['f8-formulas', 'f8-factor']);
+  const active = S.filter(skill => !retired.includes(skill.id));
+  Object.defineProperty(active, 'retiredIds', { value: retired });
+  root.MO_CONTENT8 = active;
+  if (typeof module !== 'undefined' && module.exports) module.exports = active;
 })(typeof window !== 'undefined' ? window : globalThis);
