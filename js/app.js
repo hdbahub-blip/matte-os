@@ -91,7 +91,7 @@
       ['Skoluniform · tal','lara/#/studio/sv/skoluniform/tal','presentera talmanus muntligt svenska'],
       ['Skoluniform · duell','lara/#/studio/sv/skoluniform/duell','debatt spela kompis två motargument'],
       ['Skrivverkstad · svenska','lara/#/studio/sv/area/Skriva','skriva argumenterande texter'],
-      ['Dagbok','lara/dagbok.html','svenska skriva'],
+      ...(pid()==='grade8'?[['Dagbok','lara/dagbok.html','svenska skriva']]:[]),
       ['Svenska · ord','lara/#/ord/sv','ordjakten luckor glosor'],
       ['Engelska · ord','lara/#/ord/en','word quest glosor'],
       ['Svenska · läsning','lara/#/texter/sv','läsförståelse text'],
@@ -1001,8 +1001,12 @@ function boostCard() {
       reg.addEventListener('updatefound', () => { const w = reg.installing; if (w) w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) w.postMessage('skip'); }); });
       setInterval(() => reg.update().catch(() => { }), 60 * 60 * 1000);
     }).catch(() => { });
+    // On first install the current HTML is already fresh. Reloading on the
+    // initial claim can drop the first navigation or an unfinished login.
+    let controlled=!!navigator.serviceWorker.controller;
     let reloaded = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!controlled) { controlled=true; return; }
       if (reloaded) return;
       const busy = /^#\/(l|run|prov|micro)(\/|$)/.test(location.hash + '/') || /^#\/tabell\/(practice|mixed|duel\/play)(\/|$)/.test(location.hash + '/') || /^#\/cup(\/|$)/.test(location.hash + '/');
       if (busy) { window.__moPendingReload = true; return; }

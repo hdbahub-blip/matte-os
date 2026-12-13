@@ -48,16 +48,19 @@ function answers(strict){
  link(strict?'svar':'krav',strict?'Till de 16 vanliga frågorna':'Om uniformen är obligatorisk →')+'</article>'+
  rows.map((row,i)=>more((i+1)+' · '+row[0],exchange(row)+button('try-'+i,'Öva just den här →','sk-main'),i===0)).join('')+link('duell','Spela tillsammans');
 }
-const prompts=['Ge ett exempel från en rast.','Förklara vad som skulle få dig att ändra dig.','Nämn en källa och dess gräns.','Förklara vem som betalar.','Sammanfatta den andras bästa skäl först.'];
+const prompts=['Ge ett konkret exempel från en skoldag.','Förklara vad som skulle få dig att ändra dig.','Skilj mellan vad du vet och vad du tror.','Ställ en fråga som får den andra att tänka ett steg till.','Sammanfatta den andras bästa skäl först.'];
 const pick=n=>Math.floor(Math.random()*n);
+const lastCards=[];
 function draw(){
  if(!deck.length){
-  const last=game?.card;
+
   deck=cases.map((_,i)=>i);
   for(let i=deck.length-1;i>0;i--){let j=pick(i+1);[deck[i],deck[j]]=[deck[j],deck[i]];}
-  if(cases[deck[deck.length-1]]===last)deck.reverse();
+  // At a deck boundary, keep the preceding two cards out of this round.
+  const recent=new Set(lastCards);
+  deck.sort((a,b)=>Number(recent.has(cases[b]))-Number(recent.has(cases[a])));
  }
- return cases[deck.pop()];
+ const card=cases[deck.pop()];lastCards.push(card);if(lastCards.length>2)lastCards.shift();return card;
 }
 function start(card,solo=false,swap=false){
  const chosen=card||draw();
@@ -67,15 +70,15 @@ function duel(){
  if(!game)return '<article class="sk-intro">'+tag('3 kort · en mobil')+'<h2>Vem har sista ordet?</h2><p>Du är för skoluniform. Din kompis är emot. Läs varannan replik och försök sedan utan hjälp.</p>'+button('pair','Spela två →','sk-main')+button('solo','Träna själv')+'<p class="sk-note">Ni samlar stjärnor ihop för bra argument. Tidtagning är valfri. Inget ljud spelas in.</p></article>'+link('svar','Välj en särskild invändning');
  const g=game,[title,a,b,c,d,e,k]=g.card;
  if(g.step===5)return '<article>'+tag('Klart · '+g.stars+' av '+(3*g.limit)+' stjärnor')+'<h2>En sista sak …</h2><p>Säg vilken replik som fick dig att tänka om. Prova den med egna ord.</p>'+button(g.solo?'solo':'swap',g.solo?'Tre nya kort':'Byt sida och spela igen','sk-main')+link('svar','Se alla svar')+'</article>';
- if(g.step===4)return '<article>'+tag('Kort '+g.round+' av '+g.limit)+'<h2>Vad hörde ni?</h2><p>Ge en stjärna för varje sak som kom med.</p>'+['Ett tydligt skäl med exempel','Ett svar på själva invändningen','En källa med gräns eller ett tydligt villkor'].map(t=>'<label><input type="checkbox"> '+t+'</label>').join('')+button('score',g.round===g.limit?'Visa resultat':'Dra nästa kort →','sk-main')+'</article>';
+ if(g.step===4)return '<article>'+tag('Kort '+g.round+' av '+g.limit)+'<h2>'+(g.solo?'Vad fick du med?':'Vad hörde ni?')+'</h2><p>Ge en stjärna för varje sak som kom med.</p>'+['Ett tydligt skäl med exempel','Ett svar på själva invändningen','En källa med gräns eller ett tydligt villkor'].map(t=>'<label><input type="checkbox"> '+t+'</label>').join('')+button('score',g.round===g.limit?'Visa resultat':'Dra nästa kort →','sk-main')+'</article>';
  const pro=g.step%2===0,who=g.solo?(pro?'Din tur':'Motspelaren'):('Spelare '+(pro!==g.swap?'1':'2'));
  const line=[a,b,c,d][g.step],text=[a,b,b,d][g.step];
  return '<article>'+tag('Kort '+g.round+' av '+g.limit+' · '+title)+'<h2 tabindex="-1">'+who+' · '+(pro?'för':'emot')+'</h2>'+
  '<div class="sk-track" aria-hidden="true">'+[0,1,2,3].map(n=>'<i class="'+(n<=g.step?'on':'')+'"></i>').join('')+'</div>'+
- '<p class="sk-quote">'+text+'</p><p>'+['Börja med skälet ovan. Lägg till ett eget exempel.','Läs invändningen eller hitta på en svårare.','Svara först högt. Öppna sedan tipset.','Ställ frågan ovan. Låt den som är för ge sin slutreplik.'][g.step]+'</p>'+
+ '<p class="sk-quote">'+text+'</p><p>'+['Börja med skälet ovan. Lägg till ett eget exempel.',g.solo?'Läs motspelarens invändning. Vad är personens största oro?':'Läs invändningen eller hitta på en svårare.','Svara först högt. Öppna sedan tipset.',g.solo?'Ge din slutreplik högt innan du vänder på kortet.':'Ställ frågan ovan. Låt den som är för ge sin slutreplik.'][g.step]+'</p>'+
  (g.step>=2?more(g.step===2?'Se ett möjligt svar':'Visa slutrepliken','<p>'+ (g.step===2?line:e)+'</p>'):'')+
  (g.step===3?'<p class="sk-note">Bonus · '+prompts[g.bonus]+'</p>':'')+
- button('advance',['Ge ordet till motståndaren','Svara nu →','Ställ följdfrågan →','Dela ut stjärnor'][g.step],'sk-main')+
+ button('advance',[g.solo?'Visa invändningen':'Ge ordet till motståndaren','Svara nu →',g.solo?'Visa följdfrågan →':'Ställ följdfrågan →','Dela ut stjärnor'][g.step],'sk-main')+
  '<div class="sk-row">'+button('timer','Starta tid')+'<strong role="timer">'+g.seconds+' s</strong></div>'+source(k)+'</article>'+button('exit','Avsluta rundan');
 }
 function stop(){clearInterval(interval);interval=0;}
@@ -96,7 +99,7 @@ function render(id){
  stop();
  const section=Object.hasOwn(sections,id)?id:id==='krav'?'krav':'text';
  const content=section==='text'?essayPage():section==='tal'?talk():section==='duell'?duel():section==='kallor'?
- '<article>'+tag('Källkoll')+'<h2>Vad kan jag faktiskt säga?</h2><p>”Enligt SCB … Det får mig att tänka … Men siffran visar inte …”</p><p class="sk-note">Klicka för att läsa faktan och dess gräns. Originalen kräver nät.</p></article>'+sources.map((s,i)=>source(i)).join(''):answers(section==='krav');
+ '<article>'+tag('Källkoll')+'<h2>Vad kan jag faktiskt säga?</h2><p>”Enligt SCB … Det får mig att tänka … Men siffran visar inte …”</p><p class="sk-note">Öppna ett kort för att se vad källan visar och vad som är osäkert. Originalen kräver nät.</p></article>'+sources.map((s,i)=>source(i)).join(''):answers(section==='krav');
  return '<div class="sk" lang="sv"><div class="sk-head"><a href="#/studio/sv">‹ Svenska</a><h1>Skoluniform</h1></div><div class="sk-nav" role="navigation" aria-label="Skoluniform">'+Object.entries(sections).map(([v,t])=>'<a href="'+base+v+'" '+(v===(section==='krav'?'svar':section)?'aria-current="page"':'')+'>'+t+'</a>').join('')+'</div>'+content+'</div>';
 }
 root.document?.addEventListener('click',ev=>{
