@@ -31,6 +31,7 @@ if(!['127.0.0.1','localhost','[::1]'].includes(base.hostname))throw Error('Use a
   await p.getByRole('link',{name:'Valfritt lån',exact:true}).click();
   hit((await p.locator('.sk h2').first().innerText()).includes('Får jag ha samma tröja?'),'optional speech still includes the original title');
   await p.getByRole('link',{name:'Gemensam regel',exact:true}).click();
+  await p.getByRole('heading',{name:'Ska vi ha en gemensam regel?'}).waitFor();
   hit((await p.locator('.sk-cue h3').innerText()).includes('varför inte lån'),'distinct cue position survives a thesis switch');
   await p.getByRole('link',{name:/Öva invändningar mot kravet/}).click();
   await p.getByRole('button',{name:'Öva just den här →'}).first().click();
