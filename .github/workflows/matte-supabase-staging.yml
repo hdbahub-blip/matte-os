@@ -10,8 +10,12 @@ on:
       - 'cup/supabase/*.sql'
       - 'study/supabase/*.sql'
       - 'study/cloud.js'
+      - 'lara/vendor/supabase-*.js'
+      - 'package.json'
+      - 'package-lock.json'
       - 'js/cup-api.js'
       - 'js/cup.js'
+      - 'js/cup-config.js'
 
 permissions:
   contents: read

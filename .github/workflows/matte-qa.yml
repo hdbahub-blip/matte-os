@@ -197,6 +197,8 @@ jobs:
           node tests/simple-entry-e2e.js http://127.0.0.1:8765/ chromium
           node tests/language-studio-e2e.js http://127.0.0.1:8765/ chromium
           node tests/writing-workbench-e2e.js http://127.0.0.1:8765/ chromium
+          node tests/lesson-resume-e2e.js http://127.0.0.1:8765/
+          node tests/final-acceptance-delta-e2e.js http://127.0.0.1:8765/ chromium
           node tests/algebra-scope-e2e.js chromium
           node tests/quick-logout-e2e.js http://127.0.0.1:8765/ chromium
           node tests/legacy-link-recovery-e2e.js http://127.0.0.1:8765/ chromium
