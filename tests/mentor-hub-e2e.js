@@ -22,7 +22,7 @@ const cloudMock="window.MO_STUDY_PARENT={\n info:()=>({ready:true,links:[\n {lea
    ok((await p.locator('.mh-pupil-grade9 .mh-pupil-stats strong').first().innerText())==='—','unreceived grade9 snapshot is unknown, not zero progress');
    ok((await p.locator('body').innerText()).includes('Deras lärande'),'mentor home visible');
    ok(!(await p.locator('body').innerText()).includes('CROSS_TENANT_SECRET_NEVER_SHOW'),'unlinked learner cannot leak');
-   await p.locator('.mh-menu [data-mh=tab][data-tab=answers]').click();
+   await p.locator('.mh-jump [data-grade=grade8][data-tab=answers]').click();
    await p.locator('.mh-answer').first().waitFor();
    ok((await p.locator('.mh-answer').count())===1,'only selected linked learner answers visible');
    ok((await p.locator('body').innerText()).includes('Vilket bråk är störst?'),'archived question visible');

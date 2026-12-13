@@ -149,3 +149,29 @@ html[data-mode=dark] .mh-activity-heading>strong,html[data-mode=dark] .mh-activi
 html[data-mode=dark] .mh-school-format,html[data-mode=dark] .mh-diary-paper{background:#2a3e4d;border-color:#58758b;color:#eff8ff}
 html[data-mode=dark] .mh-diary-part h4{color:#c3e6f4}
 @media(max-width:500px){.mh-school-card{display:block}.mh-school-card button{margin-top:11px}}
+
+/* A compact read-only dashboard. Keep each action beside its pupil. */
+.mh-root .mh-hero{padding:clamp(18px,3vw,28px);background:linear-gradient(112deg,#192f55,#334776 55%,#623558);border-radius:22px}
+.mh-root .mh-hero h1{font-size:clamp(1.45rem,4vw,2rem);line-height:1.18;margin:5px 0}
+.mh-root .mh-hero h1 br{display:none}
+.mh-root .mh-hero h1 em{font:inherit;margin-left:.28em;color:#ffe4a3}
+.mh-root .mh-hero p{font-size:.93rem;line-height:1.4}
+.mh-root .mh-hero-counter{padding:12px;flex:0 0 132px}
+.mh-root .mh-hero-counter strong{font-size:1.6rem}
+.mh-root .mh-menu{margin:12px 0 18px;gap:7px}
+.mh-root .mh-menu nav button,.mh-root .mh-student-select button{min-height:44px;line-height:1.3}
+.mh-quick{min-width:0;display:grid;grid-template-rows:1fr auto auto;border-radius:20px;border:1px solid var(--mh-line);box-shadow:0 5px 18px #172a4509}
+.mh-quick .mh-pupil{width:100%;margin:0;padding:16px 18px 10px;border-radius:20px 20px 0 0;border-width:4px 0 0}
+.mh-quick .mh-monogram{width:36px;height:36px;top:12px;right:14px}
+.mh-quick .mh-pupil-stats{padding:10px 0 4px;gap:6px}
+.mh-quick .mh-pupil-stats small{font-size:.79rem;overflow-wrap:anywhere}
+.mh-quick .mh-pupil-link{font-size:.92rem;color:var(--mh-ink)}
+.mh-quick .mh-pupil-status{font-size:.87rem;line-height:1.4}
+.mh-signal{color:var(--mh-ink);padding:10px 16px;font-weight:650;font-size:.93rem;border-top:1px solid var(--mh-line)}
+.mh-jump,.mh-shortcuts{display:flex;flex-wrap:wrap;gap:6px;padding:0 10px 10px}
+.mh-shortcuts{margin-top:12px;padding:0}
+.mh-root .mh-jump button,.mh-shortcuts a{display:flex;align-items:center;justify-content:center;text-align:center;flex:1 1 4rem;min-height:46px;border-radius:13px;line-height:1.35;cursor:pointer;background:#edf3fc;color:#243f70;text-decoration:none;border:0;padding:7px;font-size:.91rem;font-weight:720}
+.mh-shortcuts a{flex-basis:10rem}
+html[data-mode=dark] .mh-root :is(.mh-jump button,.mh-shortcuts a){color:#eaf1ff;background:#263f59}
+html[data-mode=dark] .mh-root :is(.mh-year,.mh-pupil-link,.mh-pupil-title,.mh-pupil-status,.mh-menu nav button,.mh-student-select button){color:var(--mh-ink)}
+@media(max-width:700px){.mh-root .mh-hero-counter{display:flex;max-width:none;align-items:center;justify-content:start;padding:0;margin:6px 0 0;gap:7px;border:0;background:none}.mh-root .mh-hero-counter strong{font-size:1rem}.mh-root .mh-hero-counter span{margin:0}.mh-root .mh-menu nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.mh-root .mh-menu nav button{padding:6px 3px;white-space:normal}.mh-root .mh-section-heading{margin:8px 0}.mh-quick .mh-pupil{padding:14px}.mh-root .mh-jump button{font-size:.85rem;padding:5px}}

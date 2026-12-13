@@ -20,7 +20,7 @@ const readingFirst=H.recommendation({math:{needsSupport:[]}},[{module:'math',que
 ok(readingFirst.title.includes('Läsförståelse'),'recent reading difficulty receives equal mentor priority');
 const css=read('foralder/mentor-hub.css'),html=read('foralder/index.html'),app=read('foralder/app.js'),cloud=read('foralder/cloud-parent.js');
 ok(css.includes('prefers-reduced-motion')&&css.includes(':focus-visible'),'accessibility CSS present');
-ok(html.includes('mentor-hub.js?v=1.3.0-dagbok-delad')&&html.includes('learning-insights.js?v=0.1.0')&&html.includes('mentor-hub.css?v=1.2.0-dagbok-delad'),'one mentor view mounted');
+ok(html.includes('mentor-hub.js?v=1.4.0-replik')&&html.includes('learning-insights.js?v=0.1.0')&&html.includes('mentor-hub.css?v=1.3.0-replik'),'one mentor view mounted');
 ok(html.includes('../study/cloud.js?v=1.4.0-account-sync'),'canonical authenticated cloud client');
 ok(app.includes("if(verifiedMentor())")&&app.includes('window.MO_MENTOR_HUB?.render?.()'),'verified mentor bypasses legacy PIN only');
 ok(cloud.includes('if(!realtime)subscribe()')&&cloud.includes('study_snapshots'),'authorized real-time listener connected');

@@ -40,7 +40,7 @@
   /* ---------- Lagring ---------- */
   const KEY = 'matteos.v5';
   const blankTables = () => ({ v: 1, facts: {}, sessions: [] });
-  const blankProfile = () => ({ name: '', attempts: [], lessons: {}, rests: {}, tests: [], tables: blankTables(), practiceNext: {}, bankNext: {}, practiceSeen: [] });
+  const blankProfile = () => ({ name: '', attempts: [], lessons: {}, rests: {}, tests: [], tables: blankTables(), practiceNext: {}, bankNext: {}, practiceSeen: [], recentNumbers: [] });
   const defaultState = () => ({ v: 5, active: null, profiles: { grade9: blankProfile(), grade8: blankProfile() }, settings: {}, created: new Date().toISOString() });
   let mem = null;
   function safeGet() { try { return root.localStorage ? root.localStorage.getItem(KEY) : null; } catch (e) { return null; } }
@@ -61,6 +61,7 @@
         practiceNext: Object.fromEntries(Object.entries(p.practiceNext||{}).filter(([id,v])=>knownForHistory(pid, id)&&Number.isSafeInteger(v)&&v>=0&&v<=1000000).slice(0,100)),
         bankNext: Object.fromEntries(Object.entries(p.bankNext||{}).filter(([id,v])=>knownForHistory(pid,id)&&Number.isSafeInteger(v)&&v>=0&&v<=4096).slice(0,100)),
         practiceSeen: sanitizeSeen(p.practiceSeen),
+        recentNumbers: Array.isArray(p.recentNumbers)?p.recentNumbers.slice(-5).filter(a=>Array.isArray(a)&&a.length<=12&&a.every(x=>typeof x==='string'&&/^\d{1,12}$/.test(x))):[],
         tables: p.tables && typeof p.tables === 'object'
           ? { v: 1, facts: p.tables.facts && typeof p.tables.facts === 'object' ? p.tables.facts : {}, sessions: Array.isArray(p.tables.sessions) ? p.tables.sessions.slice(-120) : [] }
           : blankTables()
@@ -255,10 +256,23 @@
       if(!stored.has(sig)&&p.practiceSeen.length<SEEN_LIMIT){stored.add(sig);p.practiceSeen.push(sig);}
     }
   }
+  // Compare the visible numbers too. Keep IDs stable for grading and mentor replay.
+  function numbers(q){
+    return [...new Set((q.q.match(/\d{1,12}/g)||[]))].sort().slice(0,12);
+  }
+  function overlap(q,history){
+    const digits=numbers(q);
+    if(!digits.length)return 0;
+    return history.reduce((penalty,old,i)=>{
+      const shared=digits.filter(n=>old.includes(n)).length;
+      return penalty+(i+1)*(shared+(shared===digits.length&&old.length===shared?40:0));
+    },0);
+  }
   function grant(p,sid,q){
     const sig=practiceSign(q), used=seenFor(p);
     if(!sig||used.has(sig)||p.practiceSeen.length>=SEEN_LIMIT)return null;
     used.add(sig);p.practiceSeen.push(sig);
+    p.recentNumbers=[...p.recentNumbers,numbers(q)].slice(-5);
     return {s:sid,key:q.key};
   }
   function variantDraw(pid,sid,n=1,authored=[],accept=()=>true) {
@@ -271,9 +285,26 @@
     }
     let i=p.bankNext[sid]||0;
     while(out.length<n&&i<BANK_LIMIT&&p.practiceSeen.length<SEEN_LIMIT){
-      const shape=VAR.bank(sid,i++);
-      const x=shape&&accept(shape)?grant(p,sid,shape):null;
-      if(x)out.push(x);
+      // Look ahead only among eligible unseen tasks. Leave skipped candidates
+      // available for later rounds, including on reload or a change of mode.
+      const used=seenFor(p);
+      let best=null,penalty=Infinity,first=-1,eligible=0;
+      for(let j=i;j<BANK_LIMIT&&eligible<12;j++){
+        const shape=VAR.bank(sid,j);
+        if(!shape||used.has(practiceSign(shape)))continue;
+        if(first<0)first=j;
+        if(!accept(shape))continue;
+        eligible++;
+        const score=overlap(shape,p.recentNumbers);
+        if(score<penalty){best={shape,j};penalty=score;}
+        if(!score)break;
+      }
+      i=first<0?BANK_LIMIT:first;
+      if(!best)break;
+      const x=grant(p,sid,best.shape);
+      if(!x)break;
+      if(best.j===i)i++;
+      out.push(x);
     }
     p.bankNext[sid]=i;
     return out;
