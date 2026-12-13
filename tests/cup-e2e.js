@@ -16,6 +16,15 @@ if (!isLoopbackTestUrl(APP) || !isLoopbackTestUrl(SRV)) {
   console.error('CUP E2E HOLD: endast isolerad loopback. Testet skapar rum och spelare och saknar städning för en hostad databas.');
   process.exit(2);
 }
+const stagingAnon = process.env.MATTE_STAGE_ANON_KEY || '';
+if (stagingAnon) {
+  try {
+    if (JSON.parse(Buffer.from(stagingAnon.split('.')[1], 'base64url')).role !== 'anon') throw Error();
+  } catch {
+    console.error('CUP E2E HOLD: staging requires the local anon JWT, never an admin key.');
+    process.exit(2);
+  }
+}
 const { chromium, devices } = require('playwright');
 const fs = require('fs'); if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 let pass = 0, fail = 0; const bad = [];
@@ -71,6 +80,19 @@ async function drive(p, nick, state) {
   const t0 = Date.now(); const b = await chromium.launch(); const errors = []; const ctxs = [];
   const mk = async (dev, tag) => {
     const c = await b.newContext({ ...dev, serviceWorkers: 'block' }); ctxs.push(c);
+    if (stagingAnon) {
+      const app = new URL(APP), db = new URL(SRV);
+      const config = new URL('js/cup-config.js', app).pathname;
+      await c.route('**/*', route => {
+        const u = new URL(route.request().url());
+        if (u.origin !== app.origin && u.origin !== db.origin) return route.abort();
+        if (u.origin === app.origin && u.pathname === config) return route.fulfill({
+          contentType: 'application/javascript',
+          body: 'window.MO_CUP_CONFIG=' + JSON.stringify({ url: db.origin, anonKey: stagingAnon }) + ';'
+        });
+        return route.continue();
+      });
+    }
     const p = await c.newPage(); p.on('pageerror', e => errors.push(tag + ': ' + e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(tag + ' console: ' + m.text()); });
     return { p, c };
   };
