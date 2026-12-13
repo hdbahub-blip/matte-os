@@ -12,6 +12,10 @@ const arr=x=>Array.isArray(x)?x:[];
 const text=(v,n=80)=>typeof v==='string'?v.slice(0,n):'';
 const cnt=x=>Object.keys(obj(x)).length;
 const date=t=>new Date(t).toLocaleDateString('sv-SE',{day:'numeric',month:'short'});
+const dayKey=t=>{
+ const d=new Date(t), pad=n=>String(n).padStart(2,'0');
+ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+};
 const copiedMap=(raw,limit,map)=>{const result=Object.create(null);for(const [k,v] of Object.entries(obj(raw)).slice(0,limit)){const id=ident(k);if(id&&v&&typeof v==='object')result[id]=map(v)}return result;};
 function compactModule(section,value,grade){
  if(!value||typeof value!=='object')return null;
@@ -133,9 +137,9 @@ function studyLevel(attempts,now){
  const correct=attempts.filter(a=>a.mode!=='self'&&a.ok===true),solo=correct.filter(a=>!a.help);
  if(!correct.length)return attempts.length?1:0;
  if(!solo.length)return 1;
- const days=[...new Set(solo.map(x=>Math.floor(x.at/86400000)))];
- if(days.length>=3&&days.filter(d=>d!==Math.floor(now/86400000)).length>=2)return 4;
- if(days.length>=2&&days.some(d=>d!==Math.floor(now/86400000)))return 3;
+ const today=dayKey(now),days=[...new Set(solo.map(x=>dayKey(x.at)))];
+ if(days.length>=3&&days.filter(d=>d!==today).length>=2)return 4;
+ if(days.length>=2&&days.some(d=>d!==today))return 3;
  return 2;
 }
 function summary(report,meta,now=Date.now()){
@@ -173,7 +177,12 @@ function summary(report,meta,now=Date.now()){
  for(const a of results)if(a.finishedAt)activityDates.push(a.finishedAt);
  for(const a of arr(m?.tables?.sessions)){const ms=Date.parse(a.finishedAt);if(Number.isFinite(ms))activityDates.push(ms);}
  const today=new Date(now);today.setHours(0,0,0,0);
- const activity14=Array.from({length:14},(_,i)=>{const t=today.getTime()-(13-i)*86400000,end=t+86400000;return{day:date(t),date:new Date(t).toISOString().slice(0,10),count:activityDates.filter(x=>x>=t&&x<end).length};});
+ const activity14=Array.from({length:14},(_,i)=>{
+  const start=new Date(today);start.setDate(start.getDate()+i-13);
+  const end=new Date(start);end.setDate(end.getDate()+1);
+  const first=+start,last=+end;
+  return {day:date(first),date:dayKey(first),count:activityDates.filter(x=>x>=first&&x<last).length};
+ });
  return {grade,name:text(m?.name||'',30),math,language,reading,vocabulary,memory,exams,activity14,sectionsPresent:Object.fromEntries(Object.keys(STORAGE).map(k=>[k,!!sec[k]])),source:report.local?'local':'imported',capturedAt:report.createdAt||'',lastActivity:Math.max(0,...activityDates)};
 }
 function metaFrom(root){return{skills:{grade8:root.MO_CONTENT8||[],grade9:root.MO_CONTENT9||[]},chapters:{grade8:root.MO_CORE?.profiles?.grade8?.chapters||[],grade9:root.MO_CORE?.profiles?.grade9?.chapters||[]},books:root.MO_BANK3||[],words:root.MO_ORDLEK?._test?.WORDS||[],miniLessons:root.MOL_CONTENT?.lessons||[],kneps:root.MOKnep?.KNEP||[]};}

@@ -29,17 +29,31 @@ const extra=[
 function essayPage(){
  return '<article>'+tag('Modelltext · för')+'<h2>'+essay[0][1]+'</h2>'+
  '<p class="sk-note">Läs allt i ett svep eller öppna hjälpen under ett stycke. Skriv sedan med din egen röst.</p>'+
- more('Står det ”alla ska ha uniform”?','<strong>Försvara då själva kravet.</strong> Här är ett helt alternativ för en debatt om ändrade regler. Läs det gärna högt som tal.'+strictEssay.map(p=>'<p>'+p+'</p>').join('')+source(0)+source(5)+link('krav','Öva på tvång och frihet'))+
+ more('Står det ”alla ska ha uniform”?','<strong>Försvara då själva kravet.</strong> Här är ett helt alternativ för en debatt om ändrade regler. Läs det gärna högt som tal.'+strictEssay.map(p=>'<p>'+p+'</p>').join('')+source(0)+source(5)+link('tal-krav','Öva talet om en gemensam regel →','sk-main')+link('krav','Öva på tvång och frihet'))+
  essay.map(([label,title,p,tip,id],i)=>'<section>'+tag(label)+'<p>'+p+'</p>'+more('Så gör du · steg '+(i+1),'<p>'+tip+'</p>')+(id!=null?source(id):'')+'</section>').join('')+
  '<a class="sk-link sk-main" href="'+write+'">Skriv själv i verkstaden →</a></article>'+
  more('Ordval, punkt och komma','<p><b>Räkna upp.</b> ”Vi kan tvätta, laga och låna ut plaggen.” Sätt komma mellan de första leden. Behåll sista ”och”.</p><p><b>Två tankar.</b> ”Uniformen kostar, skolan betalar” blir tydligare som ”Uniformen kostar. Skolan betalar.”</p><p><b>Förklara varför.</b> ”Jag vill ha lån eftersom alla inte kan köpa nytt.”</p><p><b>Visa följden.</b> ”Skolan står för plaggen. Därmed behöver ingen köpa en uniform.”</p><p><b>Visa en invändning.</b> ”Jag förstår din oro, men vi kan prova i liten skala.”</p><p><b>Skriv ihop.</b> skola + uniform blir skoluniform. Klädpress och märkeskläder skrivs också som ett ord.</p>')+link('tal','Öva talet →');
 }
-let cue=0,deck=[],game=null,interval=0;
-function talk(){
- return '<article>'+tag('Talmanus · cirka 90 sekunder')+'<h2>Får jag ha samma tröja?</h2><p class="sk-note">Läs en gång. Berätta sedan fritt med ett stödord i taget.</p>'+
- '<div class="sk-cue">'+tag('Stödkort '+(cue+1)+' av '+speech.length)+'<h3>'+speech[cue][0]+'</h3>'+more('Visa repliken','<p>'+speech[cue][1]+'</p>')+
- '<div class="sk-row">'+(cue?button('prev','← Förra'):'')+button('next',cue===speech.length-1?'Börja om':'Nästa →','sk-main')+'</div></div>'+
- speech.map(([t,p])=>'<section>'+tag(t)+'<p>'+p+'</p></section>').join('')+source(0)+source(2)+'</article>'+link('duell','Testa talet mot en kompis →','sk-main');
+const strictSpeech=[
+ ['Tesen · en regel','Vem vågar vara först med en annan tröja när alla andra följer samma trend? Jag tycker att skoluniform ska vara huvudregel under skoldagen. Jag argumenterar för en regeländring, inte för att vår rektor kan införa kravet redan i morgon.'],
+ ['Grupptryck · samma start','Mot klädpress hjälper det ibland inte att ge varje elev ett val. Den som vill slippa märkesjakten måste ändå våga välja annorlunda. En gemensam regel kan göra det mindre ensamt.'],
+ ['Kostnad · samma chans','Skolan ska betala och se till att det finns rena reservplagg. Enligt SCB levde ungefär sex av hundra barn i Sverige 2024 i familjer med låg inkomststandard. Det motiverar gratis plagg, inte i sig ett krav.'],
+ ['Invändning · stil och frihet','Du kanske säger att kläder är ett sätt att visa vem du är. Jag håller med. Det är en verklig nackdel, och det räcker inte att säga att alla ser lika ut.'],
+ ['Svar · olika modeller','Därför ska det finnas olika modeller, utrymme för egna detaljer och anpassningar när de behövs. Ingen ska missa undervisning för att ett plagg inte passar eller har glömts.'],
+ ['Följdfråga · varför inte lån?','Om gratis lån räcker för att minska pressen vill jag inte begränsa allas val. Mitt skäl för en regel är att få fler att våga ändra en gemensam vana.'],
+ ['Slutet · ompröva','Fråga elever på båda sidor före och efter. Om pressen inte minskar, eller om någon stängs ute, ska regeln omprövas. En gemensam tröja är bara värd något om skoldagen faktiskt blir bättre.']
+];
+const speaking={tal:speech,'tal-krav':strictSpeech}, cues={tal:0,'tal-krav':0};
+let deck=[],game=null,interval=0;
+function talk(strict){
+ const mode=strict?'tal-krav':'tal', cards=speaking[mode], cue=cues[mode];
+ return '<article>'+tag(strict?'Talmanus · gemensam regel':'Talmanus · cirka 90 sekunder')+'<h2>'+(strict?'Ska vi ha en gemensam regel?':'Får jag ha samma tröja?')+'</h2>'+
+ '<p class="sk-note">'+(strict?'Använd det här manuset när uppgiften säger att alla ska ha uniform. Försvara själva kravet, inte bara gratis lån.':'Använd det här manuset när du får föreslå ett frivilligt försök. Läs en gång och tala sedan med stödorden.')+'</p>'+
+ '<nav class="sk-row" aria-label="Välj tes för talet"><a class="sk-link'+(strict?'':' sk-main')+'" href="'+base+'tal"'+(strict?'':' aria-current="page"')+'>Valfritt lån</a><a class="sk-link'+(strict?' sk-main':'')+'" href="'+base+'tal-krav"'+(strict?' aria-current="page"':'')+'>Gemensam regel</a></nav>'+
+ '<div class="sk-cue">'+tag('Stödkort '+(cue+1)+' av '+cards.length)+'<h3>'+cards[cue][0]+'</h3>'+more('Visa repliken','<p>'+cards[cue][1]+'</p>')+
+ '<div class="sk-row">'+(cue?button('prev','← Förra'):'')+button('next',cue===cards.length-1?'Börja om':'Nästa →','sk-main')+'</div></div>'+
+ cards.map(([t,p])=>'<section>'+tag(t)+'<p>'+p+'</p></section>').join('')+source(0)+source(strict?5:2)+'</article>'+
+ (strict?link('krav','Öva invändningar mot kravet →','sk-main'):link('duell','Testa talet mot en kompis →','sk-main'));
 }
 const exchange=([t,a,b,c,d,e,k])=>'<p><b>För</b> · '+a+'</p><p><b>Emot</b> · '+b+'</p><p><b>Ditt svar</b> · '+c+'</p><p><b>De trycker på</b> · '+d+'</p><p><b>Din slutreplik</b> · '+e+'</p>'+source(k);
 function answers(strict){
@@ -97,18 +111,20 @@ function clock(b){
 }
 function render(id){
  stop();
- const section=Object.hasOwn(sections,id)?id:id==='krav'?'krav':'text';
- const content=section==='text'?essayPage():section==='tal'?talk():section==='duell'?duel():section==='kallor'?
+ const section=Object.hasOwn(sections,id)||id==='krav'||id==='tal-krav'?id:'text';
+ const content=section==='text'?essayPage():(section==='tal'||section==='tal-krav')?talk(section==='tal-krav'):section==='duell'?duel():section==='kallor'?
  '<article>'+tag('Källkoll')+'<h2>Vad kan jag faktiskt säga?</h2><p>”Enligt SCB … Det får mig att tänka … Men siffran visar inte …”</p><p class="sk-note">Öppna ett kort för att se vad källan visar och vad som är osäkert. Originalen kräver nät.</p></article>'+sources.map((s,i)=>source(i)).join(''):answers(section==='krav');
- return '<div class="sk" lang="sv"><div class="sk-head"><a href="#/studio/sv">‹ Svenska</a><h1>Skoluniform</h1></div><div class="sk-nav" role="navigation" aria-label="Skoluniform">'+Object.entries(sections).map(([v,t])=>'<a href="'+base+v+'" '+(v===(section==='krav'?'svar':section)?'aria-current="page"':'')+'>'+t+'</a>').join('')+'</div>'+content+'</div>';
+ return '<div class="sk" lang="sv"><div class="sk-head"><a href="#/studio/sv">‹ Svenska</a><h1>Skoluniform</h1></div><div class="sk-nav" role="navigation" aria-label="Skoluniform">'+Object.entries(sections).map(([v,t])=>'<a href="'+base+v+'" '+(v===(section==='krav'?'svar':section==='tal-krav'?'tal':section)?'aria-current="page"':'')+'>'+t+'</a>').join('')+'</div>'+content+'</div>';
 }
 root.document?.addEventListener('click',ev=>{
  const b=ev.target.closest('.sk [data-sk]');if(!b)return;
  const a=b.dataset.sk;
  if(a==='timer'){clock(b);return;}
  stop();
- if(a==='prev')cue=Math.max(0,cue-1);
- if(a==='next')cue=(cue+1)%speech.length;
+ if(a==='prev'||a==='next'){
+  const mode=location.hash.endsWith('/tal-krav')?'tal-krav':'tal';
+  cues[mode]=a==='prev'?Math.max(0,cues[mode]-1):(cues[mode]+1)%speaking[mode].length;
+ }
  if(a==='pair'||a==='solo'||a==='swap')start(null,a==='solo',a==='swap'&&!game.swap);
  if(a.startsWith('try-')){start((location.hash.endsWith('/krav')?extra:cases)[Number(a.slice(4))],true);location.hash=base+'duell';return;}
  if(a==='exit')game=null;
@@ -122,7 +138,7 @@ root.document?.addEventListener('click',ev=>{
  const title=document.querySelector(a==='prev'||a==='next'?'.sk-cue h3':'.sk h2');
  if(title){title.tabIndex=-1;title.focus({preventScroll:true});title.scrollIntoView({block:'nearest'});}
 });
-root.addEventListener('hashchange',()=>{stop();if(!location.hash.startsWith(base)){game=null;cue=0;}});
+root.addEventListener('hashchange',()=>{stop();if(!location.hash.startsWith(base)){game=null;cues.tal=cues['tal-krav']=0;}});
 root.addEventListener('pagehide',stop);
 root.MO_UNIFORM={render};
 })(window);

@@ -108,7 +108,7 @@ async function run(engine,base){
     await page.evaluate(async()=>{await navigator.serviceWorker.ready;});
     await page.waitForFunction(()=>navigator.serviceWorker.controller);
     const cached=await page.evaluate(async()=>{
-     const c=await caches.open('matte-os-larande-5.15.0-20261213-replik');
+     const c=await caches.open('matte-os-larande-5.15.1-20261213-accept');
      return Promise.all(['./index.html','./writing-workbench.css?v=1.0.0','./writing-sv.js?v=1.0.0','./writing-skoluniform.js?v=1.0.0','./writing-en.js?v=1.0.0','./writing-workbench.js?v=1.1.0','./writing-applications.js?v=1.0.0'].map(async u=>!!await c.match(new URL(u,location.href))));
     });
     assert(cached.every(Boolean),'Writing assets are precached');

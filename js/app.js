@@ -451,7 +451,7 @@ function boostCard() {
       ${label ? `<p class="eyebrow mut">${esc(label)}</p>` : ''}
       ${hideQ ? '' : `<p class="q">${R(x.q)}</p>`}
       ${showVis ? visHTML(x.vis) : ''}
-      <form data-form="answer" novalidate>${input}${workUI}${checkBtn}</form>
+      ${ex.reopened ? '<p class="mut small">Ditt svar är redan registrerat.</p>' : `<form data-form="answer" novalidate>${input}${workUI}${checkBtn}</form>`}
       <div class="fb" aria-live="polite">${fb}${workFeedback}</div>
       <div class="hints">${hintBlocks.join('')}</div>
       ${help}
@@ -562,9 +562,113 @@ function boostCard() {
     return 'Skriv ner det du vet. Vilket enda steg kan du göra nu?';
   }
   const STEP_NAMES = ['Förstå', 'Extra exempel', 'Prova med stöd', 'Gör själv', 'Klart'];
+  // Save only a lightweight, device-local lesson position. The attempt log
+  // remains the source of truth; answers and written workings are not copied.
+  const lessonPrefix = 'matteos.lesson-resume.v1.';
+  function lessonScope() {
+    const study = window.MO_STUDY, grade = pid();
+    if (!['grade8', 'grade9'].includes(grade) || study?.needsAccountCheck?.() || study?.canWriteLocal?.() === false
+      || ['workspace-blocked','workspace-changed','grade-mismatch'].includes(study?.info?.()?.status)) return null;
+    const profile = study?.profile?.() || study?.offlineProfile?.();
+    if (profile?.role === 'learner') {
+      return profile.grade === grade && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(profile.user_id || '')
+        ? 'learner.' + profile.user_id.toLowerCase() + '.' + grade : null;
+    }
+    return profile ? null : 'local.' + grade;
+  }
+  const lessonKey = (scope, sid) => lessonPrefix + scope + '.' + sid;
+  const limitedCount = (n, max) => Number.isInteger(n) && n >= 0 ? Math.min(n, max) : 0;
+  function storedQuestion(sid, key) {
+    if (typeof key !== 'string' || (key !== 'g' && !/^b(0|[1-9]\d{0,3})$/.test(key))) return null;
+    const q = E.item(sid,key), sig = q && window.MO_QUESTION_VARIANTS?.fingerprint(q);
+    // Restore only previously reserved content that still resolves identically.
+    return sig && E.prof(pid()).practiceSeen.includes(sig) ? q : null;
+  }
+  function lessonAttempt(sid, key, mode) {
+    const attempts = E.prof(pid()).attempts;
+    for (let i = attempts.length - 1; i >= 0; i--) {
+      const a = attempts[i];
+      if (a.s === sid && a.x === key && a.m === mode) return a;
+    }
+  }
   function lessonFor(sid, step) {
-    if (!UI.lesson || UI.lesson.sid !== sid) UI.lesson = { sid, reveal: 0, given: false, find: false, rule: null, ruleOk: false, soloIdx: 0, guided: null, solo: null, soloRes: [] };
+    const scope = lessonScope();
+    if (!UI.lesson || UI.lesson.sid !== sid || UI.lesson.scope !== scope || (UI.lesson.complete && step === 0)) {
+      UI.ex = null;
+      const L = UI.lesson = { sid, scope, reveal: 0, given: false, find: false, rule: null, ruleOk: false,
+        soloIdx: 0, guided: null, solo: null, guidedState: null, soloState: null };
+      if (scope) {
+        try {
+          const raw = JSON.parse(localStorage.getItem(lessonKey(scope, sid)) || 'null');
+          if (raw?.v === 1) {
+            L.guided = storedQuestion(sid, raw.guided);
+            if (L.guided) {
+              L.guidedState = raw.guidedState?.key === L.guided.key ? raw.guidedState : null;
+              if (Number.isInteger(raw.rule) && raw.rule >= 0 && raw.rule < (L.guided.ro?.length || 0)) {
+                L.rule = raw.rule; L.ruleOk = L.rule === L.guided.rc;
+              }
+            }
+            if (Array.isArray(raw.solo) && raw.solo.length > 0 && raw.solo.length <= 3 && new Set(raw.solo).size === raw.solo.length
+              && raw.solo.every(key => typeof key === 'string' && key.startsWith('b'))) {
+              const tasks = raw.solo.map(key => storedQuestion(sid, key));
+              if (tasks.every(Boolean)) {
+                L.solo = tasks;
+                const target = limitedCount(raw.idx, tasks.length - 1);
+                // Only previously recorded questions may be skipped on resume.
+                while (L.soloIdx < target) {
+                  const a = lessonAttempt(sid, tasks[L.soloIdx].key, 'solo');
+                  if (!a) break;
+                  L.soloIdx++;
+                }
+                L.soloState = raw.soloState?.key === tasks[L.soloIdx].key ? raw.soloState : null;
+              }
+            }
+          }
+        } catch (_) { /* Missing or unusable local storage must not block a lesson. */ }
+      }
+    }
     const L = UI.lesson; L.step = step; return L;
+  }
+  function lessonExercise(L, key, mode) {
+    if (UI.ex?.sid === L.sid && UI.ex.key === key && UI.ex.mode === mode) return UI.ex;
+    const ex = UI.ex = newEx(L.sid, key, mode);
+    const saved = L[mode + 'State'];
+    if (saved?.key === key) {
+      ex.hints = limitedCount(saved.hints, 3); ex.wrong = limitedCount(saved.wrong, Number.MAX_SAFE_INTEGER);
+      if (ex.wrong) ex.first = false;
+    }
+    const a = lessonAttempt(L.sid, key, mode);
+    if (a) {
+      // The completed question already has an attempt. Do not send it again,
+      // including when the page reopens between answering and pressing Next.
+      Object.assign(ex, { done: true, recorded: true, reopened: true, ok: a.ok === true, first: a.first === true,
+        hints: limitedCount(a.h, 3), wrong: limitedCount(a.w, Number.MAX_SAFE_INTEGER), sol: a.sol === true, status: a.ok === true ? 'correct' : 'shown' });
+    }
+    return ex;
+  }
+  function persistLesson(L) {
+    if (!L.scope || L.scope !== lessonScope() || L.complete || (!L.guided && !L.solo)) return;
+    const ex = UI.ex;
+    if (ex?.sid === L.sid && ['guided','solo'].includes(ex.mode)) {
+      L[ex.mode + 'State'] = { key: ex.key, hints: limitedCount(ex.hints, 3), wrong: limitedCount(ex.wrong, Number.MAX_SAFE_INTEGER) };
+    }
+    const raw = JSON.stringify({ v: 1, guided: L.guided?.key || null, guidedState: L.guidedState, rule: L.rule,
+      solo: L.solo?.map(q => q.key) || null, idx: L.soloIdx, soloState: L.soloState });
+    try {
+      const key = lessonKey(L.scope, L.sid);
+      if (localStorage.getItem(key) !== raw) localStorage.setItem(key, raw);
+    } catch (_) { /* Existing attempt storage is unaffected. */ }
+  }
+  function clearLesson(scope, sid) {
+    if (!scope) return;
+    try {
+      if (sid) localStorage.removeItem(lessonKey(scope, sid));
+      else for (const s of E.skillsOf(pid())) localStorage.removeItem(lessonKey(scope,s.id));
+    } catch (_) {}
+  }
+  function focusMainHeading() {
+    const heading = app.querySelector('#main h1');
+    if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
   }
   function viewLesson(sid, step) {
     const s = E.SKILLS[sid];
@@ -581,7 +685,9 @@ function boostCard() {
     const L = lessonFor(sid, step);
     if (step < 4) {
       const was=E.lessonState(pid(),sid);
-      if (step!==was.step||!was.introSeen) E.setLesson(pid(), sid, { step, introSeen:true, done:was.done });
+      // Reading an example again must not erase the existing resume point.
+      const resumeStep = Math.max(step, L.solo ? 3 : L.guided ? 2 : 0);
+      if (resumeStep!==was.step||!was.introSeen) E.setLesson(pid(), sid, { step:resumeStep, introSeen:true, done:was.done });
     }
     const head = { title: s.title, sub: `${chName(s.ch)} · ${STEP_NAMES[step]}`, steps: 3, cur: step === 0 || step === 1 ? 0 : step === 2 ? 1 : step === 3 ? 2 : 3, exit: UI.lessonFrom || '#/', formula: sid };
     let c = '';
@@ -610,8 +716,8 @@ function boostCard() {
     } else if (step === 2) {
       if(!L.guided)L.guided=E.guidedFresh(pid(),sid);
       const g = L.guided;
-      if(!g)return focusShell('<p class="paper-lead">Du har gjort alla nya uppgifter här. Fortsätt med ett annat moment.</p><button class="btn block" data-a="nav" data-h="#/k/'+s.ch+'">Välj annat moment</button>',head);
-      if (!UI.ex || UI.ex.sid !== sid || UI.ex.key !== g.key || UI.ex.mode!=='guided') UI.ex = newEx(sid, g.key, 'guided');
+      if(!g)return focusShell('<h1>'+esc(s.title)+'</h1><p class="paper-lead">Du har gjort alla nya uppgifter här. Fortsätt med ett annat moment.</p><button class="btn block" data-a="nav" data-h="#/k/'+s.ch+'">Välj annat moment</button>',head);
+      lessonExercise(L,g.key,'guided');
       // Visa givet och sökt direkt: två klick färre per uppgift.
       let stage = `<div class="paper-known"><div><span>Vi vet</span><strong>${(g.given||['Läs frågan och titta på alternativen.']).map(esc).join(' · ')}</strong></div><div><span>Vi söker</span><strong>${esc(g.find||'rätt alternativ')}</strong></div></div>`;
       const ready = true;
@@ -623,20 +729,33 @@ function boostCard() {
         ${L.rule != null ? (L.ruleOk ? `<div class="box good reveal" style="margin-top:10px"><div class="k">Precis</div>${R(g.why)}</div>` : `<div class="box bad reveal" style="margin-top:10px"><div class="k">Inte den</div>Titta igen på vad du söker: <b>${esc(g.find||'rätt alternativ')}</b>. Vilken uträkning ger just det? Prova ett annat alternativ.</div>`) : ''}</div></details>`;
       }
       const showCalc = ready; // Metodval är stöd, aldrig en spärr för att få räkna.
-      c = `<p class="eyebrow">Steg 2 av 3 · Prova med stöd</p><p class="q">${R(g.q)}</p>${visHTML(g.vis)}${stage}
+      c = `<h1 class="eyebrow" aria-label="${esc(s.title)} · Steg 2 av 3 · Prova med stöd">Steg 2 av 3 · Prova med stöd</h1><p class="q">${R(g.q)}</p>${visHTML(g.vis)}${stage}
         ${showCalc ? `<div class="card reveal" style="margin-top:12px"><h3>Din tur. Räkna ett steg i taget.</h3>${exerciseHTML(UI.ex, { hideQ: true, hideVis: true })}</div>` : ''}
         ${UI.ex.done ? `<div class="actions"><button class="btn block" data-a="nav" data-h="#/l/${sid}/3">Gör själv</button></div>` : ''}`;
     } else if (step === 3) {
       if(!L.solo)L.solo=E.soloFresh(pid(),sid);
-      if(!L.solo.length)return focusShell('<p class="paper-lead">Du har gjort alla nya uppgifter här. Fortsätt med ett annat moment.</p><button class="btn block" data-a="nav" data-h="#/k/'+s.ch+'">Välj annat moment</button>',head);
+      if(!L.solo.length)return focusShell('<h1>'+esc(s.title)+'</h1><p class="paper-lead">Du har gjort alla nya uppgifter här. Fortsätt med ett annat moment.</p><button class="btn block" data-a="nav" data-h="#/k/'+s.ch+'">Välj annat moment</button>',head);
       const i = Math.min(L.soloIdx, L.solo.length - 1), x = L.solo[i];
-      if (!UI.ex || UI.ex.sid !== sid || UI.ex.key !== x.key || UI.ex.mode !== 'solo') UI.ex = newEx(sid, x.key, 'solo');
+      lessonExercise(L,x.key,'solo');
       const dots = `<div class="dots" aria-label="Uppgift ${i + 1} av ${L.solo.length}">${L.solo.map((_, j) => `<i class="${j < i ? 'on' : j === i ? 'cur' : ''}"></i>`).join('')}</div>`;
       const next = UI.ex.done ? `<div class="actions"><button class="btn block" data-a="solonext">${i + 1 < L.solo.length ? 'Nästa uppgift' : 'Klar'}</button></div>` : '';
-      c = `<p class="eyebrow">Steg 3 av 3 · Gör själv · ${i + 1} av ${L.solo.length}</p>${dots}${exerciseHTML(UI.ex)}${next}`;
+      c = `<h1 class="eyebrow" aria-label="${esc(s.title)} · Steg 3 av 3 · Gör själv · Uppgift ${i + 1} av ${L.solo.length}">Steg 3 av 3 · Gör själv · ${i + 1} av ${L.solo.length}</h1>${dots}${exerciseHTML(UI.ex)}${next}`;
     } else {
-      const res = L.soloRes, firstOk = res.filter(r => r.first && !r.h).length;
-      E.setLesson(pid(), sid, { step: 0, done: true });
+      const attempts = L.solo?.map(q => lessonAttempt(sid,q.key,'solo')) || [];
+      const hasSolo = !!L.solo?.length;
+      if (hasSolo ? !attempts.every(Boolean) : !E.lessonState(pid(),sid).done) {
+        // Only a completed pass may open its result. A deep link must not
+        // change progress or drop an existing, unfinished checkpoint.
+        const resume = hasSolo ? 3 : L.guided ? 2 : 0;
+        history.replaceState(null,'','#/l/'+sid+'/'+resume);
+        return viewLesson(sid,resume);
+      }
+      const res = attempts.filter(Boolean), firstOk = res.filter(r => r.first && !r.h).length;
+      if (hasSolo && !L.complete) {
+        E.setLesson(pid(), sid, { step: 0, done: true });
+        L.complete = true;
+        clearLesson(L.scope, sid);
+      }
       const k = E.level(pid(), sid), rec = E.recommend(pid());
       const nextBtn = rec.kind !== 'mixed' && rec.skill.id !== sid ? `<button class="btn block" data-a="nav" data-h="#/l/${rec.skill.id}/0">Nästa: ${esc(rec.skill.title)}</button>` : `<button class="btn block" data-a="startTrain" data-ch="${s.ch}">Blandträna ${esc(chName(s.ch).toLowerCase())}</button>`;
       c = `<div class="center"><div class="done-mark">${I.check}</div><p class="eyebrow">Moment klart</p><h1>${esc(s.title)}</h1>
@@ -658,6 +777,7 @@ function boostCard() {
        +'<a class="btn ghost block" href="tillsammans/?dropin=1&topic=math&ref=math:'+encodeURIComponent(sid)
        +'">Öva som Joker · samma moment</a></section>';
     }
+    if (step < 4) persistLesson(L);
     return focusShell(c, head);
   }
 
@@ -777,8 +897,8 @@ function boostCard() {
     if (!pid()) { window.MO_STUDY?.endActivity?.(); app.innerHTML = viewOnboarding(); return; }
     const h = location.hash.replace(/^#\/?/, '');
     if (h !== lastRoute) window.MO_STUDY?.endActivity?.();
-    // Opening the same lesson anew must draw new solo questions. Keep current
-    // questions only while the learner is moving between steps in that lesson.
+    // Re-enter through the current account/grade's checkpoint, not a stale
+    // in-memory lesson. Completing a lesson clears only that checkpoint.
     if (/^l\//.test(h) && (!lastRoute || !/^l\//.test(lastRoute))) { UI.lesson = null; UI.ex = null; }
     if (/^l\//.test(h) && lastRoute && !/^l\//.test(lastRoute)) UI.lessonFrom = '#/' + lastRoute;
     const parts = h.split('/').filter(Boolean);
@@ -826,7 +946,7 @@ function boostCard() {
       }
     }
     markReveals(h !== lastRoute);
-    if (h !== lastRoute) { window.scrollTo(0, 0); lastRoute = h; if (!['cup','tabell','run','prov'].includes(parts[0])) { const hd = app.querySelector('#main h1'); if (hd) { hd.tabIndex = -1; hd.focus({ preventScroll: true }); } } }
+    if (h !== lastRoute) { window.scrollTo(0, 0); lastRoute = h; if (!['cup','tabell','run','prov'].includes(parts[0])) focusMainHeading(); }
   }
   function markReveals(newRoute) {
     if (newRoute || !UI.seen) UI.seen = new Set();
@@ -895,7 +1015,13 @@ function boostCard() {
     hint: () => { if (UI.ex) { UI.ex.hints++; rerenderKeepScroll(); } },
     showsol: () => { const ex = UI.ex; if (!ex) return; ex.sol = true; ex.hints = Math.max(ex.hints, 1); if (!ex.done) { ex.done = true; ex.status = 'shown'; if (ex.first === null) ex.first = false; finishEx(ex); } rerenderKeepScroll(); },
     key: b => { const t = document.getElementById(b.dataset.t); if (!t) return; let k = b.dataset.k; if (k === 'x²') k = 'x²'; const s = t.selectionStart ?? t.value.length, e = t.selectionEnd ?? t.value.length; t.value = t.value.slice(0, s) + k + t.value.slice(e); t.focus(); const p = s + k.length; try { t.setSelectionRange(p, p); } catch (er) { } if (UI.ex) { if (b.dataset.t === 'anse') UI.ex.valE = t.value; else UI.ex.val = t.value; } },
-    solonext: () => { const L = UI.lesson, ex = UI.ex; L.soloRes.push({ first: ex.first, h: ex.hints, ok: ex.ok }); if (L.soloIdx + 1 < L.solo.length) { L.soloIdx++; UI.ex = null; render(); window.scrollTo(0, 0); } else { UI.ex = null; go(`#/l/${L.sid}/4`); } },
+    solonext: () => {
+      const L = UI.lesson, ex = UI.ex;
+      if (!L?.solo || !ex?.done || ex.mode !== 'solo' || L.scope !== lessonScope() || ex.key !== L.solo[L.soloIdx]?.key) return;
+      UI.ex = null;
+      if (L.soloIdx + 1 < L.solo.length) { L.soloIdx++; render(); window.scrollTo(0, 0); focusMainHeading(); }
+      else go(`#/l/${L.sid}/4`);
+    },
     runnext: () => { const run = UI.run, ex = UI.ex; run.res.push({ s: ex.sid, key: ex.key, ok: ex.ok, first: ex.first, h: ex.hints, mc: ex.mc }); run.idx++; UI.ex = null; render(); window.scrollTo(0, 0); },
     skip: () => { const ex = UI.ex; if (!ex) return; ex.done = true; ex.ok = false; if (ex.first === null) ex.first = false; finishEx(ex); actions.runnext(); },
     retrywrong: () => startRun('train', { skills: [...new Set(UI.runWrong.map(x=>x.s))], n: Math.min(6, Math.max(2,UI.runWrong.length)), chapter: UI.run.chapter }),
@@ -910,7 +1036,7 @@ function boostCard() {
       else download(blob, name);
     },
     import: () => document.getElementById('importfile').click(),
-    reset: () => { if (!UI.confirmReset) { UI.confirmReset = true; render(); setTimeout(() => { UI.confirmReset = false; }, 6000); return; } UI.confirmReset = false; E.resetProfile(pid()); UI.lesson = null; toast('Framstegen är nollställda.'); go('#/'); }
+    reset: () => { if (!UI.confirmReset) { UI.confirmReset = true; render(); setTimeout(() => { UI.confirmReset = false; }, 6000); return; } UI.confirmReset = false; clearLesson(lessonScope()); E.resetProfile(pid()); UI.lesson = null; toast('Framstegen är nollställda.'); go('#/'); }
   };
   function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); toast('Säkerhetskopian är sparad.'); }
 

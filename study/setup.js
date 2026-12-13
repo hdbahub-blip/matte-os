@@ -118,6 +118,9 @@ function render(){
  const nextId=S.profile()?.user_id||null;
  if(nextId!==viewId){diaryVersions=null;viewId=nextId;}
  const inf=S.info();if(!ready){shell('<div class="card"><h2>Kontrollerar kontot …</h2></div>');return;}
+ if(!inf.network){
+  shell('<section class="hero setup-hero"><span class="eyebrow">MINA STUDIER</span><h1>Du kan fortsätta öva.</h1><p>Kontot öppnas när du har internet igen. Övningar som redan finns på enheten går att använda ändå.</p><a class="btn" href="../">Till övningarna</a></section>');return;
+ }
  if(!inf.online){shell(authView());return;}
  if(!S.profile()){shell(createProfile());return;}
  const privacyOpen=document.getElementById('study-privacy')?.open;

@@ -280,7 +280,12 @@ document.addEventListener('click',e=>{
  const a=b.dataset.action;
  switch(a){
  case'theme':ui.theme=ui.theme==='dark'?'light':'dark';try{localStorage.setItem(PREF,ui.theme)}catch{}render();break;
- case'view':ui.view=b.dataset.view;ui.notice='';render();scrollTo({top:0,behavior:'auto'});break;
+ case'view':{
+  ui.view=b.dataset.view;ui.notice='';render();
+  const heading=root.querySelector('h1');
+  if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
+  scrollTo({top:0,behavior:'auto'});break;
+ }
  case'source':ui.sources[b.dataset.grade]=b.dataset.source;render();break;
  case'pickfile':document.getElementById('importInput')?.click();break;
  case'cancel-import':ui.pending=null;ui.preview={};render();break;

@@ -2,8 +2,21 @@
    Kör: node tests/cup-e2e.js http://127.0.0.1:8765/ http://127.0.0.1:8787 [skärmbildsmapp]
    OBS: webbläsaremulering är inte bevis för fysisk Safari/Chrome på riktiga telefoner. */
 'use strict';
-const { chromium, devices } = require('playwright');
 const APP = process.argv[2] || 'http://127.0.0.1:8765/', SRV = process.argv[3] || 'http://127.0.0.1:8787', SHOTS = process.argv[4] || null;
+// This suite creates hosts, rooms and players and has no hosted cleanup.
+// A renamed GitHub job or a URL label must never turn it into a live write.
+function isLoopbackTestUrl(value) {
+  try {
+    const u = new URL(value);
+    return ['http:', 'https:'].includes(u.protocol) && ['127.0.0.1', '[::1]', 'localhost'].includes(u.hostname)
+      && !u.username && !u.password && !u.search && !u.hash;
+  } catch { return false; }
+}
+if (!isLoopbackTestUrl(APP) || !isLoopbackTestUrl(SRV)) {
+  console.error('CUP E2E HOLD: endast isolerad loopback. Testet skapar rum och spelare och saknar städning för en hostad databas.');
+  process.exit(2);
+}
+const { chromium, devices } = require('playwright');
 const fs = require('fs'); if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 let pass = 0, fail = 0; const bad = [];
 const ok = (c, m) => { if (c) pass++; else { fail++; bad.push('✗ ' + m); } };
