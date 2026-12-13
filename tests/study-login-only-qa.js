@@ -15,8 +15,10 @@ ok(page.includes('Har du inget konto? Be den som ansvarar för Matte OS'),'accou
 ok(!page.includes('Så kommer du igång')&&!page.includes('Information för den som administrerar kontona'),'long public admin onboarding removed');
 ok(!page.includes('id="create-profile"')&&!page.includes('S.enroll(')&&page.includes('Din profil väntar på aktivering'),'roles require administrator activation');
 ok(page.includes('data-action="invite"')&&page.includes('S.issueInvite(')&&page.includes('S.redeem('),'mentor consent-based linking preserved');
-ok(html.includes('setup.js?v=1.4.0-diary-account')&&sw.includes('./study/setup.js?v=1.4.0-diary-account'),'PWA pre-cache uses updated account UI');
-ok(sw.includes('6.18.0-20261213-replik'),'old app cache invalidated');
+ok(html.includes('setup.js?v=1.4.1-offline-entry')&&sw.includes('./study/setup.js?v=1.4.1-offline-entry'),'PWA pre-cache uses updated account UI');
+ok(sw.includes('6.18.1-20261213-accept'),'old app cache invalidated');
+ok(sw.includes("studyNav ? './study/index.html'")&&sw.includes('./foralder/style.css?v=1.0.1-compact-login'),'offline account shell maps to the correct page and stylesheet');
+ok(page.indexOf('if(inf.network===false)')<page.indexOf('if(!inf.online)')&&page.includes('Till övningarna'),'offline account shell offers practice rather than a misleading sign-in');
 ok(!/service_role|sb_secret_/.test(page),'no admin API secrets in public page');
 ok(page.includes("window.location.assign('../foralder/')")&&page.includes("signedIn?.role==='mentor'"),'authenticated mentor lands directly in the linked overview');
 ok(page.includes("code==='email_not_confirmed'")&&page.includes('E-postadressen är inte bekräftad i Supabase.'),'user sees actionable email confirmation error');

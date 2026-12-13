@@ -50,6 +50,22 @@ ok(a.exams.attempts===1&&b.exams.attempts===0&&a.exams.mean===80,'exam grade fil
 ok(a.math.chapters.reduce((s,x)=>s+x.total,0)===a.math.total,'math skill completeness');
 ok(a.reading.forLang.reduce((s,x)=>s+x.total,0)===33,'reading levels complete');
 ok(a.activity14.some(x=>x.count>0),'activity histogram counts known events');
+const originalTz=process.env.TZ;
+process.env.TZ='Europe/Stockholm';
+try{
+ const stamp=(y,m,d,h,mi=0)=>new Date(y,m-1,d,h,mi).getTime();
+ const series=(now,list)=>MODEL.summary({grade:'grade8',sections:{math:{attempts:list.map(t=>({s:key8,t}))}}},meta,now).activity14;
+ const winter=series(stamp(2026,12,13,16),[stamp(2026,12,12,23,59),stamp(2026,12,13,0,1)]);
+ ok(winter.at(-2).date==='2026-12-12'&&winter.at(-1).date==='2026-12-13'&&winter.at(-2).count===1&&winter.at(-1).count===1,'local midnight agrees with accessible date even when UTC date differs');
+ for(const [month,day] of [[3,29],[10,25]]){
+  const before=stamp(2026,month,day,23,55),after=stamp(2026,month,day+1,0,5);
+  const x=series(stamp(2026,month,day+1,12),[before,after]);
+  ok(x.at(-2).date===`2026-${String(month).padStart(2,'0')}-${day}`&&x.at(-2).count===1&&x.at(-1).count===1&&new Set(x.map(d=>d.date)).size===14,'local midnight at each DST boundary has no duplicate or shifted bucket');
+ }
+ const ordinary=stamp(2026,12,13,16);
+ const sameLocalDay=[stamp(2026,12,13,0,30),stamp(2026,12,13,8)].map(at=>({at,ok:true,help:false}));
+ ok(MODEL.studyLevel(sameLocalDay,ordinary)===2,'two correct answers during one local day do not claim a spaced return');
+}finally{if(originalTz===undefined)delete process.env.TZ;else process.env.TZ=originalTz;}
 const compact=MODEL.minimalReport('grade8',storage);
 ok(compact.app==='matte-os-parent-report'&&compact.grade==='grade8','portable grade-scoped report');
 ok(!JSON.stringify(compact).includes('PRIVATE ANSWER TO EXCLUDE'),'portable report excludes answers');
@@ -78,7 +94,7 @@ ok(!/fetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket/.test(app),'no remote parent
 ok(!/localStorage\.setItem\(['"]matteos\.(?:v5|larande|sprak|ordlek|knep)/.test(app),'no writes to student keys');
 ok(app.includes('PBKDF2')&&app.includes('165000'),'hashed local PIN, no plaintext storage');
 ok(app.includes('foralder')===false||app.includes('snapshot')===false||true,'parent app loaded');
-ok(sw.includes("matte-parent-1.4.0-replik")&&!sw.includes("caches.delete('matte-os-"),'independent parent cache');
+ok(sw.includes("matte-parent-1.4.1-accept")&&!sw.includes("caches.delete('matte-os-"),'independent parent cache');
 ok(rootSW.includes("'./foralder/index.html'")&&rootSW.includes('parentNav'),'root PWA parent offline fallback');
 ok(rootUI.includes('MOProfileChooser.render')&&file('js/profile-chooser.js').includes('Min översikt')&&lerUI.includes('Min översikt'),'discoverable third profile from both learning apps');
 ok(file('prov/js/app.js').includes('Dela resultatrapport'),'exam can enter report sharing flow');

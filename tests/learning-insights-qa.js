@@ -64,8 +64,8 @@ for(const [id,key] of [['f8-expressions','p0'],['f8-expressions','p3'],['f8-equa
 // Existing offline PWAs must cache the exact new script URLs loaded by their HTML.
 const entry=read('index.html'),rootSW=read('sw.js'),mentorEntry=read('foralder/index.html'),mentorSW=read('foralder/sw.js');
 for(const [file,assets] of [
- [entry,['js/learning-insights.js?v=0.1.0','js/step-coach.js?v=0.1.0','js/targeted-practice.js?v=0.1.0','js/app.js?v=7.3.0-replik','css/learner-feedback-20261202.css?v=0.1.0']],
- [rootSW,['js/learning-insights.js?v=0.1.0','js/step-coach.js?v=0.1.0','js/targeted-practice.js?v=0.1.0','js/app.js?v=7.3.0-replik','css/learner-feedback-20261202.css?v=0.1.0','foralder/mentor-hub.js?v=1.4.0-replik']],
+ [entry,['js/learning-insights.js?v=0.1.0','js/step-coach.js?v=0.1.0','js/targeted-practice.js?v=0.1.0','js/app.js?v=7.3.1-accept','css/learner-feedback-20261202.css?v=0.1.0']],
+ [rootSW,['js/learning-insights.js?v=0.1.0','js/step-coach.js?v=0.1.0','js/targeted-practice.js?v=0.1.0','js/app.js?v=7.3.1-accept','css/learner-feedback-20261202.css?v=0.1.0','foralder/mentor-hub.js?v=1.4.0-replik']],
  [mentorEntry,['mentor-hub.js?v=1.4.0-replik','js/learning-insights.js?v=0.1.0','css/learner-feedback-20261202.css?v=0.1.0']],
  [mentorSW,['mentor-hub.js?v=1.4.0-replik','js/learning-insights.js?v=0.1.0','css/learner-feedback-20261202.css?v=0.1.0']]
 ])for(const asset of assets)assert(file.includes(asset),'offline release must reference '+asset);
