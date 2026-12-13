@@ -15,6 +15,7 @@ const cloudMock="window.MO_STUDY_PARENT={\n info:()=>({ready:true,links:[\n {lea
    const p=await context.newPage(),errors=[];p.on('pageerror',e=>errors.push(String(e)));
    await p.goto(new URL('foralder/',base).href,{waitUntil:'domcontentloaded'});
    await p.locator('#mh-root').waitFor();
+   if(require('node:fs').existsSync('test-screenshots'))await p.screenshot({path:'test-screenshots/mentor-'+width+'.png'});
    ok(await p.locator('form#unlock,form#setup').count()===0,'no second PIN for verified mentor');
    ok((await p.locator('.mh-pupil').count())===2,'two linked pupils shown');
    ok(await p.locator('.mh-activity').count()===1,'14-day evidence-labelled mentor activity panel rendered');

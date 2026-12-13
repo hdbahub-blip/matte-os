@@ -82,7 +82,7 @@
 
   /* ================= HEM ================= */
   // The directory contains public study routes only. Never index a pupil's writing.
-  const finder = '<div class="mo-find" role="search"><input type="search" id="mo-find" autocomplete="off" maxlength="70" aria-label="Hitta en övning" aria-controls="mo-hits" placeholder="Sök t.ex. ekvationer, ord eller tal"><div id="mo-hits" aria-live="polite"></div></div>';
+  const finder = '<div class="mo-find" role="search"><input type="search" id="mo-find" autocomplete="off" maxlength="70" aria-label="Hitta en övning" aria-controls="mo-hits" placeholder="Sök ämne eller övning"><div id="mo-hits" aria-live="polite"></div></div>';
   function matches(q){
     const norm=s=>s.toLocaleLowerCase('sv').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
     const words=norm(q).trim().split(/\s+/);

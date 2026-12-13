@@ -64,7 +64,7 @@ h1:focus,h2:focus,main:focus,[tabindex="-1"]:focus{outline:none!important;box-sh
 nav.nav [aria-current="page"] .mo-ic,nav.bottom [aria-current="page"] .mo-ic{stroke-width:2.3}
 
 /* Shared reading rhythm and controls. Keep the existing subject palette. */
-html{scroll-padding-top:5rem;scroll-padding-bottom:6rem}
+:where(.sk,.mh-root,.mo-find) :is(button,input,summary,a,h2,h3){scroll-margin-block:5rem 6rem}
 :where(main,nav,.pc-chooser) :is(button,a,input,select,textarea,summary):focus-visible{outline:3px solid var(--wf,#3869b5);outline-offset:3px}
 :where(main) :where(p,li,label,summary){overflow-wrap:anywhere}
 :where(main) :where(textarea,input:not([type=checkbox],[type=radio]),select){font-size:max(1rem,16px)}
@@ -90,11 +90,14 @@ html .pc-onboarding :is(.pc-login input,.pc-primary-login){border-radius:14px!im
 #main .mo-feature a+a{color:#152849;background:#ffe69d;padding:0 13px;font-size:.95rem;flex:none}
 .mo-feature svg{flex:none;width:clamp(36px,11vw,56px)}
 #main .ux-tiles{gap:10px}
-#main .ux-tiles .ux-tile{--tile:var(--g-math-a);background:color-mix(in srgb,var(--tile) 5%,var(--os-paper))!important;border:1px solid color-mix(in srgb,var(--tile) 16%,var(--os-paper))!important;border-radius:19px!important;padding:14px!important;min-height:114px!important;align-items:flex-start!important;text-align:left!important;box-shadow:none!important;min-width:0}
+#main .ux-tiles .ux-tile{--tile:var(--g-math-a);background:var(--os-paper)!important;border:1px solid color-mix(in srgb,var(--tile) 16%,var(--os-paper))!important;border-radius:19px!important;padding:14px!important;min-height:114px!important;align-items:flex-start!important;text-align:left!important;box-shadow:none!important;min-width:0}
 #main .ux-tiles .ux-swedish{--tile:var(--g-sv-a)}
 #main .ux-tiles .ux-english{--tile:var(--g-en-a)}
 #main .ux-tiles .ux-play{--tile:var(--g-play-a)}
-#main .ux-tiles .ux-tile:before{display:none!important}
+#main .ux-tiles .ux-tile::before,#main .ux-tiles .ux-tile::after{display:none!important}
+#main .ux-tiles .ux-tile{color:var(--os-ink)!important;animation:none!important}
+#main .ux-tiles .ux-tile strong{color:var(--os-ink)!important}
+#main .ux-tiles .ux-tile small{color:var(--os-sub)!important;opacity:1!important}
 #main .ux-tiles .ux-tile-mark{display:grid;place-items:center;margin:0 0 7px!important;width:36px;height:36px;border-radius:12px!important;background:var(--tile)!important;color:white!important}
 #main .ux-tiles .ux-tile-mark svg{color:#fff!important}
 #main .ux-tiles .ux-tile strong{font-size:clamp(1rem,3.8vw,1.18rem)!important;line-height:1.18;white-space:normal!important}

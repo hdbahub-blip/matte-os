@@ -125,6 +125,10 @@ async function run(engine,base){
    }
    await page.goto(base+'lara/#/studio/sv/skoluniform/text');
    await page.locator('.sk article').waitFor();
+   const capture=async name=>{
+     if(engine==='chromium'&&require('node:fs').existsSync('test-screenshots'))await page.screenshot({path:'test-screenshots/'+name+'-'+width+'.png'});
+   };
+   await capture('skoluniform');
    assert.equal(await page.locator('.sk article section').count(),7);
    for(const id of ['tal','svar','kallor','duell']){
     await page.locator('.sk-nav a[href$="/'+id+'"]').click();
@@ -133,7 +137,7 @@ async function run(engine,base){
     if(id==='kallor')assert.equal(await page.locator('.sk-out').count(),8);
    }
    const click=key=>page.locator('[data-sk="'+key+'"]').click();
-   await click('pair');
+   await click('pair');await capture('duell');
    await click('timer');await click('timer');
    const seen=new Set();
    for(let round=0;round<3;round++){
