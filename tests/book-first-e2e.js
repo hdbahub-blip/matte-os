@@ -21,6 +21,20 @@ fs.mkdirSync(OUT,{recursive:true});
       await page.goto(BASE,{waitUntil:'networkidle'});
       await page.click('[data-p="grade9"]');
       assert.equal(await page.locator('.ux-tiles .ux-tile').count(),4,'Four one-tap subject choices');
+      for(const mode of ['dark','light']){
+        const ratios=await page.evaluate(mode=>{
+          document.documentElement.dataset.mode=mode;
+          const lum=color=>color.match(/[0-9.]+/g).slice(0,3).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4)
+            .reduce((n,v,i)=>n+v*[.2126,.7152,.0722][i],0);
+          return [...document.querySelectorAll('.ux-tile strong,.ux-tile small')].map(label=>{
+            const bg=lum(getComputedStyle(label.closest('.ux-tile')).backgroundColor);
+            const fg=lum(getComputedStyle(label).color);
+            return (Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05);
+          });
+        },mode);
+        assert(ratios.length===8 && ratios.every(r=>r>=4.5),name+' '+mode+' tile contrast '+ratios);
+        await page.screenshot({path:OUT+'/'+name+'-start-'+mode+'.png'});
+      }
       await page.locator('.ux-more > summary').click();
       await page.waitForSelector('.ux-more-grid');
       assert.equal(await page.locator('.ux-more-grid a[href="#/cup"]').count(),1,'Cup remains accessible under optional activities');

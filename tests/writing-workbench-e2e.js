@@ -108,8 +108,8 @@ async function run(engine,base){
     await page.evaluate(async()=>{await navigator.serviceWorker.ready;});
     await page.waitForFunction(()=>navigator.serviceWorker.controller);
     const cached=await page.evaluate(async()=>{
-     const c=await caches.open('matte-os-larande-5.14.0-20261210-writing');
-     return Promise.all(['./index.html','./writing-workbench.css?v=1.0.0','./writing-sv.js?v=1.0.0','./writing-skoluniform.js?v=1.0.0','./writing-en.js?v=1.0.0','./writing-workbench.js?v=1.0.0','./writing-applications.js?v=1.0.0'].map(async u=>!!await c.match(new URL(u,location.href))));
+     const c=await caches.open('matte-os-larande-5.15.0-20261213-replik');
+     return Promise.all(['./index.html','./writing-workbench.css?v=1.0.0','./writing-sv.js?v=1.0.0','./writing-skoluniform.js?v=1.0.0','./writing-en.js?v=1.0.0','./writing-workbench.js?v=1.1.0','./writing-applications.js?v=1.0.0'].map(async u=>!!await c.match(new URL(u,location.href))));
     });
     assert(cached.every(Boolean),'Writing assets are precached');
     await ctx.setOffline(true);
@@ -123,6 +123,34 @@ async function run(engine,base){
     assert.match(await page.locator('.wb-review').innerText(),/Skrivet utan nät/);
     await ctx.setOffline(false);count+=1;
    }
+   await page.goto(base+'lara/#/studio/sv/skoluniform/text');
+   await page.locator('.sk article').waitFor();
+   const capture=async name=>{
+     if(engine==='chromium'&&require('node:fs').existsSync('test-screenshots'))await page.screenshot({path:'test-screenshots/'+name+'-'+width+'.png'});
+   };
+   await capture('skoluniform');
+   assert.equal(await page.locator('.sk article section').count(),7);
+   for(const id of ['tal','svar','kallor','duell']){
+    await page.locator('.sk-nav a[href$="/'+id+'"]').click();
+    await page.locator('.sk-nav a[aria-current][href$="/'+id+'"]').waitFor();
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'width '+width+' '+id);
+    if(id==='kallor')assert.equal(await page.locator('.sk-out').count(),8);
+   }
+   const click=key=>page.locator('[data-sk="'+key+'"]').click();
+   await click('pair');await capture('duell');
+   await click('timer');await click('timer');
+   const seen=new Set();
+   for(let round=0;round<3;round++){
+    seen.add((await page.locator('.sk-tag').first().innerText()).split('·').pop());
+    for(let i=0;i<4;i++)await click('advance');
+    await page.locator('.sk label').first().click();await click('score');
+   }
+   assert.equal(seen.size,3);
+   assert.match(await page.locator('.sk').innerText(),/3 av 9/);
+   await click('swap');assert.match(await page.locator('.sk h2').innerText(),/Spelare 2/);
+   await page.goto(base);await page.locator('#mo-find').fill('skoluniform');
+   assert.equal(await page.locator('#mo-hits a[href*="skoluniform"]').count(),3);
+   await page.locator('#mo-hits a').first().click();await page.locator('.sk article').waitFor();
    assert.deepEqual(errors,[]);
    await ctx.close();
   }

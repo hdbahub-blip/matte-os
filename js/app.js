@@ -81,6 +81,47 @@
   }
 
   /* ================= HEM ================= */
+  // The directory contains public study routes only. Never index a pupil's writing.
+  const finder = '<div class="mo-find" role="search"><input type="search" id="mo-find" autocomplete="off" maxlength="70" aria-label="Hitta en övning" aria-controls="mo-hits" placeholder="Sök ämne eller övning"><div id="mo-hits" aria-live="polite"></div></div>';
+  function matches(q){
+    const norm=s=>s.toLocaleLowerCase('sv').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    const words=norm(q).trim().split(/\s+/);
+    const links=[
+      ['Skoluniform · text och källor','lara/#/studio/sv/skoluniform/text','svenska skriva argumenterande uppsats'],
+      ['Skoluniform · tal','lara/#/studio/sv/skoluniform/tal','presentera talmanus muntligt svenska'],
+      ['Skoluniform · duell','lara/#/studio/sv/skoluniform/duell','debatt spela kompis två motargument'],
+      ['Skrivverkstad · svenska','lara/#/studio/sv/area/Skriva','skriva argumenterande texter'],
+      ...(pid()==='grade8'?[['Dagbok','lara/dagbok.html','svenska skriva']]:[]),
+      ['Svenska · ord','lara/#/ord/sv','ordjakten luckor glosor'],
+      ['Engelska · ord','lara/#/ord/en','word quest glosor'],
+      ['Svenska · läsning','lara/#/texter/sv','läsförståelse text'],
+      ['Engelska · läsning','lara/#/texter/en','läsförståelse text'],
+      ['Engelska · skriva','lara/#/studio/en/area/Writing','write engelska'],
+      ['Engelska · tala','lara/speaking-lab.html','speak quest muntligt presentation'],
+      ['Debattspelet','lara/debatt.html','spela samtal för emot'],
+      ['Tabeller','#/tabell/home','multiplikation gånger'],
+      ['Minnesknep','#/knep','repetition hjälp'],
+      ['Plugga smart','smart/','studieteknik'],
+      ['Cup','#/cup','kompis spel två'],
+      ['Spela tillsammans','tillsammans/','kompis spel två'],
+      ['Konto och synk','study/','profil hjälp'],
+      ['Inställningar','#/installningar','säkerhetskopia'],
+      ...P().chapters.flatMap(c=>[[c.name,'#/k/'+c.id,'matte lär dig'],['Prov · '+c.name,'prov/?g='+pid()+'&ch='+c.id,'diagnos matte']]),
+      ...E.restInfo(pid()).map(r=>[r.title,'#/rest/'+r.id,'restprov'])
+    ];
+    return links.filter(([label,,tags])=>words.every(w=>norm(label+' '+tags).includes(w)))
+     .concat(E.search(pid(),q).map(s=>[s.title,'#/l/'+s.id+'/0'])).slice(0,8);
+  }
+  app.addEventListener('input',e=>{
+    if(e.target.id!=='mo-find')return;
+    const q=e.target.value.trim(),out=document.getElementById('mo-hits');
+    const items=q?matches(q):[];
+    out.innerHTML=!q?'':items.length?items.map(([t,h])=>'<a href="'+esc(h)+'">'+esc(t)+' <span aria-hidden="true">→</span></a>').join(''):'<p>Inga träffar. Prova ett kortare ord.</p>';
+  });
+  app.addEventListener('keydown',e=>{
+    if(e.target.id==='mo-find'&&e.key==='Enter'){e.preventDefault();document.querySelector('#mo-hits a')?.click();}
+  });
+
   function viewHome() {
     const p = pid(), pr = P(), rec = E.recommend(p), sw = E.schoolWeek();
     const plan = pr.plan.find(x => x.w === sw.week);
@@ -154,14 +195,15 @@
     return shell(`<section class="ux-landing" aria-label="Välj vad du vill studera">
       <p class="ux-kicker">Årskurs ${p==="grade8"?"8":"9"} · ${signedLearner()?"Elevkonto":"Utan konto"}</p>
       <h1>${nm ? `Hej, ${esc(nm)}!` : "Vad vill du göra?"}</h1>
-      <p class="ux-intro">Välj ett ämne och börja direkt.</p>
-      <div class="mo-home-next">${chosenHero}${resumeOutside&&crossHero?crossHero.replace('class="card hero"','class="card suggested"'):''}${crossHero?'':guidanceCard}</div>
+      ${finder}
+      <div class="mo-feature"><a href="lara/#/studio/sv/skoluniform/text"><svg viewBox="0 0 64 58" width="56" height="52" aria-hidden="true"><g transform="rotate(-9 30 25)"><path fill="#ffe59e" d="M5 10Q5 4 13 4H42Q50 4 50 12V28Q50 36 42 36H24L12 46V36Q5 36 5 28Z"/><path stroke="#203556" stroke-width="4" stroke-linecap="round" d="M15 15h24m-24 9h14"/></g><path fill="#aedef1" stroke="#203556" stroke-width="2" d="M28 34Q28 27 35 27H55Q62 27 62 34V43Q62 49 55 49V56L45 49H35Q28 49 28 43Z"/><path stroke="#203556" stroke-width="4" stroke-linecap="round" d="M37 38h.1m8 0h.1m8 0h.1"/></svg><span><strong>Skoluniform</strong><small>Text, tal och svar</small></span></a><a href="lara/#/studio/sv/skoluniform/duell" aria-label="Spela duell om skoluniform">Duell ↗</a></div>
       <div class="ux-tiles">
-        <button class="ux-tile ux-math" data-a="nav" data-h="#/trana"><span class="ux-tile-mark" aria-hidden="true">∑</span><strong>Matte</strong><small>Träna och få hjälp</small></button>
-        <a class="ux-tile ux-swedish" href="lara/#/studio/sv"><span class="ux-tile-mark" aria-hidden="true">S</span><strong>Svenska</strong><small>Läs och öva</small></a>
-        <a class="ux-tile ux-english" href="lara/#/studio/en"><span class="ux-tile-mark" aria-hidden="true">E</span><strong>Engelska</strong><small>Read and practice</small></a>
-        <a class="ux-tile ux-play" href="lara/#/spel"><span class="ux-tile-mark" aria-hidden="true">◈</span><strong>Spela & upptäck</strong><small>Spela och lär</small></a>
+        <button class="ux-tile ux-math" data-a="nav" data-h="#/trana"><span class="ux-tile-mark" aria-hidden="true">∑</span><strong>Matte</strong><small>Lär dig och träna</small></button>
+        <a class="ux-tile ux-swedish" href="lara/#/studio/sv"><span class="ux-tile-mark" aria-hidden="true">S</span><strong>Svenska</strong><small>Läs, skriv och tala</small></a>
+        <a class="ux-tile ux-english" href="lara/#/studio/en"><span class="ux-tile-mark" aria-hidden="true">E</span><strong>Engelska</strong><small>Read, write, speak</small></a>
+        <a class="ux-tile ux-play" href="lara/#/spel"><span class="ux-tile-mark" aria-hidden="true">◈</span><strong>Spela & upptäck</strong><small>Själv eller ihop</small></a>
       </div>
+      <div class="mo-home-next">${chosenHero}${crossHero?'':guidanceCard}</div>
       ${window.MO_STUDY?.hasLegacy?.() ? `<a class="ux-legacy-link" href="study/">Tidigare övningar är säkert sparade separat. Läs mer.</a>` : ''}
       ${KNEP && KNEP.dueCount() ? `<a class="tap knep-home ux-memory-nudge" href="#/knep"><div><div class="t">Minnesknep · ${KNEP.dueCount()} att minnas</div><div class="s">En kort minnesfråga väntar.</div></div><span class="chev">${I.chev}</span></a>` : ''}
     </section>
@@ -278,6 +320,7 @@ function boostCard() {
     const percentAction = '<button class="btn block" data-a="nav" data-h="#/k/s9-procent">Lär dig procent</button>';
     const chapterReady=E.chapterSkills(p,rec.chapter).some(s=>E.readyToTrain(p,s.id));
     return shell(`<p class="eyebrow">Träna · ${esc(pr.label)}</p><h1>Rekommenderat nu</h1>
+      <div class="mo-topics" role="group" aria-label="Alla kapitel">${pr.chapters.map(c=>`<a href="#/k/${c.id}">${esc(c.name)}</a>`).join('')}</div>
       <div class="card hero"><div class="hero-body">
         <p class="eyebrow mut">${esc(chName(rec.chapter))} · Genomgång och träning</p>
         <h2>${percent ? 'Förstå procent först' : 'Lär dig först, träna sedan'}</h2>
@@ -958,8 +1001,12 @@ function boostCard() {
       reg.addEventListener('updatefound', () => { const w = reg.installing; if (w) w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) w.postMessage('skip'); }); });
       setInterval(() => reg.update().catch(() => { }), 60 * 60 * 1000);
     }).catch(() => { });
+    // On first install the current HTML is already fresh. Reloading on the
+    // initial claim can drop the first navigation or an unfinished login.
+    let controlled=!!navigator.serviceWorker.controller;
     let reloaded = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!controlled) { controlled=true; return; }
       if (reloaded) return;
       const busy = /^#\/(l|run|prov|micro)(\/|$)/.test(location.hash + '/') || /^#\/tabell\/(practice|mixed|duel\/play)(\/|$)/.test(location.hash + '/') || /^#\/cup(\/|$)/.test(location.hash + '/');
       if (busy) { window.__moPendingReload = true; return; }

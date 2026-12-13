@@ -255,10 +255,26 @@
       if(!stored.has(sig)&&p.practiceSeen.length<SEEN_LIMIT){stored.add(sig);p.practiceSeen.push(sig);}
     }
   }
+  // Compare the visible numbers too. Keep IDs stable for grading and mentor replay.
+  // The short numeric preference lives only while the profile object lives.
+  // practiceSeen remains the durable cross-mode duplicate guard.
+  const recentNumbers=new WeakMap();
+  function numbers(q){
+    return [...new Set((String(q.q||'').match(/\d{1,12}/g)||[]))].sort().slice(0,12);
+  }
+  function overlap(q,history){
+    const digits=numbers(q);
+    if(!digits.length)return 0;
+    return history.reduce((penalty,old,i)=>{
+      const shared=digits.filter(n=>old.includes(n)).length;
+      return penalty+(i+1)*(shared+(shared===digits.length&&old.length===shared?40:0));
+    },0);
+  }
   function grant(p,sid,q){
     const sig=practiceSign(q), used=seenFor(p);
     if(!sig||used.has(sig)||p.practiceSeen.length>=SEEN_LIMIT)return null;
     used.add(sig);p.practiceSeen.push(sig);
+    recentNumbers.set(p,[...(recentNumbers.get(p)||[]),numbers(q)].slice(-5));
     return {s:sid,key:q.key};
   }
   function variantDraw(pid,sid,n=1,authored=[],accept=()=>true) {
@@ -271,9 +287,26 @@
     }
     let i=p.bankNext[sid]||0;
     while(out.length<n&&i<BANK_LIMIT&&p.practiceSeen.length<SEEN_LIMIT){
-      const shape=VAR.bank(sid,i++);
-      const x=shape&&accept(shape)?grant(p,sid,shape):null;
-      if(x)out.push(x);
+      // Look ahead only among eligible unseen tasks. Leave skipped candidates
+      // available for later rounds of the same kind, including after reload.
+      const used=seenFor(p);
+      let best=null,penalty=Infinity,first=-1,eligible=0;
+      for(let j=i;j<BANK_LIMIT&&eligible<12;j++){
+        const shape=VAR.bank(sid,j);
+        if(!shape||used.has(practiceSign(shape)))continue;
+        if(!accept(shape))continue;
+        if(first<0)first=j;
+        eligible++;
+        const score=overlap(shape,recentNumbers.get(p)||[]);
+        if(score<penalty){best={shape,j};penalty=score;}
+        if(!score)break;
+      }
+      i=first<0?BANK_LIMIT:first;
+      if(!best)break;
+      const x=grant(p,sid,best.shape);
+      if(!x)break;
+      if(best.j===i)i++;
+      out.push(x);
     }
     p.bankNext[sid]=i;
     return out;

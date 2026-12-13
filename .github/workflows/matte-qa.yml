@@ -162,7 +162,10 @@ jobs:
       - name: Install Playwright for Chromium-based visual checks
         run: |
           npm install --no-audit --no-fund # pinned Playwright 1.49.1 from package.json, matches verified Cup job
-          npx playwright install --with-deps chromium
+          # Ubuntu runners ship Chromium libraries. Avoid depending on unrelated
+          # apt mirrors unless the Playwright browser actually needs them.
+          npx playwright install chromium
+          node -e "require('playwright').chromium.launch().then(b => b.close())" || npx playwright install-deps chromium
       - name: Mobile emulation end-to-end
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/matte-server.log 2>&1 &
@@ -318,7 +321,10 @@ jobs:
       - name: Install test dependencies
         run: |
           npm install --no-audit --no-fund
-          npx playwright install --with-deps chromium
+          # Ubuntu runners ship Chromium libraries. Avoid depending on unrelated
+          # apt mirrors unless the Playwright browser actually needs them.
+          npx playwright install chromium
+          node -e "require('playwright').chromium.launch().then(b => b.close())" || npx playwright install-deps chromium
       - name: Load Cup schema into throwaway Postgres (Supabase roles emulated)
         run: |
           psql -d postgres -c "create database cuptest"

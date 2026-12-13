@@ -62,3 +62,49 @@ h1:focus,h2:focus,main:focus,[tabindex="-1"]:focus{outline:none!important;box-sh
 .mo-ic{width:22px;height:22px;display:block;margin:0 auto;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .ux-tile-mark .mo-ic{width:22px;height:22px;color:#fff}
 nav.nav [aria-current="page"] .mo-ic,nav.bottom [aria-current="page"] .mo-ic{stroke-width:2.3}
+
+/* Shared reading rhythm and controls. Keep the existing subject palette. */
+:where(.sk,.mh-root,.mo-find) :is(button,input,summary,a,h2,h3){scroll-margin-block:5rem 6rem}
+:where(main,nav,.pc-chooser) :is(button,a,input,select,textarea,summary):focus-visible{outline:3px solid var(--wf,#3869b5);outline-offset:3px}
+:where(main) :where(p,li,label,summary){overflow-wrap:anywhere}
+:where(main) :where(textarea,input:not([type=checkbox],[type=radio]),select){font-size:max(1rem,16px)}
+:where(main) :where(summary,button){touch-action:manipulation}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}body *,body *:before,body *:after{animation-duration:.01ms!important;transition-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+html .pc-onboarding .pc-chooser{border-radius:26px!important;border:1px solid color-mix(in srgb,var(--g-math-a) 16%,transparent);box-shadow:0 12px 50px #1228490c}
+html .pc-onboarding .pc-heading{position:relative;padding-inline-end:48px}
+html .pc-onboarding .pc-heading:after{content:"✦";position:absolute;top:3px;right:9px;color:var(--g-c2);font-size:2rem;text-shadow:-17px 18px 0 var(--g-c3);transform:rotate(12deg)}
+html .pc-onboarding :is(.pc-login input,.pc-primary-login){border-radius:14px!important}
+#main .ux-landing{padding:clamp(14px,3vw,26px)!important;border-radius:26px!important;box-shadow:0 12px 40px #162a520a!important}
+#main .ux-landing h1{font-size:clamp(1.55rem,5vw,2.1rem);line-height:1.16;letter-spacing:-.04em;margin:.32rem 0 .75rem;overflow-wrap:anywhere}
+.mo-find,.mo-topics{margin:.65rem 0 1rem}
+#mo-find{border:1px solid var(--os-line,#c4d2e4);border-radius:15px;min-height:46px;font:inherit;font-size:16px;box-sizing:border-box;padding:.65rem .85rem;color:var(--os-ink);background:var(--os-paper);width:100%}
+#mo-find::placeholder{color:var(--os-sub);opacity:1}
+#mo-hits a,.mo-topics a{display:flex;justify-content:space-between;align-items:center;text-decoration:none;min-height:44px;font-weight:650;font-size:.95rem;background:var(--os-soft);color:var(--os-ink);border-radius:13px;padding:8px 12px;box-sizing:border-box}
+#mo-hits a{margin-top:5px}
+.mo-topics{display:flex;gap:6px;flex-wrap:wrap}
+#main .mo-feature{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:.75rem 0;padding:13px clamp(9px,3vw,20px);border-radius:20px;background:radial-gradient(ellipse at 115% 0%,#ffffff38,transparent 58%),linear-gradient(112deg,var(--g-math-a),var(--g-sv-a));box-shadow:0 8px 19px #12244113}
+#main .mo-feature a{display:flex;gap:clamp(5px,2vw,14px);align-items:center;color:#fff;text-decoration:none;min-height:46px;font-weight:740;min-width:0;border-radius:14px;line-height:1.3}
+#main .mo-feature a:focus-visible{outline-color:#fff}
+#main .mo-feature small{display:block;color:#f1f5ff;font-size:.83rem;font-weight:480;margin-top:3px}
+#main .mo-feature strong{color:white;font-size:clamp(1.02rem,4vw,1.3rem)}
+#main .mo-feature a+a{color:#152849;background:#ffe69d;padding:0 13px;font-size:.95rem;flex:none}
+.mo-feature svg{flex:none;width:clamp(36px,11vw,56px)}
+#main .ux-tiles{gap:10px}
+#main .ux-tiles .ux-tile{--tile:var(--g-math-a);background:var(--os-paper)!important;border:1px solid color-mix(in srgb,var(--tile) 16%,var(--os-paper))!important;border-radius:19px!important;padding:14px!important;min-height:114px!important;align-items:flex-start!important;text-align:left!important;box-shadow:none!important;min-width:0}
+#main .ux-tiles .ux-swedish{--tile:var(--g-sv-a)}
+#main .ux-tiles .ux-english{--tile:var(--g-en-a)}
+#main .ux-tiles .ux-play{--tile:var(--g-play-a)}
+#main .ux-tiles .ux-tile::before,#main .ux-tiles .ux-tile::after{display:none!important}
+#main .ux-tiles .ux-tile{color:var(--os-ink)!important;animation:none!important}
+#main .ux-tiles .ux-tile strong{color:var(--os-ink)!important}
+#main .ux-tiles .ux-tile small{color:var(--os-sub)!important;opacity:1!important}
+#main .ux-tiles .ux-tile-mark{display:grid;place-items:center;margin:0 0 7px!important;width:36px;height:36px;border-radius:12px!important;background:var(--tile)!important;color:white!important}
+#main .ux-tiles .ux-tile-mark svg{color:#fff!important}
+#main .ux-tiles .ux-tile strong{font-size:clamp(1rem,3.8vw,1.18rem)!important;line-height:1.18;white-space:normal!important}
+#main .ux-tiles .ux-tile small{line-height:1.3;white-space:normal!important}
+#main .mo-home-next .hero{border-radius:20px!important;margin:0}
+#main .ls-root[data-ls-screen=hub] .ls-hero,#main .ls-root[data-ls-screen=game-hub] .ls-hero{padding:1rem!important;min-height:0!important;margin-bottom:.75rem!important}
+#main .ls-root .ls-section-heading{font-size:1.2rem;line-height:1.25}
+@media(max-width:370px){.mo-feature svg{display:none}#main .ux-tiles .ux-tile{padding:11px!important}#main .ux-tiles .ux-tile small{font-size:.77rem!important}}
+@media(min-width:730px){#main .ux-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(prefers-reduced-motion:no-preference){.mo-feature a:hover svg{transform:rotate(-5deg)}.mo-feature svg{transition:transform .18s ease-out}}

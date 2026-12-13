@@ -136,6 +136,12 @@ ok(shadow.innerHTML.includes('1 / 30'),'retry keeps all-questions choice');
 goto('selftest');
 click('selectedAll');
 ok(shadow.innerHTML.includes('Alla frågor · 100 st'),'ten selected tables allow all one hundred');
+let previous=new Set();
+for(let i=0;i<50;i++){
+ const current=new Set(win.MOTabellArena.qa.mixedQs().map(q=>[q.a,q.b].sort((a,b)=>a-b).join('x')));
+ ok(current.size===20&&[...current].every(k=>!previous.has(k)),'mixed deck avoids preceding pairs including reversed operands');
+ previous=current;
+}
 const hundred=win.MOTabellArena.qa.selectedQs(Array.from({length:10},(_,i)=>i+1),'all');
 ok(hundred.length===100&&new Set(hundred.map(q=>q.a+'x'+q.b)).size===100,'100 unique ordered equations in all-tables mode');
 ok(Array.from({length:10},(_,i)=>i+1).every(t=>hundred.filter(q=>q.a===t).length===10),'all ten factors sampled for each of ten tables');

@@ -15,6 +15,7 @@ const cloudMock="window.MO_STUDY_PARENT={\n info:()=>({ready:true,links:[\n {lea
    const p=await context.newPage(),errors=[];p.on('pageerror',e=>errors.push(String(e)));
    await p.goto(new URL('foralder/',base).href,{waitUntil:'domcontentloaded'});
    await p.locator('#mh-root').waitFor();
+   if(require('node:fs').existsSync('test-screenshots'))await p.screenshot({path:'test-screenshots/mentor-'+width+'.png'});
    ok(await p.locator('form#unlock,form#setup').count()===0,'no second PIN for verified mentor');
    ok((await p.locator('.mh-pupil').count())===2,'two linked pupils shown');
    ok(await p.locator('.mh-activity').count()===1,'14-day evidence-labelled mentor activity panel rendered');
@@ -22,7 +23,7 @@ const cloudMock="window.MO_STUDY_PARENT={\n info:()=>({ready:true,links:[\n {lea
    ok((await p.locator('.mh-pupil-grade9 .mh-pupil-stats strong').first().innerText())==='—','unreceived grade9 snapshot is unknown, not zero progress');
    ok((await p.locator('body').innerText()).includes('Deras lärande'),'mentor home visible');
    ok(!(await p.locator('body').innerText()).includes('CROSS_TENANT_SECRET_NEVER_SHOW'),'unlinked learner cannot leak');
-   await p.locator('.mh-menu [data-mh=tab][data-tab=answers]').click();
+   await p.locator('.mh-jump [data-grade=grade8][data-tab=answers]').click();
    await p.locator('.mh-answer').first().waitFor();
    ok((await p.locator('.mh-answer').count())===1,'only selected linked learner answers visible');
    ok((await p.locator('body').innerText()).includes('Vilket bråk är störst?'),'archived question visible');

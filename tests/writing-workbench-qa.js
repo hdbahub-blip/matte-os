@@ -24,8 +24,17 @@ for(const [lang,pool] of Object.entries(scopes)){
 }
 for(const u of src.units){const d=scopes[u.lang][u.id]||applications.get(u);assert(d?.parts.length>=2,'No guided writing support for '+u.id);}
 for(const f of ['writing-workbench.css','writing-sv.js','writing-skoluniform.js','writing-en.js','writing-workbench.js','writing-applications.js']){
- assert(read('lara/index.html').includes('./'+f+'?v=1.0.0'),'HTML misses '+f);
- assert(read('lara/sw.js').includes('./'+f+'?v=1.0.0'),'Offline cache misses '+f);
+ assert(read('lara/index.html').includes('./'+f+'?v='+(f==='writing-workbench.js'?'1.1.0':'1.0.0')),'HTML misses '+f);
+ assert(read('lara/sw.js').includes('./'+f+'?v='+(f==='writing-workbench.js'?'1.1.0':'1.0.0')),'Offline cache misses '+f);
+}
+const deep=require('../lara/uniform-data.js');
+assert.equal(deep.cases.length,16);
+assert.deepEqual(new Set(deep.cases.map(c=>c[0])).size,16);
+for(const c of deep.cases)assert(c.slice(0,6).every(t=>t.length)&& (c[6]==null||deep.sources[c[6]]));
+assert(deep.sources.every(s=>new URL(s[3]).protocol==='https:'));
+assert(deep.essay.length===7&&deep.speech.length===7);
+for(const f of ['uniform-data.js','uniform.js','uniform.css']){
+ for(const p of ['lara/index.html','lara/sw.js','sw.js'])assert(read(p).includes(f+'?v=1'));
 }
 const wb=require('../lara/writing-workbench.js');
 const arg=wb.get('sv','sv-skriva-argument');

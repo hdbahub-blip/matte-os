@@ -85,6 +85,15 @@ function studentCard(g,d){
  '<span class="mh-pupil-stats"><span><strong>'+(s?.math?.present&&s.math.total?s.math.started:'—')+'</strong><small>Mattemoment påbörjade</small></span><span><strong>'+(s?.reading?.present&&s.reading.total?s.reading.done:'—')+'</strong><small>Lästa texter klara</small></span><span><strong>'+x.events.length+'</strong><small>Detaljsvar hämtade</small></span></span>'+
  '<span class="mh-pupil-link">Öppna elevens översikt <span aria-hidden="true">→</span></span></button>';
 }
+function gradeOverview(g,d){
+ const x=byGrade(g,d);
+ if(!x.exists)return studentCard(g,d);
+ const hint=recommendation(x.summary,x.events,x.latest);
+ const actions=[['activity','Aktivitet'],['answers','Svar'],['pupil','Innehåll']];
+ return '<div class="mh-quick">'+studentCard(g,d)+
+  '<div class="mh-signal">'+(x.learnerCount>1?'Elev '+x.learnerIndex+' av '+x.learnerCount+' · ':'')+esc(hint.title)+'</div>'+
+  '<div class="mh-jump">'+actions.map(([tab,text])=>'<button type="button" data-mh="jump" data-grade="'+g+'" data-tab="'+tab+'" aria-label="'+text+' · '+label(g)+'">'+text+'</button>').join('')+'</div></div>';
+}
 function accuracy(g,d){
  const x=byGrade(g,d),tested=x.events.filter(a=>typeof a.is_correct==='boolean');
  if(!tested.length)return '<p class="mh-muted">Inga detaljerade rättade svar registrerade. Det är inte ett betyg eller bevis på att eleven inte tränat.</p>';
@@ -222,15 +231,15 @@ function studentOverview(g,d){
  const moduleCounts=evidence?.modules?.length?'<div class="mo-module-counts" aria-label="Registrerade svar per ämne">'+evidence.modules.map(m=>'<div class="mo-module-item"><strong>'+esc(m.label)+'</strong><span>'+m.firstCorrect+' av '+m.uniqueQuestions+' rätt direkt · '+m.needsReview+' att följa upp</span></div>').join('')+'</div>':'';
  const evidenceHtml=evidence?.state==='ready'?'<section class="mh-paper mo-evidence"><span class="mh-kicker">Rättbedömda svar · senaste 14 dagarna</span><h3>Första försöket jämfört med senaste</h3><div class="mo-evidence-numbers"><span><b>'+evidence.uniqueQuestions+'</b><small>Olika frågor</small></span><span><b>'+evidence.firstCorrect+'</b><small>Rätt direkt</small></span><span><b>'+evidence.lastCorrect+'</b><small>Rätt senast</small></span></div><p>'+esc(evidence.body)+'</p>'+moduleCounts+(evidence.priorities.length?'<div class="mo-evidence-focus"><h4>Förslag på fokus</h4>'+evidence.priorities.slice(0,2).map(p=>'<div class="mo-evidence-item"><strong>'+esc(p.focus)+'</strong><p>'+esc(p.tip)+'</p><small>'+p.tries+' inskickningar på samma fråga; '+p.wrong+' felaktiga försök. '+(p.lastCorrect?'Senast rätt.':'Senast fel.')+'</small>'+(p.working.length?'<details><summary>Registrerade mellanled</summary><ol>'+p.working.map(w=>'<li>'+esc(w)+'</li>').join('')+'</ol></details>':'')+'</div>').join('')+'</div>':'')+'</section>':'';
  return chooser+'<div class="mh-student-focus"><div><span class="mh-kicker">'+label(g)+(x.learnerCount>1?' · elev '+x.learnerIndex:'')+'</span><h2 id="mh-view-heading" tabindex="-1">'+label(g)+' · översikt</h2><p>Senast synkat: '+fmt(x.latest)+'.</p></div></div>'+
+ '<section class="mh-insight"><span class="mh-kicker">Pedagogiskt nästa steg · '+(hint.state==='stale'?'äldre underlag':'registrerat underlag')+'</span>'+
+ '<h3>'+esc(hint.title)+'</h3><p>'+esc(hint.body)+'</p>'+
+ (hint.toStudent?'<div class="mh-feedback"><strong>Feedbackutkast för eleven</strong><p>'+esc(hint.toStudent)+'</p><button class="mh-secondary" type="button" data-mh="copy-feedback">Kopiera text</button><small>Utkastet är inte skickat till eleven.</small></div>':'')+'</section>'+
  school+
  activityPanel(g,s,x.latest)+
  '<div class="mh-metrics">'+meter('Mattemoment påbörjade',s.math.started,s.math.total,'',s.math.present)+
  meter('Texter avslutade',s.reading.done,s.reading.total,'',s.reading.present)+
  meter('Ord övade',s.vocabulary.started,s.vocabulary.total,'',s.vocabulary.present)+
  meter('Språklektioner påbörjade',s.language.started,s.language.total,'',s.language.present)+'</div>'+
- '<section class="mh-insight"><span class="mh-kicker">Pedagogiskt nästa steg · '+(hint.state==='stale'?'äldre underlag':'registrerat underlag')+'</span>'+
- '<h3>'+esc(hint.title)+'</h3><p>'+esc(hint.body)+'</p>'+
- (hint.toStudent?'<div class="mh-feedback"><strong>Feedbackutkast för eleven</strong><p>'+esc(hint.toStudent)+'</p><button class="mh-secondary" type="button" data-mh="copy-feedback">Kopiera text</button><small>Utkastet är inte skickat till eleven.</small></div>':'')+'</section>'+
  evidenceHtml+
  '<div class="mh-two"><section class="mh-paper"><h3>Att följa upp</h3>'+
  (arr(s.math.needsSupport).length?'<p>'+arr(s.math.needsSupport).slice(0,3).map(v=>esc(v.title)).join(' · ')+'</p>':'<p class="mh-muted">Inga säkra individuella svagheter kan fastställas från registrerade mattemoment.</p>')+
@@ -419,7 +428,7 @@ function render(){
   historyChecked=true;
   applyRoute(root.history?.state?.matteMentorHub);
  }
- const g=GRADES.includes(state.grade)?state.grade:'grade8';
+ const g=d.all.some(l=>l.grade===state.grade)?state.grade:(d.all.find(l=>GRADES.includes(l.grade))?.grade||'grade8');
  const nav=[['overview','Översikt'],['activity','Aktivitet'],['pupil','Elevens innehåll'],['answers','Frågor och svar']];
  const links=d.all.length;
  const home=state.tab==='overview'&&!state.detail;
@@ -429,13 +438,14 @@ function render(){
  const grades='<div class="mh-student-select"><button type="button" class="mh-back" data-mh="home">‹ Alla elever</button><span>Vald årskurs</span>'+
  GRADES.filter(z=>d.all.some(l=>l.grade===z)).map(y=>'<button type="button" data-mh="grade" data-grade="'+y+'" aria-pressed="'+(y===g)+'">'+label(y)+'</button>').join('')+'</div>';
  return '<main class="mh-root" id="mh-root"><div class="mh-hero"><div><span class="mh-kicker">MATTE OS · MENTOR</span><h1>Deras lärande.<br><em>En överblick.</em></h1>'+
- '<p>Följ era kopplade elevkonton med en enda inloggning. Allt du ser här är skrivskyddat.</p></div><div class="mh-hero-counter"><strong>'+links+'</strong><span>kopplade elevkonton</span></div></div>'+
+ '<p>Du ser det som kopplade elever har synkat. Vyn är skrivskyddad.</p></div><div class="mh-hero-counter"><strong>'+links+'</strong><span>kopplade elevkonton</span></div></div>'+
  '<div class="mh-menu"><nav aria-label="Mentorvyer">'+nav.map(([id,text])=>'<button type="button" data-mh="tab" data-tab="'+id+'" aria-current="'+(state.tab===id?'page':'false')+'">'+text+'</button>').join('')+'</nav>'+
  '<a href="../study/?logout=1" class="mh-signout">Logga ut</a></div>'+
  (d.error?'<div class="mh-alert" role="alert">'+esc(d.error)+'</div>':'')+
  (!d.ready?'<p role="status">Kontrollerar elevkopplingar och hämtar senaste registrerade uppgifter …</p>':
  '<div class="mh-main">'+(home?
- '<section class="mh-selection"><div class="mh-section-heading"><div><span class="mh-kicker">ELEVERNA</span><h2 id="mh-view-heading" tabindex="-1">Välj vem du vill följa</h2></div><p>Välj elev för att se aktivitet, uppgifter och pedagogiska nästa steg.</p></div><div class="mh-grid">'+GRADES.map(y=>studentCard(y,d)).join('')+'</div></section>'+
+ '<section class="mh-selection"><div class="mh-section-heading"><div><span class="mh-kicker">ELEVERNA</span><h2 id="mh-view-heading" tabindex="-1">Välj vem du vill följa</h2></div><p>Tryck på ett kort för nästa steg eller gå direkt till elevens svar.</p></div><div class="mh-grid">'+GRADES.map(y=>gradeOverview(y,d)).join('')+'</div></section>'+
+ '<div class="mh-shortcuts"><a href="../lara/#/studio/sv/skoluniform/duell">Öva debatt ihop ↗</a><a href="../studera/">Följ med i en övning ↗</a></div>'+
  (x.exists?activityPanel(g,x.summary,x.latest):''):
  grades+(state.tab==='overview'?studentOverview(g,d):learnerChooser(g,selected)+(state.tab==='activity'?activityDetails(g,d):state.tab==='pupil'?sourcePreview(g,d):state.tab==='school-diary'?diaryDetails(g,selected):archived(g,d))))+
  '</div>')+
@@ -460,6 +470,11 @@ if(root.document)root.document.addEventListener('click',e=>{
   go({tab,grade,detail:true});return;
  }
  if(a==='home'){go({tab:'overview',grade:state.grade,detail:false});return;}
+ if(a==='jump'){
+  const {grade,tab}=b.dataset,d=live();
+  if(!GRADES.includes(grade)||!['answers','activity','pupil'].includes(tab)||!d?.ready||!d.all.some(l=>l.grade===grade))return;
+  go({tab,grade,detail:true});return;
+ }
  if(a==='grade'||a==='activity'){
   const grade=b.dataset.grade;if(!GRADES.includes(grade))return;
   const d=live();if(!d?.all.some(l=>l.grade===grade))return;

@@ -19,10 +19,13 @@ en:{back:'Back to English',title:'Word Quest',sub:'Learn the meaning. Use the wo
 const tx=(lang,key)=>I[lang==='en'?'en':'sv'][key];
 const startData=()=>({v:1,profiles:{grade8:{attempts:{},rounds:{sv:0,en:0},drawn:{}},grade9:{attempts:{},rounds:{sv:0,en:0},drawn:{}}}});
 const idOf=(w,kind)=>w.lang+':'+w.word+':'+kind;
+const vocabularyKeys=new Set(WORDS.map(w=>w.lang+':'+w.word));
 const allowable=new Set(WORDS.flatMap(w=>['meaning','sentence','explain'].map(k=>idOf(w,k))));
 function sanitized(raw){
  const out=startData();if(raw?.v!==1)return out;
  for(const g of GRADES){const p=raw.profiles?.[g]||{};
+  out.profiles[g].exposure={};
+  for(const [key,n] of Object.entries(p.exposure||{}))if(vocabularyKeys.has(key)&&Number.isSafeInteger(n)&&n>=0)out.profiles[g].exposure[key]=n%60000;
   for(const lang of ['sv','en'])out.profiles[g].rounds[lang]=Math.max(0,Math.min(9999,Math.floor(Number(p.rounds?.[lang])||0)));
   for(const [key,round] of Object.entries(p.drawn||{}).slice(0,1300))if(WORDS.some(w=>w.lang+':'+w.word===key)&&Number.isSafeInteger(round)&&round>=0&&round<=9999)out.profiles[g].drawn[key]=round;
   for(const [key,val] of Object.entries(p.attempts||{})){
@@ -87,7 +90,10 @@ function tasks(lang,kind,review=false){
  }
  // Context and options are frozen for this round so UI, grading and replay agree.
  return chosen.slice(0,review?cfg.count:chosen.length).map(item=>{
-  const r=review?round+1+(record.attempts[item.key]?.n||0):round;
+  // Count this word, not unrelated rounds. Even-sized decks used to lock a
+  // returning word to the same sentence every time.
+  const key=item.w.lang+':'+item.w.word;
+  const r=record.exposure?.[key]??record.drawn?.[key]??0;
   const sentence=LAB?.contextSentence(item.w,r)||item.w.sentence;
   const opt=item.kind==='explain'?null:options(item.w,item.kind,r);
   return {...item,sentence,opt};
@@ -98,7 +104,20 @@ function begin(lang,kind,review=false){
  const items=tasks(lang,kind,review);
  if(!items.length){error=tx(lang,review?'noWrong':'empty');draw();return;}
  session={g:profile(),lang,kind,items,review,idx:0,pick:null,checked:false,correct:0,draft:''};error='';
- if(!review){const p=state.profiles[profile()];p.rounds[lang]++;for(const item of items)p.drawn[item.w.lang+':'+item.w.word]=p.rounds[lang];save();}
+ const p=state.profiles[profile()];p.exposure??={};
+ if(!review){
+  if(p.rounds[lang]>=9999){
+   const keys=Object.keys(p.drawn).filter(k=>k.startsWith(lang+':')).sort((a,b)=>p.drawn[a]-p.drawn[b]);
+   keys.forEach((k,i)=>p.drawn[k]=i+1);p.rounds[lang]=keys.length;
+  }
+  p.rounds[lang]++;
+ }
+ for(const item of items){
+  const key=item.w.lang+':'+item.w.word;
+  p.exposure[key]=((p.exposure[key]??p.drawn[key]??0)+1)%60000;
+  if(!review)p.drawn[key]=p.rounds[lang];
+ }
+ save();
  draw();
 }
 function remember(item,correct){

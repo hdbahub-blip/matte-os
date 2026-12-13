@@ -104,7 +104,7 @@ function render(lang,grade,id,fallback=null,forceSpeech=false){
  const back='#/studio/'+lang+(fallback?'/unit/'+encodeURIComponent(id):'/area/'+encodeURIComponent(lang==='sv'?'Skriva':'Writing'));
  let panel=u.view==='model'?example(d,t,u,variants):u.view==='review'?review(d,t,u):u.view==='speech'&&d.speech?speech(d,t,u,lang,id):write(d,t,u,lang==='sv');
  return '<div class="ls-root wb" data-ls-screen="workbench" lang="'+lang+'"><a class="ls-back" href="'+back+'">‹ '+esc(fallback?(lang==='sv'?'Till momentet':'Back to the skill'):t.home)+'</a>'
- +'<header class="wb-head"><p class="wb-kicker">'+esc(t.kind)+'</p><h1>'+esc(d.title)+'</h1><p>'+esc(d.purpose)+'</p></header>'+nav(t,u,!!d.speech)+panel
+ +'<header class="wb-head"><p class="wb-kicker">'+esc(t.kind)+'</p><h1>'+esc(d.title)+'</h1><p>'+esc(d.purpose)+'</p></header>'+(id==='sv-skriva-argument'?'<a class="sk-launch" href="#/studio/sv/skoluniform/text"><span>Fördjupa dig i skoluniform<small>Hela texten, källor och 20 replikövningar.</small></span></a>':'')+nav(t,u,!!d.speech)+panel
  +(d.challenge&&grade==='grade9'?'<details class="wb-detail wb-challenge"><summary>'+esc(t.additional)+'</summary><p>'+esc(d.challenge)+'</p></details>':'')+'</div>';
 }
 function redraw(target){

@@ -54,7 +54,7 @@ function viewHome(){
    +'<div class="pager">'+btn(esc(l.back),'step','data-s="2"','alt')+'<span></span></div>';
  }
  var more='<details class="card"><summary>'+esc(l.quickRead)+'</summary>'+lessonsHtml()+'</details><details class="card"><summary>'+esc(l.qTitle)+'</summary>'+questionsHtml()+'</details>'+progressHtml();
- return '<section>'+head+resume+'<div class="card">'+dots+body+'</div>'+more+'</section>';
+ return '<section>'+head+resume+(ui.lang==='sv'?'<a class="btn alt" href="./#/studio/sv/skoluniform/duell">Snabbduell · skoluniform →</a>':'')+'<div class="card">'+dots+body+'</div>'+more+'</section>';
 }
 function lessonsHtml(){return '<ol class="lessons">'+C.lessons[ui.lang].map(function(x){return '<li><b>'+esc(x.h)+'</b><p>'+esc(x.t)+'</p><blockquote class="ex">'+esc(x.ex)+'</blockquote></li>';}).join('')+'</ol>';}
 function questionsHtml(){return '<ul class="qcards">'+C.questions[ui.lang].map(function(x){return '<li><b>'+esc(x.q)+'</b><small>'+esc(x.tip)+'</small></li>';}).join('')+'</ul>';}
@@ -64,6 +64,7 @@ function viewPrep(){
  var l=L(),t=D.topicOf({lang:ui.lang,topicId:ui.topic}),tab=ui.prepTab;
  return '<section><a class="back" href="#/home">'+esc(l.back)+'</a><p class="eyebrow">'+esc(l.prepTitle)+'</p><h1 id="h1" tabindex="-1">'+esc(t.q)+'</h1><p class="lead">'+esc(l.prepHint)+'</p>'
   +'<div class="seg" role="tablist">'+['for','against'].map(function(s){return '<button type="button" class="btn alt" role="tab" data-a="preptab" data-s="'+s+'" aria-pressed="'+(tab===s)+'">'+(s==='for'?esc(l.prepFor):esc(l.prepAgainst))+'</button>';}).join('')+'</div>'
+  +(ui.lang==='sv'&&t.id==='uniform'?'<a class="btn alt" href="./#/studio/sv/skoluniform/krav">Öva motargument och granska källor →</a>':'')
   +'<ul class="args '+tab+'">'+(tab==='for'?t.pro:t.con).map(function(a){return '<li>'+esc(a)+'</li>';}).join('')+'</ul>'
   +'<h2>'+esc(l.prepQs)+'</h2><ul class="qcards">'+t.asks.map(function(a){return '<li><b>'+esc(a)+'</b></li>';}).join('')+'</ul>'
   +btn('▶ '+esc(l.start),'start','','big')+'</section>';

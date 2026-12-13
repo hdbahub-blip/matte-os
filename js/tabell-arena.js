@@ -70,11 +70,16 @@ function table(v){
  shell('<button class="linkback" data-to="home">← Alla tabeller</button><section class="tableintro"><div><span class="eyebrow">LÄS · FÖRSTÅ · TRÄNA</span><h1 class="title">'+n+':ans tabell</h1><p>Alla multiplikationer från '+n+' × 1 till '+n+' × 10.</p></div><div class="table-score"><strong>'+s.best+'/10</strong><small>Bästa runda</small></div></section>'+tableExample(n)+'<section class="card"><div class="refhead"><h2>Hela '+n+':an</h2><div class="study-visibility"><span class="mut">'+(studyAnswersHidden?'Svaren är dolda':'Alla svar synliga')+'</span>'+toggle+'</div></div><div class="reference">'+rows+'</div><div class="study-tip"><b>Så kan du öva:</b> '+(studyAnswersHidden?'Försök säga svaret och tryck sedan Visa svar på den raden. Du kan visa alla svar när du vill.':'Göm svaren med knappen ovanför. Försök svara själv och visa ett svar i taget.')+'</div><div class="under-reference"><a class="btn" href="#/tabell/practice/'+n+'">Träna '+n+':an · 10 frågor</a>'+(reducedMotion()?'':'<button class="btn ghost" data-act="autonext" aria-pressed="'+autoNext+'">'+(autoNext?'Automatiskt nästa efter rätt svar: på':'Färre tryck: automatiskt nästa efter rätt svar (valfritt)')+'</button>')+'<button class="btn ghost" data-to="home">Välj en annan tabell</button></div></section><p class="subtle">'+(s.stable?'Sitter stabilt: minst 9/10 på två olika dagar.':s.tries?'Du har gjort '+s.tries+' rundor. För stabil markering krävs 9/10 på två olika dagar.':'Börja med att läsa tabellen och testa sedan dig själv.')+'</p>');
 }
 function tableQs(t){return shuffle(Array.from({length:10},(_,i)=>({a:t,b:i+1})))}
+// A single table has exactly ten facts. For a mixed round we can also
+// avoid the previous twenty, treating a × b and b × a as the same fact.
+const previousMixed=new WeakMap();
 function mixedQs(){
- const seen=new Set(),qs=[],add=(a,b)=>{const k=key(a,b);if(seen.has(k))return false;seen.add(k);qs.push({a,b});return true};
+ const profile=E.prof(pid()),seen=new Set(previousMixed.get(profile)||[]),qs=[],add=(a,b)=>{const k=key(a,b);if(seen.has(k))return false;seen.add(k);qs.push({a,b});return true};
  for(const a of shuffle(Array.from({length:10},(_,i)=>i+1)))for(const b of shuffle(Array.from({length:10},(_,i)=>i+1))){if(add(a,b))break}
  for(const a of shuffle(Array.from({length:10},(_,i)=>i+1)))for(const b of shuffle(Array.from({length:10},(_,i)=>i+1))){if(qs.length>=20)break;add(a,b)}
- return shuffle(qs.slice(0,20));
+ const result=shuffle(qs.slice(0,20));
+ previousMixed.set(profile,result.map(q=>key(q.a,q.b)));
+ return result;
 }
 
 function selectedQs(tables,count=10){
@@ -174,7 +179,10 @@ function timedDuelPhase(phase,seconds,onExpire){
 }
 function beginDuel(){
  stopDuelTimer();
- const qs=shuffle(duelPrefs.tables.flatMap(t=>tableQs(t))).slice(0,10);
+ const pairs=new Set();
+ const qs=shuffle(duelPrefs.tables.flatMap(t=>tableQs(t))).filter(q=>{
+  const id=key(q.a,q.b);if(pairs.has(id))return false;pairs.add(id);return true;
+ }).slice(0,10);
  duel={qs,i:0,score:[0,0],names:duelPrefs.names.slice(),firstSec:duelPrefs.firstSec,secondSec:duelPrefs.secondSec,phase:'buzz',who:null,awardedTo:null,deadline:null};
  go('duel/play');
 }
