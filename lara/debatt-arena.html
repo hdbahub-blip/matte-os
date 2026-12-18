@@ -1,52 +1,59 @@
 <!doctype html>
-<html lang="sv">
-<head>
+<html lang="sv"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#151d36">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#111522">
 <title>Debattarenan · Matte OS</title>
 <style>
-*{box-sizing:border-box} :root{color-scheme:dark;--bg:#11182c;--panel:#202b46;--text:#fff8ee;--muted:#c0c9df;--line:#46516b;--gold:#ffdc94;--green:#a9efd4;--pink:#ffb8cb}
-body{margin:0;background:radial-gradient(ellipse at 90% 0%,#502239 0,transparent 45%),var(--bg);color:var(--text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
-main{width:min(100%,660px);margin:auto;padding:20px 18px max(32px,env(safe-area-inset-bottom))}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px;gap:12px}a{color:inherit;text-decoration:none}header a{color:var(--muted);font-weight:700;padding:10px 0}header span{font-size:12px;font-weight:800;letter-spacing:.13em;color:var(--gold)}
-h1{font-size:clamp(34px,8vw,52px);letter-spacing:-.05em;line-height:1.04;margin:0 0 7px}p{margin:0}.lead{color:var(--muted);margin-bottom:20px}.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:15px}
-details{border:1px solid var(--line);border-radius:16px;background:#1a253e;padding:12px 14px}summary{cursor:pointer;font-weight:750;min-height:26px;display:list-item}summary::marker{color:var(--gold)}details[open]{grid-column:1/-1}details p{font-size:14px;color:var(--muted);margin:8px 0}label{display:block;color:var(--muted);font-size:14px;margin:10px 0 5px}
-input,select,button{font:inherit}input,select{width:100%;padding:12px;border:1px solid #687590;border-radius:12px;background:#101a30;color:var(--text);min-height:48px}button{cursor:pointer;border:0;border-radius:14px;min-height:46px;font-weight:800;color:var(--text);background:#33425e;padding:10px 14px}button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:3px}button:active{transform:scale(.98)}button:disabled{opacity:.55;cursor:not-allowed}
-.filter{display:flex;align-items:center;gap:12px;margin:0 0 13px}.filter label{margin:0;white-space:nowrap}.filter select{flex:1;min-width:0}.card{position:relative;overflow:hidden;padding:25px 22px 28px;border-radius:27px;background:linear-gradient(145deg,#69324c,#3a294b 65%,#26365b);border:1px solid #a36983;min-height:214px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 18px 40px #060b1e44}.card:after{content:"";position:absolute;width:190px;height:190px;border:1px solid #f8b9b31c;border-radius:50%;right:-72px;top:-85px;box-shadow:0 0 0 22px #f8b9b309,0 0 0 45px #f8b9b309;pointer-events:none}
-.meta{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#ffe0a6}.card h2{font-size:clamp(26px,6.6vw,40px);line-height:1.16;letter-spacing:-.035em;margin:28px 0 4px;overflow-wrap:anywhere;position:relative;z-index:1}.teams{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.team{min-width:0;background:#1b3c3a;border:1px solid #40736a;border-radius:18px;padding:15px 13px}.team.no{background:#45293d;border-color:#80536b}.team h3{margin:0;font-size:13px;letter-spacing:.09em;color:var(--green)}.team.no h3{color:var(--pink)}.team p{margin:6px 0 0;font-weight:800;font-size:clamp(17px,4.5vw,24px);overflow-wrap:anywhere}.draw{width:100%;color:#202036;background:linear-gradient(100deg,#ffdf9a,#ffc57d);font-size:19px;min-height:58px;box-shadow:0 7px 22px #ffc57d25}.secondary{display:flex;gap:10px;margin-top:10px}.secondary button{flex:1;font-size:14px;background:#25334f;border:1px solid #46516b}.hint{color:var(--muted);font-size:13px;margin:14px 0;line-height:1.5}.old{display:block;color:var(--muted);font-size:14px;text-align:center;padding:12px}.save{margin-top:12px;width:100%;background:#405575}.custom-list{padding:0;list-style:none;margin:10px 0}.custom-list li{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.custom-list button{font-size:13px;flex-shrink:0}.status{color:var(--gold);min-height:20px;font-size:13px;margin-top:7px}.pulse{animation:appear .24s ease-out}@keyframes appear{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-
-[hidden]{display:none!important}.card{min-height:190px;isolation:isolate}.card h2{margin:21px 0 2px}.card:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 95% 0%,#ffb77b22,transparent 58%);z-index:-1;pointer-events:none}
-.card[data-kind="viral"]{background:linear-gradient(145deg,#283d70,#572953)}.card[data-kind="society"]{background:linear-gradient(145deg,#1f4c51,#233657)}.card[data-kind="style"]{background:linear-gradient(145deg,#793b5c,#49325d)}.card[data-kind="imagine"]{background:linear-gradient(145deg,#4d3881,#202e60)}.card[data-kind="choices"]{background:linear-gradient(145deg,#623d3e,#3b2e4c)}
-.gamebar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.gamebar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:67px;padding:8px 4px;font-size:15px;background:#1f2c46;border:1px solid #495875;color:var(--gold)}.gamebar small{font-size:11px;font-weight:600;color:var(--muted)}.gamebar button[aria-pressed="true"]{border-color:var(--gold);background:#33344a}.gamebar button#clock-btn{font-variant-numeric:tabular-nums}.gamebar button.timeup{border-color:#ffb8cb;color:#ffb8cb}.twist{margin-top:10px;padding:15px;border-radius:16px;border:1px solid #bb8bc8;background:#3b2d53}.twist strong{font-size:12px;letter-spacing:.13em;color:#e8c1f4}.twist p{font-size:17px;font-weight:700;margin-top:6px;overflow-wrap:anywhere}.vote-panel{margin-top:10px;padding:14px;border:1px solid var(--line);border-radius:16px;background:#1b263e}.vote-panel h3{margin:0 0 10px;font-size:17px}.vote-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.vote-actions button:first-child{background:#1b3c3a;color:var(--green)}.vote-actions button:nth-child(2){background:#45293d;color:var(--pink)}.vote-panel .hint{margin:8px 0 0}.score-panel{margin-top:10px}.score-panel summary{color:var(--gold)}.score-list{margin:10px 0;padding:0;list-style:none}.score-list li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;overflow-wrap:anywhere;border-bottom:1px solid var(--line)}.score-list b{flex-shrink:0;color:var(--gold);font-variant-numeric:tabular-nums}.score-panel button{font-size:13px;width:100%}.team.winner{outline:2px solid #ffdc94;outline-offset:-2px;box-shadow:0 0 14px #ffdc9430}.team.winner h3:after{content:" ★";color:var(--gold)}.status:empty{min-height:0;margin:0}.status:not(:empty){padding:6px 0}.filter label{font-weight:700}.draw{position:relative}.draw:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 1px 0 #fff8}
-@media(max-width:480px){main{padding-top:12px;padding-left:16px;padding-right:16px}header{margin-bottom:13px}h1{font-size:clamp(32px,8.5vw,45px)}.lead{margin-bottom:14px;font-size:15px}.tools{margin-bottom:10px}.tools details{padding:9px 10px;font-size:14px}.filter{margin-bottom:10px}.card{min-height:170px;padding:18px 17px 20px}.card h2{font-size:clamp(25px,6.6vw,35px);margin-top:18px}.teams{margin:10px 0}.team{padding:12px}.team h3{font-size:11px}.draw{min-height:53px}.secondary{margin-top:8px}.secondary button{font-size:13px;padding:8px 7px}.gamebar{margin-top:8px}.gamebar button{min-height:57px}.hint{margin:12px 0}}
+:root{color-scheme:dark;--bg:#101320;--surface:#1c2335;--line:#364057;--text:#fffaf4;--muted:#c0c5d5;--accent:#f9d694;--ink:#221c2a;--green:#b7f4df;--pink:#ffc2d8;--glow:#844c70}
+*{box-sizing:border-box} [hidden]{display:none!important} body{margin:0;color:var(--text);background:radial-gradient(ellipse at 92% 0%,#592c45 0,transparent 45%),radial-gradient(ellipse at 0% 57%,#26395c 0,transparent 55%),var(--bg);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100dvh}
+body.arcade{--accent:#d8f78b;--glow:#7355bd;background:radial-gradient(ellipse at 92% 0%,#543e89 0,transparent 56%),radial-gradient(ellipse at 0% 60%,#2c4156 0,transparent 50%),#141223}
+main{width:min(100%,650px);margin:auto;padding:14px 18px max(25px,env(safe-area-inset-bottom))}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:12px}a{color:inherit;text-decoration:none}header a{color:var(--muted);font-size:14px;font-weight:700;padding:10px 0}.brand{letter-spacing:.15em;font-size:11px;font-weight:800;color:var(--accent)}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(35px,8vw,52px);letter-spacing:-.055em;line-height:1.04}h2{font-size:clamp(24px,6.1vw,36px);letter-spacing:-.035em;line-height:1.17;overflow-wrap:anywhere}h3{font-size:17px}p,.muted{color:var(--muted)}small{font-size:12px;color:var(--muted)}.eyebrow{letter-spacing:.13em;text-transform:uppercase;font-size:11px;font-weight:850;color:var(--accent)}.lead{margin-top:8px;font-size:15px}.hero{padding:10px 0 17px}
+button,input,select{font:inherit}button{border:1px solid var(--line);border-radius:15px;background:#252e42;color:var(--text);font-weight:750;min-height:46px;padding:10px 13px;cursor:pointer;transition:transform .16s,background .16s;overflow-wrap:anywhere;touch-action:manipulation}button:active{transform:scale(.97)}button:disabled{opacity:.5;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}input,select{display:block;width:100%;min-height:46px;background:#111a2d;color:var(--text);border:1px solid #536078;border-radius:12px;padding:10px 12px}label{display:block;font-size:13px;font-weight:650;color:var(--muted);margin:10px 0 5px}
+.primary{border:0;background:linear-gradient(115deg,var(--accent),#ffba7d);color:var(--ink);font-size:18px;font-weight:900;min-height:57px;width:100%;box-shadow:0 10px 28px #0004,inset 0 1px 0 #fff8}.arcade .primary{background:linear-gradient(115deg,var(--accent),#93e4bd)}.ghost{background:#ffffff09}.row{display:flex;gap:9px;align-items:center}.row>*{min-width:0}.row button{flex:1}.stack{display:grid;gap:12px}.modes{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:0 0 13px}
+.mode{position:relative;text-align:left;overflow:hidden;padding:15px 13px;border-radius:21px;min-height:118px;background:linear-gradient(140deg,#513653,#26334e);box-shadow:0 9px 23px #0002}.mode[data-mode=arcade]{background:linear-gradient(140deg,#50377e,#26233e)}.mode[aria-pressed=true]{border:2px solid var(--accent);box-shadow:0 0 0 3px #ffffff0b;padding:14px 12px}.mode .glyph{font-size:29px;display:block;margin-bottom:5px}.mode strong{display:block;font-size:22px;letter-spacing:-.04em}.mode small{display:block;font-weight:500}.mode .check{position:absolute;top:10px;right:11px;font-size:13px;color:var(--accent)}
+.panel,details{background:#1b2336d9;border:1px solid var(--line);border-radius:19px;padding:13px;margin:0 0 11px}summary{cursor:pointer;min-height:23px;font-weight:750}summary::marker{color:var(--accent)}details p{font-size:13px;margin:8px 0}.setting{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}.setting span{font-size:14px;font-weight:750}.chips{display:flex;gap:5px;margin-bottom:14px}.chips:last-child{margin-bottom:0}.chips button{flex:1;min-width:0;padding:8px 3px;font-size:13px;min-height:41px;border-radius:10px}.chips button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--ink)}
+.quicktools{display:grid;grid-template-columns:1fr 1fr;gap:9px}.quicktools details{margin:0 0 12px;font-size:14px}.quicktools details[open]{grid-column:1/-1}.custom-list{padding:0;list-style:none;margin:8px 0}.custom-list li{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:7px 0;font-size:13px;overflow-wrap:anywhere}.custom-list button{font-size:12px;flex-shrink:0}.status{font-size:13px;color:var(--accent);margin-bottom:9px}.status:empty{display:none}.checkrow{display:flex;gap:10px;align-items:center;margin:10px 0}.checkrow input{width:20px;min-height:20px;height:20px;accent-color:var(--accent)}.checkrow label{margin:0;color:var(--text)}
+.hud{display:flex;align-items:center;justify-content:space-between;margin:5px 0 8px;gap:8px}.hud button{min-height:40px;padding:7px 11px;font-size:13px}.progress{height:5px;background:#ffffff1a;border-radius:10px;overflow:hidden;margin-bottom:12px}.progress i{height:100%;display:block;background:var(--accent);border-radius:10px;transition:width .5s}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}.team{min-width:0;position:relative;padding:11px 12px;border:1px solid #487965;border-radius:18px;background:linear-gradient(145deg,#244b48,#1d3139);overflow:hidden}.team.con{background:linear-gradient(145deg,#593645,#322a3f);border-color:#936078}.team.active{outline:2px solid var(--accent);outline-offset:0;box-shadow:0 0 25px #f9d69420}.team .side{font-size:12px;letter-spacing:.09em;color:var(--green);font-weight:850}.team.con .side{color:var(--pink)}.faces{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.avatar{display:inline-grid;place-items:center;min-width:32px;height:32px;border-radius:11px;background:linear-gradient(155deg,#597196,#2e354e);font-size:20px;box-shadow:0 3px 7px #0003}.team.con .avatar{background:linear-gradient(155deg,#9e587f,#58344c)}.team strong{display:block;font-size:17px;overflow-wrap:anywhere;line-height:1.23}.audience{font-size:12px;color:var(--muted);text-align:center;margin:0 0 10px}
+.stage{position:relative;text-align:center;isolation:isolate;overflow:hidden;background:linear-gradient(150deg,#71445d,#322c50 69%,#293651);border:1px solid #9b728a;border-radius:26px;padding:24px 17px;min-height:206px;display:flex;flex-direction:column;justify-content:center;gap:12px;box-shadow:0 18px 38px #0003}.stage:after{content:"";position:absolute;z-index:-1;right:-60px;top:-95px;width:240px;height:240px;border:1px solid #ffffff15;box-shadow:0 0 0 24px #ffffff06,0 0 0 49px #ffffff05;border-radius:100%}.stage[data-kind=chat]{background:linear-gradient(145deg,#214f66,#252b49);border-color:#6590a8}.stage[data-kind=rank],.stage[data-kind=choice]{background:linear-gradient(145deg,#56428a,#2e2850);border-color:#9c85d2}.stage[data-kind=flag]{background:linear-gradient(145deg,#4c684c,#3d3549);border-color:#87a185}.stage[data-kind=real]{background:linear-gradient(145deg,#225a58,#263a4d);border-color:#62978c}.stage[data-kind=trial],.stage[data-kind=boss]{background:linear-gradient(145deg,#76542e,#423143);border-color:#d0aa70}.stage[data-kind=secret]{background:linear-gradient(145deg,#435082,#39294e);border-color:#9c83d2}.stage[data-kind=arcade]{background:linear-gradient(145deg,#6a3ac1,#302653);border-color:#b79af8}.stage .symbol{font-size:35px;line-height:1.05;filter:drop-shadow(0 5px 10px #0004);animation:float 3s ease-in-out infinite}.stage .sub{font-size:13px;color:#eee0ee}.stage.reveal{animation:reveal .48s cubic-bezier(.15,.8,.2,1.1)}.chat{display:grid;gap:7px;text-align:left;margin:2px 0}.bubble{max-width:94%;padding:9px 12px;background:#fff2;border:1px solid #ffffff26;border-radius:15px;font-size:14px;overflow-wrap:anywhere}.bubble:nth-child(even){justify-self:end;background:#40677a}.bubble b{font-size:10px;display:block;color:#b9daf1}.choices{display:grid;grid-template-columns:1fr 1fr;gap:7px}.choice{padding:14px 8px;border:1px solid #fff4;border-radius:13px;font-weight:750;background:#ffffff13;overflow-wrap:anywhere}.rank-list{display:grid;gap:5px;text-align:left}.rank-list div{background:#ffffff19;padding:8px 11px;border-radius:10px;font-size:14px}
+.coin{display:grid;place-items:center;border:6px solid #e6b15d;outline:1px solid #fff1b1;outline-offset:-11px;width:126px;height:126px;border-radius:50%;margin:5px auto;background:linear-gradient(140deg,#fff1bc,#e8ba6a 48%,#be7a32);box-shadow:0 8px 0 #8e5927,0 0 35px #ffc66035;color:#855421;font-size:53px;font-weight:950;transform-style:preserve-3d}.coin.flip{animation:flip .95s cubic-bezier(.2,.8,.25,1)}.timebox{margin:10px 0;text-align:center;padding:12px;border:1px solid var(--line);background:#12192ac9;border-radius:20px}.timebox .speaker{font-size:17px;font-weight:850;color:var(--accent)}.clock{font-size:48px;line-height:1.1;font-weight:950;letter-spacing:-.06em;font-variant-numeric:tabular-nums;margin:5px 0}.clock.urgent{color:#ffb4ba;animation:throb .75s infinite alternate}.clockbar{height:6px;background:#fff2;border-radius:8px;overflow:hidden}.clockbar i{display:block;height:100%;background:var(--accent);transition:width .2s linear;border-radius:8px}.controls{display:grid;gap:9px;margin-top:12px}.twist{background:#49365c;border:1px dashed #d3a9ed;border-radius:14px;padding:11px;color:#f5dcff;font-size:14px;font-weight:700;margin:9px 0}.scoreline{font-size:13px;color:var(--muted);margin:8px 0;text-align:center;overflow-wrap:anywhere}.scoregrid{display:grid;gap:7px;text-align:left}.scoregrid div{display:flex;justify-content:space-between;gap:12px;background:#ffffff13;border-radius:12px;padding:10px 12px;font-size:14px;overflow-wrap:anywhere}.scoregrid b{color:var(--accent);text-align:right;min-width:0;overflow-wrap:anywhere}.confetti{position:fixed;top:-22px;font-size:15px;z-index:10;pointer-events:none;animation:fall 1.8s linear forwards}.foot{color:var(--muted);font-size:12px;text-align:center;margin:13px 0 0}.vote{background:#244b48;color:var(--green);border-color:#487965}.vote.con{background:#593645;color:var(--pink);border-color:#936078}.rankbuttons{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.rankbuttons button{padding:4px}.tally{color:var(--accent)}
+@keyframes reveal{from{opacity:.15;transform:perspective(650px) rotateY(55deg) scale(.91)}to{opacity:1;transform:none}}@keyframes float{50%{transform:translateY(-5px)}}@keyframes flip{0%{transform:translateY(0) rotateY(0)}40%{transform:translateY(-29px) rotateY(820deg)}100%{transform:translateY(0) rotateY(1440deg)}}@keyframes fall{to{transform:translateY(110vh) rotate(620deg);opacity:.2}}@keyframes throb{to{opacity:.65}}
+@media(max-width:380px){main{padding-left:12px;padding-right:12px}.stage{padding:20px 12px}.mode{min-height:108px;padding:12px 10px}.mode[aria-pressed=true]{padding:11px 9px}.chips button{font-size:12px}.clock{font-size:40px}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style></head>
 <body><main>
-<header><a href="./#/studio/sv">‹ Svenska</a><span>MATTE OS</span></header>
-<h1>Debattarenan<span aria-hidden="true">.</span></h1><p class="lead">Välj ett ämne, ta din sida och överraska alla.</p>
-<div class="tools">
-<details id="players-panel"><summary>Deltagare <span id="player-count"></span></summary><p>Skriv namnen på alla som är med, åtskilda med kommatecken. Bara på den här enheten.</p>
-<form id="players-form"><label for="players">Namn (2–12 personer)</label><input id="players" maxlength="240" autocomplete="off" placeholder="Spelare 1, Spelare 2"><label for="mode">Spelsätt</label><select id="mode"><option value="teams">Alla spelar i två lag</option><option value="duel">Två lottas, övriga lyssnar</option></select><button class="save">Spara deltagare</button></form></details>
-<details id="custom-panel"><summary>＋ Eget ämne</summary><p>Lägg till ett påstående eller en ja/nej-fråga, så kommer det med i lottningen.</p><form id="custom-form"><label for="custom">Ämne eller fråga</label><input id="custom" maxlength="180" required placeholder="Ska alla ha sovmorgon på fredagar?"><button class="save">Lägg till ämne</button></form><ul class="custom-list" id="custom-list"></ul><button id="clear-custom" type="button" hidden>Rensa egna ämnen</button></details>
+<header><a href="./#/studio/sv">‹ Svenska</a><span class="brand">MATTE OS</span></header>
+<section id="home">
+<div class="hero"><h1>Debattarenan.</h1><p class="lead">Välj läge. Utmana varandra. Vem övertygar bäst?</p></div>
+<div class="modes" aria-label="Spelläge">
+<button class="mode" data-mode="royale" aria-pressed="true"><span class="glyph" aria-hidden="true">♛</span><strong>Royale</strong><small>Varierade dueller</small><span class="check">●</span></button>
+<button class="mode" data-mode="arcade" aria-pressed="false"><span class="glyph" aria-hidden="true">⚡</span><strong>Arcade</strong><small>Snabbt och oväntat</small><span class="check"></span></button>
 </div>
-<div class="filter"><label for="category">Ämnesmix</label><select id="category"><option value="all">🎲 Alla ämnen (slumpa)</option><option value="fun">⚡ Humor</option><option value="viral">📲 Internet & spel</option><option value="youth">☀️ Vardag</option><option value="style">✨ Trender & kultur</option><option value="deep">💬 Relationer</option><option value="society">🌍 Samhälle</option><option value="imagine">🌌 Fantasi</option><option value="choices">🎭 Dilemman</option><option value="own">✍️ Egna ämnen</option></select></div>
-<section aria-live="polite" aria-atomic="true" id="result"><div class="card" id="card"><div class="meta"><span id="tag">🎲 600 ämnen</span><span id="round">Runda 0</span></div><h2 id="topic">Vad ska vi debattera?</h2></div>
-<div class="teams"><div class="team"><h3>✓ FÖR / JA</h3><p id="pro">—</p></div><div class="team no"><h3>× EMOT / NEJ</h3><p id="con">—</p></div></div><p id="audience" class="hint" hidden></p></section>
-<button type="button" class="draw" id="draw">⤨ Slumpa debatt</button>
-<div class="secondary"><button id="reroll" disabled>⟳ Lotta om roller</button><button id="swap" disabled>⇄ Byt sida</button></div>
-<div class="gamebar" id="gamebar" hidden>
-<button id="clock-btn" type="button" aria-pressed="false"><span aria-hidden="true">◷</span> <span id="clock">45 s</span><small id="clock-caption">Starta tid</small></button>
-<button id="twist-btn" type="button"><span aria-hidden="true">✦</span> Joker<small>Ny utmaning</small></button>
-<button id="vote-btn" type="button" aria-expanded="false" aria-controls="vote-panel"><span aria-hidden="true">★</span> Rösta<small>Vem vann?</small></button>
+<div class="panel">
+<div class="setting"><span>Antal rundor</span><small id="round-hint">5 rundor</small></div><div class="chips" id="round-options"></div>
+<div class="setting"><span>Tid per person</span><small id="time-hint">30 sekunder</small></div><div class="chips" id="time-options"></div>
+<div class="setting"><span>Spelsätt</span></div><div class="chips" id="format-options"></div>
 </div>
-<aside id="twist-panel" class="twist" hidden aria-live="polite"><strong>✦ JOKER</strong><p id="twist-text"></p></aside>
-<section class="vote-panel" id="vote-panel" hidden aria-label="Rösta om bästa argument"><h3>Vem övertygade mest?</h3><div class="vote-actions"><button data-vote="pro" type="button">FÖR</button><button data-vote="con" type="button">EMOT</button><button data-vote="draw" type="button">Båda</button></div><p class="hint">En gemensam röst per runda. En stjärna till varje spelare på vinnande sida.</p></section>
-<details id="score-panel" class="score-panel" hidden><summary>★ Stjärnor <span id="score-total">0</span></summary><ul id="score-list" class="score-list"></ul><button id="score-reset" type="button">Nollställ stjärnor</button></details>
-<div id="status" class="status" role="status"></div>
-<p class="hint">Argumentera mot åsikten, inte personen. Roller är lottade – de behöver inte vara era riktiga åsikter. Hoppa över ett ämne om ni vill.</p>
-<a class="old" href="./debatt.html">Vill ni träna med argumentkort och jokrar? ›</a>
-<noscript>Aktivera JavaScript för att spela.</noscript>
-</main>
-<script>
+<div class="quicktools">
+<details id="players-panel"><summary>👥 Deltagare <span id="player-count"></span></summary><p>Skriv namnen på alla som är med. Namn sparas bara här.</p><form id="players-form"><label for="players">2–12 olika namn, med kommatecken</label><input id="players" maxlength="300" autocomplete="off" placeholder="Spelare 1, Spelare 2"><button class="primary" style="margin-top:9px;font-size:15px">Spara deltagare</button></form></details>
+<details id="custom-panel"><summary>＋ Eget ämne</summary><form id="custom-form"><label for="custom">Fråga eller påstående</label><input id="custom" maxlength="180" required placeholder="Ska alla ha sovmorgon på fredagar?"><button class="primary" style="margin-top:9px;font-size:15px">Lägg till</button></form><ul class="custom-list" id="custom-list"></ul><button id="clear-custom" type="button" hidden>Rensa egna ämnen</button></details>
+</div>
+<details id="settings"><summary>⚙ Fler inställningar</summary><label for="category">Ämnesmix</label><select id="category"><option value="all">🎲 Blanda allt</option><option value="fun">Humor</option><option value="viral">Internet &amp; spel</option><option value="youth">Vardag</option><option value="style">Trender &amp; kultur</option><option value="deep">Relationer</option><option value="society">Samhälle</option><option value="imagine">Fantasi</option><option value="choices">Dilemman</option><option value="own">Egna ämnen</option></select>
+<div class="checkrow"><input type="checkbox" id="sound"><label for="sound">Ljudeffekter</label></div><div class="checkrow"><input type="checkbox" id="vibrate"><label for="vibrate">Vibrationer (om enheten stödjer det)</label></div><div class="checkrow"><input type="checkbox" id="twists" checked><label for="twists">Överraskningar och extrarundor</label></div>
+</details>
+<div class="status" id="status" role="status"></div>
+<button class="primary" id="play">Spela nu ✦</button><p class="foot" id="bank-count"></p>
+</section>
+<section id="game" hidden>
+<div class="hud"><span class="eyebrow" id="hud"></span><button id="exit" class="ghost">Avsluta</button></div><div class="progress"><i id="progress"></i></div>
+<div id="stage" class="stage" aria-live="polite"></div>
+<div class="teams" id="teams" hidden><div class="team" id="pro-team"><span class="side" id="pro-label">FÖR / JA</span><div class="faces" id="pro-faces"></div><strong id="pro"></strong></div><div class="team con" id="con-team"><span class="side" id="con-label">EMOT / NEJ</span><div class="faces" id="con-faces"></div><strong id="con"></strong></div></div>
+<div class="audience" id="audience" hidden></div>
+<div id="twist" class="twist" hidden></div>
+<div class="timebox" id="timebox" hidden><div class="eyebrow" id="phase-label"></div><div class="speaker" id="speaker"></div><div class="clock" id="clock" aria-live="off"></div><div class="clockbar" id="clockbar"><i id="clockfill"></i></div></div>
+<div id="controls" class="controls"></div><p class="scoreline" id="scoreline"></p>
+</section>
+</main><script>
 'use strict';
 const BANK={
 fun:[
@@ -88,43 +95,253 @@ const TWISTS=[
 'Säg vilken konsekvens som skulle synas först om ditt förslag blev verklighet.',
 'Ge det starkaste argumentet du kan komma på för den andra sidan.'
 ];
-const $=id=>document.getElementById(id), KEY='matteos.debattarena.v1';
-const defaults=['Spelare 1','Spelare 2'];
-function unique(items){return [...new Map(items.map(s=>[s.toLocaleLowerCase('sv'),s])).values()]}
-function clean(s,n){return typeof s==='string'?s.trim().replace(/\s+/g,' ').slice(0,n):''}
-let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{}
-let names=unique((Array.isArray(saved.names)?saved.names:[]).map(s=>clean(s,24)).filter(Boolean)).slice(0,12);if(names.length<2)names=defaults.slice();
-let own=unique((Array.isArray(saved.own)?saved.own:[]).map(s=>clean(s,180)).filter(Boolean)).slice(0,150);
-let score=new Map(), awarded=false, twistHistory=[], timer=null, left=45, deadline=0;
-let mode=saved.mode==='duel'?'duel':'teams',seen=new Set(),current=null,round=0,roles=null;
-function persist(){try{localStorage.setItem(KEY,JSON.stringify({names,own,mode}));return true}catch{return false}}
-function message(s){$('status').textContent=s}
-function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function pool(){const c=$('category').value;return Object.entries({...BANK,own}).filter(([k])=>c==='all'||k===c).flatMap(([k,arr])=>arr.map(t=>({k,t})))}
-function assign(){let list=shuffle(names),cut=mode==='duel'?1:Math.floor(list.length/2)+(list.length%2&&Math.random()<.5?1:0);return {pro:list.slice(0,cut),con:list.slice(cut,mode==='duel'?2:undefined),audience:mode==='duel'?list.slice(2):[]}}
-function renderRoles(){$('pro').textContent=roles.pro.join(' · ');$('con').textContent=roles.con.join(' · ');$('audience').hidden=!roles.audience.length;$('audience').textContent=roles.audience.length?'Lyssnar: '+roles.audience.join(' · '):''}
-function updatePlayers(){$('player-count').textContent='· '+names.length;$('players').value=names.join(', ');$('mode').value=mode}
-function updateOwn(){const ul=$('custom-list');ul.replaceChildren();own.forEach((s,i)=>{const li=document.createElement('li'),span=document.createElement('span'),btn=document.createElement('button');span.textContent=s;btn.type='button';btn.textContent='Ta bort';btn.setAttribute('aria-label','Ta bort '+s);btn.onclick=()=>{own.splice(i,1);const ok=persist();updateOwn();message(ok?'Ämnet togs bort.':'Ämnet togs bort för det här passet.');};li.append(span,btn);ul.append(li)});$('clear-custom').hidden=!own.length}
-function clearClock(){if(timer!==null){clearInterval(timer);timer=null}left=45;deadline=0;clockView()}
-function clockView(){$('clock').textContent=left+' s';$('clock-btn').setAttribute('aria-pressed',String(timer!==null));$('clock-btn').classList.toggle('timeup',left===0);$('clock-caption').textContent=timer!==null?'Pausa':left===0?'Starta om':left<45?'Fortsätt':'Starta tid'}
-function tick(){left=Math.max(0,Math.ceil((deadline-Date.now())/1000));if(!left){clearInterval(timer);timer=null;message('Tiden är ute! Låt nästa person tala.')}clockView()}
-function toggleClock(){if(!current)return;if(timer!==null){tick();if(timer!==null){clearInterval(timer);timer=null}}else{if(left===0)left=45;deadline=Date.now()+left*1000;timer=setInterval(tick,200)}clockView()}
-function scoreView(){const ul=$('score-list');ul.replaceChildren();let total=0;[...names].sort((a,b)=>(score.get(b)||0)-(score.get(a)||0)).forEach(n=>{const li=document.createElement('li'),span=document.createElement('span'),v=document.createElement('b');span.textContent=n;const num=score.get(n)||0;total+=num;v.textContent='★ '+num;li.append(span,v);ul.append(li)});$('score-total').textContent=total}
-function clearWinner(){['pro','con'].forEach(k=>{$(k).parentElement.classList.remove('winner')})}
-function resetRound(){awarded=false;clearClock();clearWinner();$('twist-panel').hidden=true;$('vote-panel').hidden=true;$('vote-btn').setAttribute('aria-expanded','false');$('vote-btn').disabled=false;$('gamebar').hidden=false;$('score-panel').hidden=false;scoreView()}
-function vote(side){if(!current||awarded)return;awarded=true;clearClock();const winners=side==='draw'?[...roles.pro,...roles.con]:roles[side];for(const n of winners)score.set(n,(score.get(n)||0)+1);clearWinner();for(const k of (side==='draw'?['pro','con']:[side]))$(k).parentElement.classList.add('winner');$('vote-panel').hidden=true;$('vote-btn').disabled=true;$('vote-btn').setAttribute('aria-expanded','false');$('reroll').disabled=true;$('swap').disabled=true;$('score-panel').open=true;scoreView();message('★ '+(side==='draw'?'Båda sidor':winners.join(' · '))+' får en stjärna!')}
-function draw(){const all=pool();if(!all.length){message('Lägg till ett eget ämne först.');$('custom-panel').open=true;$('custom').focus();return}let options=all.filter(x=>!seen.has(x.t));if(!options.length){all.forEach(x=>seen.delete(x.t));options=all.filter(x=>x.t!==current?.t);if(!options.length)options=all}current=options[Math.floor(Math.random()*options.length)];seen.add(current.t);roles=assign();round++;resetRound();$('card').dataset.kind=['viral','society','style','imagine','choices'][Math.floor(Math.random()*5)];$('round').textContent='Runda '+round;$('tag').textContent='Debattkort';$('topic').textContent=current.t;renderRoles();$('reroll').disabled=false;$('swap').disabled=false;$('card').classList.remove('pulse');void $('card').offsetWidth;$('card').classList.add('pulse');$('draw').textContent='⤨ Nästa debatt';message('')}
-$('players-form').addEventListener('submit',e=>{e.preventDefault();const list=unique($('players').value.split(/[,;\n]+/).map(x=>clean(x,24)).filter(Boolean));if(list.length<2||list.length>12){message('Skriv 2–12 olika namn.');return}names=list;mode=$('mode').value;const ok=persist();updatePlayers();$('players-panel').open=false;if(current&&!awarded){roles=assign();renderRoles()}scoreView();message(ok?'Deltagarna sparades.':'Deltagarna gäller för det här passet.')});
-$('custom-form').addEventListener('submit',e=>{e.preventDefault();const t=clean($('custom').value,180);if(t.length<3){message('Skriv en fråga eller ett påstående.');return}if([...Object.values(BANK).flat(),...own].some(s=>s.toLocaleLowerCase('sv')===t.toLocaleLowerCase('sv'))){message('Ämnet finns redan.');return}if(own.length>=150){message('Max 150 egna ämnen. Ta bort ett först.');return}own.push(t);const ok=persist();$('custom').value='';updateOwn();$('custom-panel').open=false;message(ok?'Ämnet är sparat och ingår i lottningen.':'Ämnet ingår i lottningen under det här passet.');});
-$('clear-custom').onclick=()=>{if(confirm('Ta bort alla egna ämnen?')){own=[];const ok=persist();updateOwn();message(ok?'Egna ämnen rensades.':'Egna ämnen rensades för passet.')}};
-$('clock-btn').onclick=toggleClock;
-$('twist-btn').onclick=()=>{if(!current)return;let options=TWISTS.filter(t=>!twistHistory.includes(t));if(!options.length){const last=twistHistory.at(-1);twistHistory=[];options=TWISTS.filter(t=>t!==last)}const t=options[Math.floor(Math.random()*options.length)];twistHistory.push(t);$('twist-text').textContent=t;$('twist-panel').hidden=false;};
-$('vote-btn').onclick=()=>{if(!current||awarded)return;$('vote-panel').hidden=!$('vote-panel').hidden;$('vote-btn').setAttribute('aria-expanded',String(!$('vote-panel').hidden))};
-document.querySelectorAll('[data-vote]').forEach(b=>b.onclick=()=>vote(b.dataset.vote));
-$('score-reset').onclick=()=>{if(confirm('Nollställa alla stjärnor för det här spelpasset?')){score.clear();scoreView();message('Stjärnorna är nollställda.')}};
-$('draw').onclick=draw;$('reroll').onclick=()=>{roles=assign();renderRoles();message('Rollerna har lottats om.')};$('swap').onclick=()=>{[roles.pro,roles.con]=[roles.con,roles.pro];renderRoles();message('Nu försvarar ni motsatt sida!')};
-$('category').onchange=()=>{message($('category').value==='own'&&!own.length?'Lägg till ett eget ämne först.':'')};
-updatePlayers();updateOwn();scoreView();$('tag').textContent='🎲 '+Object.values(BANK).flat().length+' ämnen';
+const FRESH={
+viral:[
+'Är det okej att skicka en screenshot från en privat gruppchatt utan att fråga?',
+'Är det en komplimang eller konstigt när någon kopierar hela ens outfit?',
+'Borde man kunna stänga av läskvitton utan att behöva förklara sig?',
+'Är det mer äkta att lägga ut spontant än att planera varje bild?',
+'Borde skolor lära ut hur man känner igen AI-videor och fejkade bilder?',
+'Är det okej att använda ChatGPT för att formulera ett meddelande till en vän?',
+'Är det roligare att upptäcka en ny trend innan den blir stor?',
+'Borde man vänta en vecka innan man köper en viral produkt?',
+'Är det okej att ta bort en story bara för att för få tittade?',
+'Är en låt fortfarande lika bra när alla har tröttnat på den på TikTok?',
+'Är det lättare att missförstå någon på Snap än när man pratar på riktigt?',
+'Borde influencers visa när ett filter förändrar deras utseende?',
+'Är det okej att använda en AI-avatar som profilbild?',
+'Är en gruppchatt med hundra meddelanden roligare än en helt tyst gruppchatt?'],
+youth:[
+'Borde man få göra om en muntlig redovisning för att visa vad man kan?',
+'Borde man få välja mellan ett skriftligt prov och att berätta muntligt?',
+'Är det bättre med ett kortare lov utan läxor än ett längre lov med uppgifter?',
+'Borde en hel vecka innan jul eller sommarlov vara fri från prov?',
+'Är det lättare att plugga med en kompis som kan lika mycket som en själv?',
+'Borde elever få föreslå frågor till nästa prov?',
+'Är en lång sovmorgon bättre än att sluta tidigt?',
+'Är det bättre att ha ett lov helt utan planer än att planera något varje dag?',
+'Borde man få byta plats i klassrummet varje vecka?',
+'Är det roligare att ha sommarjobb med en vän än att lära känna helt nya personer?'],
+style:[
+'Kan samma sjalstil kännas helt olika beroende på var man befinner sig?',
+'Är det lättare att hitta sin egen stil när ingen i omgivningen klär sig likadant?',
+'Kan en persons sätt att klä sig ändras utan att personens värderingar ändras?',
+'Är det okej att vilja klä sig fint både för sig själv och för andra?',
+'Kan en trend göra det lättare för någon att hitta kläder som passar ens tro?',
+'Kan kommentarer om ett plagg påverka hur trygg man känner sig i det?',
+'Är det lättare att våga testa något nytt när en vän gör det först?',
+'Kan en person visa samma identitet på många olika sätt?',
+'Är det möjligt att uppskatta både traditionell och modern stil lika mycket?',
+'Är det lättare att bedöma en klädstil än att förstå varför någon valt den?',
+'Kan omgivningen påverka vad någon tänker är en snygg sjal?',
+'Är det viktigare att förstå varför man gillar något än att alltid ha den senaste stilen?',
+'Kan samma person känna sig lika mycket som sig själv i olika outfits?'],
+deep:[
+'Är det okej att en vän inte håller med om ett beslut men ändå stöttar dig?',
+'Kan man ändra åsikt utan att ha varit falsk tidigare?',
+'Är det bättre att säga att något sårade en direkt än att vänta tills man lugnat sig?',
+'Kan en vänskap vara stark även om man inte delar samma intressen?',
+'Är ett råd bättre när den som ger det har lyssnat först?',
+'Är det lättare att vara ärlig i en liten grupp än en stor?',
+'Kan andra människors förväntningar förändra vad man själv vill?',
+'Är det bättre att ge en vän utrymme än att alltid försöka lösa personens problem?'],
+society:[
+'Borde skolor diskutera hur fördomar kan uppstå i vanliga vardagssituationer?',
+'Kan två personer med olika tro förstå varandra utan att hålla med varandra?',
+'Är det bättre att säga ifrån mot ett fördomsfullt skämt direkt än att prata om det senare?',
+'Borde filmer visa fler olika bakgrunder utan att göra det till själva handlingen?',
+'Kan någon ha goda avsikter och ändå säga något som är fördomsfullt?',
+'Är det bättre att fråga någon om en tradition än att gissa vad den betyder?',
+'Borde man kunna diskutera religiösa frågor utan att någon måste berätta om sin egen tro?'],
+fun:[
+'Är det ett brott mot snacksreglerna att bara äta de godaste bitarna ur en påse?',
+'Borde den som väljer filmen också hämta allt snacks?',
+'Är den som säger ”jag är klar om fem minuter” skyldig att visa bevis?',
+'Är det rimligt att ha en hel konversation med bara reaktionsbilder?',
+'Borde familjen dela ut en utmärkelse till den som hittar försvunna laddare?',
+'Är det roligare att sjunga fel text med självförtroende än att sjunga rätt text tyst?']
+};
+for(const [k,items] of Object.entries(FRESH))BANK[k].push(...items);
+const SPECIAL=[
+{kind:'chat',k:'deep',t:'Var det respektlöst att planera utan den fjärde kompisen?',lines:[['A','Vi drar till stan imorgon!'],['B','Yes, jag är på.'],['C','Vänta, har någon frågat D?'],['A','Vi tänkte bara bli tre.']]},
+{kind:'chat',k:'style',t:'Borde vännen ha sagt vad hon tyckte, även om det inte efterfrågades?',lines:[['A','Älskar min nya outfit!'],['B','Du brukar inte ha den stilen.'],['A','Jag ville testa något nytt.'],['B','Jag tycker din gamla stil är finare.']]},
+{kind:'chat',k:'viral',t:'Är det rimligt att förvänta sig svar direkt?',lines:[['A','Hallååå svara 😭'],['B','Jag pluggar, skriver sen.'],['A','Men såg att du var online.']]},
+{kind:'chat',k:'youth',t:'Är det okej att använda Ai för att få hjälp att göra en egen redovisning bättre?',lines:[['A','Hur långt har ni kommit med redovisningen?'],['B','Gjorde min själv och bad AI ge feedback.'],['C','Räknas det som fusk då?']]},
+{kind:'chat',k:'style',t:'Är det bättre att fråga vad någon själv gillar än att ge råd om stilen?',lines:[['A','Funderar på att testa en ny sjalstil.'],['B','Den här påminner om en trend jag såg!'],['C','Men vilken gillar du själv?']]},
+{kind:'chat',k:'fun',t:'Borde den som säger att den inte vill ha snacks få smaka ändå?',lines:[['A','Ska jag köpa chips till dig?'],['B','Nej tack!'],['B','…får jag smaka lite?'],['A','Du sa ju nej 😂']]},
+{kind:'choice',k:'youth',t:'Vilket är bästa fredagen?',a:'Sovmorgon',b:'Sluta tidigare'},
+{kind:'choice',k:'viral',t:'Vilket skulle du välja?',a:'Aldrig se spoilers',b:'Aldrig behöva ladda mobilen'},
+{kind:'choice',k:'style',t:'Vilket är viktigare när man väljer en outfit?',a:'Känna sig bekväm',b:'Testa något nytt'},
+{kind:'choice',k:'fun',t:'Vad gör en filmkväll bäst?',a:'Perfekta snacks',b:'Den bästa filmen'},
+{kind:'choice',k:'deep',t:'Vad betyder mest i en vänskap?',a:'Samma humor',b:'Kunna lita på varandra'},
+{kind:'choice',k:'youth',t:'Vilket är bäst när man pluggar?',a:'Lära sig i sin egen takt',b:'Plugga tillsammans'},
+{kind:'flag',k:'deep',t:'En vän rättar en när man har fel, men gör det privat. Red flag eller green flag?'},
+{kind:'flag',k:'viral',t:'En vän är online men svarar först flera timmar senare. Red flag eller green flag?'},
+{kind:'flag',k:'style',t:'En vän tipsar om en ny stil men säger att man ska välja själv. Red flag eller green flag?'},
+{kind:'flag',k:'fun',t:'Någon säger att de kommer om fem minuter, men är inte ens på väg. Red flag eller green flag?'},
+{kind:'flag',k:'deep',t:'En vän vill ibland ha egentid även när resten av gruppen ses. Red flag eller green flag?'},
+{kind:'trial',k:'fun',t:'En person åt sista pizzabiten utan att fråga. Skyldig eller oskyldig enligt familjens pizzaregler?'},
+{kind:'trial',k:'viral',t:'En person avslöjade filmens slut i gruppchatten. Var det personens ansvar att varna?'},
+{kind:'trial',k:'youth',t:'En elev kom för sent för att hjälpa en kompis hitta rätt klassrum. Borde förseningen ursäktas?'},
+{kind:'rank',k:'fun',t:'Rangordna det som gör en kväll bäst.',items:['God mat','Bra musik','Roligt sällskap','En bra film']},
+{kind:'rank',k:'youth',t:'Rangordna det som gör ett lov bäst.',items:['Sovmorgon','Resor och utflykter','Träffa vänner','Inga planer']},
+{kind:'rank',k:'style',t:'Rangordna vad som betyder mest när man väljer kläder.',items:['Bekvämlighet','Egen smak','Funktion','Inspiration']},
+{kind:'rank',k:'viral',t:'Rangordna vad som gör ett klipp värt att dela.',items:['Humor','Bra tips','Överraskning','Kreativitet']},
+{kind:'double',k:'imagine',t:'Om skolan hade ett lyckohjul som blandade lektioner och roliga utmaningar varje fredag – hade ni velat ha det?'},
+{kind:'double',k:'imagine',t:'Om man kunde byta klädstil med en fiktiv karaktär en dag utan att någon kände igen en, skulle man testa?'}
+];
+const kinds={hot:['🔥','Hot take'],chat:['💬','Group chat'],choice:['⚡','This or that'],flag:['🚦','Red flag / green flag'],trial:['⚖️','On trial'],rank:['📊','Blind ranking'],double:['🎲','Double trouble'],real:['🌙','Real talk'],change:['🎯','Change my mind'],boss:['🏆','Finalduellen'],secret:['🕵️','Hemligt uppdrag'],arcade:['⚡','Snabbduell']};
+const $=id=>document.getElementById(id), KEY='matteos.debattarena.v1', SETTINGS='matteos.debattarena.game.v3';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clean=(s,n)=>typeof s==='string'?s.trim().replace(/\s+/g,' ').slice(0,n):'';
+const unique=a=>[...new Map(a.map(x=>[x.toLocaleLowerCase('sv'),x])).values()];
+function read(key){try{return JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{return {}}}
+const old=read(KEY),cfg=read(SETTINGS);
+let names=unique((Array.isArray(old.names)?old.names:[]).map(x=>clean(x,24)).filter(Boolean)).slice(0,12);if(names.length<2)names=['Spelare 1','Spelare 2'];
+let own=unique((Array.isArray(old.own)?old.own:[]).map(x=>clean(x,180)).filter(Boolean)).slice(0,150);
+let mode=cfg.mode==='arcade'?'arcade':'royale',format=cfg.format==='duel'||old.mode==='duel'?'duel':'teams';
+if(cfg.format==='teams')format='teams';
+let limit=[0,3,5,10,15].includes(cfg.limit)?cfg.limit:5, duration=[0,15,30,45,60,90].includes(cfg.duration)?cfg.duration:mode==='arcade'?15:30;
+let category=Object.keys({...BANK,all:[],own:[]}).includes(cfg.category)?cfg.category:'all';
+$('category').value=category;$('sound').checked=!!cfg.sound;$('vibrate').checked=!!cfg.vibrate;$('twists').checked=cfg.twists!==false;
+function persist(){try{localStorage.setItem(KEY,JSON.stringify({names,own,mode:format}));localStorage.setItem(SETTINGS,JSON.stringify({mode,format,limit,duration,category:$('category').value,sound:$('sound').checked,vibrate:$('vibrate').checked,twists:$('twists').checked}));return true}catch{return false}}
+function notify(s){$('status').textContent=s}
+function rand(a){return a[Math.floor(Math.random()*a.length)]}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function button(label,fn,cls=''){let b=document.createElement('button');b.type='button';b.textContent=label;b.className=cls;b.onclick=fn;return b}
+function row(...bs){const d=document.createElement('div');d.className='row';d.append(...bs);return d}
+function controls(...nodes){$('controls').replaceChildren(...nodes)}
+function chips(id,items,value,change){const box=$(id);box.replaceChildren();items.forEach(([val,label])=>{let b=button(label,()=>{change(val);setupView();persist()});b.setAttribute('aria-pressed',String(value===val));box.append(b)})}
+function setupView(){
+document.body.classList.toggle('arcade',mode==='arcade');document.querySelectorAll('.mode').forEach(b=>{let on=b.dataset.mode===mode;b.setAttribute('aria-pressed',on);b.querySelector('.check').textContent=on?'●':''});
+chips('round-options',[[3,'3'],[5,'5'],[10,'10'],[15,'15'],[0,'∞']],limit,v=>limit=v);
+chips('time-options',[[15,'15 s'],[30,'30 s'],[45,'45 s'],[60,'60 s'],[90,'90 s'],[0,'Fri']],duration,v=>duration=v);
+chips('format-options',[['teams','Alla i två lag'],['duel','Duell + jury']],format,v=>format=v);
+$('round-hint').textContent=limit?limit+' rundor':'Utan gräns';$('time-hint').textContent=duration?duration+' sekunder':'Ingen timer';
+$('player-count').textContent='· '+names.length;$('players').value=names.join(', ');$('bank-count').textContent=unique(Object.values(BANK).flat().concat(SPECIAL.map(x=>x.t))).length+' frågor och utmaningar · varför stanna vid en runda?';
+}
+function ownView(){const el=$('custom-list');el.replaceChildren();own.forEach((s,i)=>{const li=document.createElement('li'),span=document.createElement('span');span.textContent=s;li.append(span,button('Ta bort',()=>{own.splice(i,1);persist();ownView()}));el.append(li)});$('clear-custom').hidden=!own.length}
+document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{if(mode===b.dataset.mode)return;mode=b.dataset.mode;duration=mode==='arcade'?15:30;setupView();persist()});
+$('players-form').onsubmit=e=>{e.preventDefault();const n=unique($('players').value.split(/[,;\n]+/).map(x=>clean(x,24)).filter(Boolean));if(n.length<2||n.length>12){notify('Skriv 2–12 olika namn.');return}names=n;setupView();persist();$('players-panel').open=false;notify('Deltagarna sparades.')};
+$('custom-form').onsubmit=e=>{e.preventDefault();const t=clean($('custom').value,180);if(t.length<3){notify('Skriv en fråga eller ett påstående.');return}if(unique(Object.values(BANK).flat().concat(SPECIAL.map(x=>x.t),own,t)).length===unique(Object.values(BANK).flat().concat(SPECIAL.map(x=>x.t),own)).length){notify('Ämnet finns redan.');return}if(own.length>=150){notify('Max 150 egna ämnen.');return}own.push(t);persist();ownView();$('custom').value='';$('custom-panel').open=false;notify('Ämnet ingår nu i lottningen.')};
+$('clear-custom').onclick=()=>{if(confirm('Ta bort alla egna ämnen?')){own=[];persist();ownView();notify('Egna ämnen rensades.')}};
+['category','sound','vibrate','twists'].forEach(id=>$(id).onchange=persist);
+let audio=null;
+function beep(freq=660){if($('sound').checked){try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{});let o=audio.createOscillator(),g=audio.createGain();o.connect(g);g.connect(audio.destination);o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.055,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.17);o.start();o.stop(audio.currentTime+.18)}catch{}}if($('vibrate').checked&&navigator.vibrate)try{navigator.vibrate(35)}catch{}}
+let state='home',r=1,score={},played={},proCount={},starts={},seen=new Set(),lastTopic='',roles=null,topic=null,kind='hot',first='pro',coinChoice='crown',coinToken=0,steps=[],step=0,timer=null,deadline=0,left=0,total=0,paused=false,twist='',usedTwists=new Set(),secretPlayer='',secretTask='',rankItems=[],rankIndex=0,rankSlots=[],voteIndex=0,votes=[],finished=0,history=[];
+const icons=['🐆','🦊','🦉','🐉','🦋','🐺','🐯','🐙','🐬','🦄','🐻','🦅'];
+const avatar=n=>icons[names.indexOf(n)%icons.length]||'★';
+function reset(){r=1;score=Object.fromEntries(names.map(n=>[n,0]));played=Object.fromEntries(names.map(n=>[n,0]));proCount=Object.fromEntries(names.map(n=>[n,0]));starts=Object.fromEntries(names.map(n=>[n,0]));seen=new Set();lastTopic='';usedTwists=new Set();finished=0;history=[];first='pro';twist='';coinToken++}
+function selectRoles(){
+let shuffled=shuffle(names).sort((a,b)=>played[a]-played[b]);let active=format==='duel'?shuffled.slice(0,2):shuffled;
+active=shuffle(active).sort((a,b)=>proCount[a]-proCount[b]);const cut=Math.floor(active.length/2)+(active.length%2&&r%2?1:0);
+return {pro:active.slice(0,cut),con:active.slice(cut),audience:names.filter(n=>!active.includes(n))};
+}
+function allTopics(){
+const cat=$('category').value, normal=Object.entries({...BANK,own}).filter(([k])=>cat==='all'||k===cat).flatMap(([k,a])=>a.map(t=>({k,t}))), specials=$('twists').checked?SPECIAL.filter(x=>cat==='all'||x.k===cat):[];
+return [...normal,...specials].filter((x,i,a)=>a.findIndex(y=>y.t.toLocaleLowerCase('sv')===x.t.toLocaleLowerCase('sv'))===i);
+}
+function pickTopic(){
+let all=allTopics();if(!all.length)return null;let available=all.filter(x=>!seen.has(x.t));if(!available.length){seen.clear();available=all.filter(x=>x.t!==lastTopic);if(!available.length)available=all}
+let special=available.filter(x=>x.kind),normal=available.filter(x=>!x.kind);let useSpecial=!(limit&&r===limit&&limit>1)&&special.length&&(r%3===2||mode==='arcade'&&r%2===0||Math.random()<(mode==='arcade'?.28:.12));return rand(useSpecial?special:normal.length?normal:available);
+}
+function actualKind(t){if(t.kind)return t.kind;if($('twists').checked&&limit&&r===limit&&limit>1)return 'boss';if(!$('twists').checked)return 'hot';if(mode==='arcade'&&r%4===0)return 'secret';if(mode==='arcade')return 'arcade';if(r%5===0)return 'secret';if(t.k==='deep'||t.k==='style'&&r%3===0)return 'real';return r%3===0?'change':'hot'}
+function stage(html,k='hot',animate=true){const d=$('stage');d.dataset.kind=k;d.innerHTML=html;if(animate){d.classList.remove('reveal');void d.offsetWidth;d.classList.add('reveal')}}
+function hud(){ $('hud').textContent=(mode==='arcade'?'⚡ ARCADE':'♛ ROYALE')+' · Runda '+r+(limit?' / '+limit:'');$('progress').style.width=limit?Math.min(100,finished/limit*100)+'%':'100%'}
+function labelsFor(){if(kind==='choice')return [topic.a,topic.b];if(kind==='flag')return ['RED FLAG','GREEN FLAG'];if(kind==='trial')return ['ANKLAGAR','FÖRSVARAR'];return ['FÖR / JA','EMOT / NEJ']}
+function teamView(active=''){const labs=labelsFor();$('pro-label').textContent=labs[0];$('con-label').textContent=labs[1];['pro','con'].forEach(s=>{$(s).textContent=roles[s].join(' · ');$(s+'-faces').replaceChildren(...roles[s].map(n=>{const e=document.createElement('span');e.className='avatar';e.textContent=avatar(n);e.setAttribute('aria-hidden','true');return e}));$(s+'-team').classList.toggle('active',s===active)});$('teams').hidden=false;$('audience').hidden=!roles.audience.length;$('audience').textContent=roles.audience.length?'Jury: '+roles.audience.join(' · '):''}
+function scores(){const sorted=[...names].sort((a,b)=>score[b]-score[a]);return '<div class="scoregrid">'+sorted.map(n=>'<div><span>'+avatar(n)+' '+esc(n)+'</span><b>★ '+score[n]+'</b></div>').join('')+'</div>'}
+function showScores(){$('scoreline').textContent=names.map(n=>n+' '+score[n]+'★').join('  ·  ')}
+function setTwist(text){twist=text;$('twist').textContent=text?'🃏 '+text:'';$('twist').hidden=!text}
+function newRound({coin=false}={}){
+stopTimer();topic=pickTopic();if(!topic){endMatch();return}seen.add(topic.t);lastTopic=topic.t;kind=actualKind(topic);roles=selectRoles();setTwist('');rankItems=kind==='rank'?shuffle(topic.items):[];rankIndex=0;rankSlots=rankItems.map(()=>null);secretTask='';secretPlayer='';hud();showScores();$('timebox').hidden=true;teamView();
+if(coin){coinView();return}
+const firstCount=s=>Math.min(...roles[s].map(n=>starts[n]));first=firstCount('pro')<firstCount('con')?'pro':firstCount('con')<firstCount('pro')?'con':first==='pro'?'con':'pro';reveal();
+}
+function coinView(){
+state='coin';stage('<div class="eyebrow">MYNTKAST</div><div class="coin" id="coin" aria-hidden="true">♛</div><h2>Vem börjar?</h2><p class="sub">'+esc(roles.pro.join(' & '))+' väljer krona eller klave.</p>','boss');
+let a=button('♛ Krona',()=>{coinChoice='crown';coinSelect()},''),b=button('✦ Klave',()=>{coinChoice='star';coinSelect()},'');a.id='crown';b.id='star';controls(row(a,b),button('Kasta myntet',toss,'primary'));coinSelect();
+}
+function coinSelect(){['crown','star'].forEach(s=>{const b=$(s);b.setAttribute('aria-pressed',String(s===coinChoice));b.style.borderColor=s===coinChoice?'var(--accent)':''})}
+function toss(){
+if(state!=='coin')return;state='tossing';const token=++coinToken,land=Math.random()<.5?'crown':'star';first=land===coinChoice?'pro':'con';controls();$('coin').classList.add('flip');beep(440);
+setTimeout(()=>{if(token!==coinToken||state!=='tossing')return;state='coin-result';stage('<div class="eyebrow">'+(land==='crown'?'KRONA':'KLAVE')+'</div><div class="coin">'+(land==='crown'?'♛':'✦')+'</div><h2>'+esc(roles[first].join(' & '))+' börjar!</h2><p class="sub">Spelet varierar turordningen efter första rundan.</p>','boss');beep(880);controls(button('Öppna första kortet ✦',reveal,'primary'))},matchMedia('(prefers-reduced-motion: reduce)').matches?30:970);
+}
+function cardHTML(){
+const k=kinds[kind]||kinds.hot;let h='<div class="eyebrow">'+k[1]+'</div><div class="symbol" aria-hidden="true">'+k[0]+'</div>';
+if(kind==='chat')h+='<div class="chat">'+topic.lines.map(([a,t])=>'<div class="bubble"><b>'+esc(a)+'</b>'+esc(t)+'</div>').join('')+'</div>';
+h+='<h2>'+esc(topic.t)+'</h2>';
+if(kind==='choice')h+='<div class="choices"><div class="choice">'+esc(topic.a)+'</div><div class="choice">'+esc(topic.b)+'</div></div>';
+if(kind==='rank'&&rankSlots.every(Boolean))h+='<div class="rank-list">'+rankSlots.map((t,i)=>'<div>'+ (i+1)+'. '+esc(t)+'</div>').join('')+'</div>';
+const info={flag:'Försvara den lottade flaggan.',trial:'Försvara er roll i det påhittade fallet.',real:'Argumentera för er sida eller passa. Inget personligt måste berättas.',change:'Försök övertyga med en bra anledning.',boss:'Sista rundan! Två poäng till vinnande sida.',secret:'En person har ett hemligt uppdrag.',arcade:'Korta argument, snabba sidbyten.',rank:'För eller emot den färdiga rangordningen.',double:'Två idéer i en oväntad fråga.'};
+if(info[kind])h+='<p class="sub">'+info[kind]+'</p>';
+return h;
+}
+function reveal(){
+state='reveal';$('timebox').hidden=true;teamView();stage(cardHTML(),kind);if(kind==='rank'&&!rankSlots.every(Boolean)){rankView();return}
+if(kind==='secret'&&!secretTask){secretView();return}
+controls(button('Starta duellen ⚡',begin,'primary'),row(button('🃏 Joker',joker,'ghost'),button('Byt kort ↻',skip,'ghost')),secretTask?row(button('⇄ Byt sida',()=>{[roles.pro,roles.con]=[roles.con,roles.pro];teamView()},'ghost')):row(button('⇄ Byt sida',()=>{[roles.pro,roles.con]=[roles.con,roles.pro];teamView()},'ghost'),button('↻ Lotta om roller',()=>{roles=selectRoles();teamView()},'ghost')));
+}
+function rankView(){
+state='ranking';if(rankIndex>=rankItems.length){reveal();return}const item=rankItems[rankIndex];
+stage('<div class="eyebrow">BLIND RANKING · '+(rankIndex+1)+'/'+rankItems.length+'</div><h2>'+esc(topic.t)+'</h2><div class="choice">'+esc(item)+'</div><p class="sub">'+esc(roles[first][0])+' väljer en ledig plats innan nästa kort visas.</p><div class="rank-list">'+rankSlots.map((s,i)=>'<div>'+(i+1)+'. '+(s?esc(s):'—')+'</div>').join('')+'</div>','rank');
+const d=document.createElement('div');d.className='rankbuttons';rankSlots.forEach((s,i)=>{let b=button(String(i+1),()=>{if(state!=='ranking'||rankSlots[i])return;rankSlots[i]=item;rankIndex++;rankView()});b.disabled=!!s;d.append(b)});controls(d,button('Byt kort ↻',skip,'ghost'));
+}
+function secretView(){
+state='secret-ready';secretPlayer=rand([...roles.pro,...roles.con]);secretTask=rand(['Använd en oväntad liknelse med mat.','Säg ”plot twist” helt naturligt i ditt argument.','Få någon att skratta genom ett roligt exempel.','Börja ett argument med en fråga.','Använd ordet ”banan” i ett trovärdigt exempel.']);
+stage('<div class="symbol">🕵️</div><h2>Hemligt uppdrag</h2><p class="sub">Ge mobilen till '+esc(secretPlayer)+'. Övriga tittar bort.</p>','secret');controls(button('Visa mitt uppdrag',()=>{state='secret-shown';stage('<div class="eyebrow">BARA DU FÅR SE</div><h2>'+esc(secretTask)+'</h2><p class="sub">De andra får gissa efter debatten.</p>','secret');controls(button('Dölj och fortsätt',reveal,'primary'))},'primary'),button('Byt kort ↻',skip,'ghost'));
+}
+function joker(){if(state!=='reveal')return;let pool=TWISTS.filter(t=>!usedTwists.has(t));if(!pool.length){usedTwists.clear();pool=TWISTS}let t=rand(pool);usedTwists.add(t);setTwist(t);beep(520)}
+function skip(){if(!['reveal','ranking','secret-ready'].includes(state))return;newRound()}
+function interleave(firstSide){const a=roles[firstSide],other=firstSide==='pro'?'con':'pro',b=roles[other];const out=[];for(let i=0;i<Math.max(a.length,b.length);i++){if(a[i])out.push({n:a[i],side:firstSide});if(b[i])out.push({n:b[i],side:other})}return out}
+function begin(){
+if(state!=='reveal')return;for(const n of [...roles.pro,...roles.con])played[n]++;for(const n of roles.pro)proCount[n]++;starts[roles[first][0]]++;
+const ordered=interleave(first);steps=[{type:'think',n:'Alla',sec:duration?mode==='arcade'?3:7:0},...ordered.map(x=>({...x,type:'speak',sec:duration}))];
+if(mode==='royale'||$('twists').checked&&r%3===0){const reversed=interleave(first==='pro'?'con':'pro');steps.push(...reversed.map(x=>({...x,type:'counter',sec:duration?Math.max(5,Math.round(duration/2)):0})))}
+const canSwap=mode==='arcade'&&$('twists').checked&&r%3===0&&!['choice','flag','trial','rank','secret'].includes(kind);
+if(canSwap){steps.splice(1+ordered.length,0,{type:'swap',sec:0,n:'Alla'})}
+step=0;stage(cardHTML(),kind,false);beginStep();
+}
+function stopTimer(){if(timer!==null){clearInterval(timer);timer=null}}
+function beginStep(){
+stopTimer();paused=false;if(step>=steps.length){startVote();return}const s=steps[step];state='talk';$('timebox').hidden=false;
+if(s.type==='swap'){const tmp=roles.pro;roles.pro=roles.con;roles.con=tmp;for(let i=step+1;i<steps.length;i++)if(steps[i].side)steps[i].side=steps[i].side==='pro'?'con':'pro';teamView();setTwist('PLOT TWIST! Försvara nu den andra sidan.');$('phase-label').textContent='PLOT TWIST';$('speaker').textContent='Byt sida';$('clock').textContent='🔄';$('clock').classList.remove('urgent');$('clockbar').hidden=true;controls(button('Fortsätt ⚡',advance,'primary'),button('Avsluta rundan',startVote,'ghost'));beep(980);return}
+teamView(s.side||'');$('phase-label').textContent=s.type==='think'?'TANKETID':s.type==='counter'?'MOTARGUMENT':'DIN TUR';$('speaker').textContent=s.type==='think'?'Gör er redo':s.n+' · '+labelsFor()[s.side==='pro'?0:1];total=left=s.sec;deadline=Date.now()+left*1000;$('clockbar').hidden=!total;clockView();talkControls();if(total)timer=setInterval(tick,120);beep(s.type==='think'?440:700);
+}
+function clockView(){ $('clock').textContent=total?String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0'):'∞';$('clock').classList.toggle('urgent',!!total&&left>0&&left<=5&&!paused);$('clockfill').style.width=total?left/total*100+'%':'100%'}
+function tick(){if(state!=='talk'||paused)return;left=Math.max(0,Math.ceil((deadline-Date.now())/1000));clockView();if(left===0){stopTimer();advance()}}
+function advance(){if(state!=='talk')return;stopTimer();step++;beginStep()}
+function togglePause(){if(state!=='talk'||!total||steps[step].type==='swap')return;if(!paused){left=Math.max(0,Math.ceil((deadline-Date.now())/1000));stopTimer();paused=true}else{paused=false;deadline=Date.now()+left*1000;timer=setInterval(tick,120)}clockView();talkControls()}
+function talkControls(){const s=steps[step];controls(button(s.type==='think'?'Börja nu':'Nästa tur →',advance,'primary'),row(button(paused?'▶ Fortsätt':'Ⅱ Pausa',togglePause,'ghost'),button('Avsluta rundan',startVote,'ghost')));if(!total){$('controls').children[1].firstChild.disabled=true}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='talk'&&timer!==null&&!paused)togglePause()});
+function startVote(){
+if(!['talk','reveal'].includes(state))return;stopTimer();state='voting';$('timebox').hidden=true;teamView();voteIndex=0;votes=[];
+if(secretTask){stage('<div class="symbol">🕵️</div><h2>Gissa uppdraget!</h2><p class="sub">Vad försökte '+esc(secretPlayer)+' göra under debatten?</p>','secret');controls(button('Avslöja hemligheten',()=>{stage('<div class="eyebrow">HEMLIGHETEN</div><h2>'+esc(secretTask)+'</h2>','secret');controls(button('Till röstningen',voteView,'primary'))},'primary'));return}voteView();
+}
+function voteView(){
+if(state!=='voting')return;const jury=roles.audience;if(jury.length&&voteIndex<jury.length){stage('<div class="symbol">🗳️</div><h2>'+esc(jury[voteIndex])+' röstar</h2><p class="sub">Ge mobilen till jurymedlemmen. Röster visas först när alla har röstat.</p>','secret');controls(button('Min röst',()=>voteButtons(true),'primary'));return}
+if(jury.length){const a=votes.filter(x=>x==='pro').length,b=votes.filter(x=>x==='con').length;award(votes.every(v=>v==='none')?'none':a===b?'draw':a>b?'pro':'con',a+' – '+b+' juryröster');return}
+stage('<div class="symbol">⭐</div><h2>Vem övertygade bäst?</h2><p class="sub">Bedöm argumenten, inte åsikten. Kom överens om en sida eller välj oavgjort.</p>','real');voteButtons(false);
+}
+function voteButtons(jury){
+const f=s=>{if(state!=='voting')return;if(jury){votes.push(s);voteIndex++;voteView()}else award(s,'')};controls(row(button(roles.pro.join(' · '),()=>f('pro'),'vote'),button(roles.con.join(' · '),()=>f('con'),'vote con')),button('Oavgjort',()=>f('draw'),'ghost'),button(jury?'Avstå från att rösta':'Ingen poäng denna runda',()=>f('none'),'ghost'));
+}
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<25;i++){const c=document.createElement('span');c.className='confetti';c.textContent=rand(['✦','●','▰']);c.style.left=Math.random()*100+'vw';c.style.color=rand(['#F9D694','#D8F78B','#C5A3FF','#FFC2D8']);c.style.animationDelay=Math.random()*.55+'s';document.body.append(c);setTimeout(()=>c.remove(),2600)}}
+function award(side,detail){
+if(state!=='voting')return;state='result';const points=kind==='boss'?2:1,win=side==='draw'?[...roles.pro,...roles.con]:side==='none'?[]:roles[side];for(const n of win)score[n]+=points;finished++;history.push({topic:topic.t,side});hud();showScores();$('teams').hidden=true;$('audience').hidden=true;setTwist('');stage('<div class="symbol">'+(side==='none'?'✨':side==='draw'?'🤝':'🏅')+'</div><div class="eyebrow">RUNDA '+r+' KLAR</div><h2>'+(side==='none'?'Ingen poäng':side==='draw'?'Oavgjort!':esc(win.join(' & '))+' vinner!')+'</h2><p class="sub">'+(win.length?points+' '+(points===1?'poäng':'poäng')+' per vinnare. ':'')+esc(detail)+'</p>'+scores(),'boss');if(win.length){confetti();beep(900)}controls(button(limit&&finished>=limit?'Se slutresultatet 🏆':'Nästa runda ✦',()=>{if(state!=='result')return;if(limit&&finished>=limit)endMatch();else{r++;newRound()}},'primary'),button('Avsluta matchen',endMatch,'ghost'));
+}
+function awardsHTML(){if(!finished)return '';const most=Math.max(...names.map(n=>played[n]||0)),star=Math.max(...names.map(n=>starts[n]||0));return '<div class="scoregrid"><div><span>🎙️ Flest dueller</span><b>'+esc(names.filter(n=>played[n]===most).join(' · '))+'</b></div><div><span>⚡ Flest starter</span><b>'+esc(names.filter(n=>starts[n]===star).join(' · '))+'</b></div></div>'}
+function endMatch(){
+stopTimer();coinToken++;state='end';$('timebox').hidden=true;$('teams').hidden=true;$('audience').hidden=true;setTwist('');const top=Math.max(...names.map(n=>score[n]||0)),leaders=names.filter(n=>score[n]===top);
+stage('<div class="symbol">🏆</div><div class="eyebrow">MATCHEN AVGJORD</div><h2>'+(top===0?'Bra spelat!':leaders.length===1?esc(leaders[0])+' vinner!':'Delad förstaplats!')+'</h2><p class="sub">'+finished+' '+(finished===1?'runda':'rundor')+' spelade · '+(top?top+' poäng i topp':'Ingen poäng delades ut')+'</p>'+scores()+awardsHTML(),'boss');if(finished){confetti();beep(990)}controls(button('Spela igen ↻',startMatch,'primary'),button('Till inställningarna',homeView,'ghost'));
+}
+function homeView(){stopTimer();coinToken++;state='home';$('game').hidden=true;$('home').hidden=false;setupView();window.scrollTo(0,0)}
+function startMatch(){
+if($('players-panel').open){const draft=unique($('players').value.split(/[,;\n]+/).map(x=>clean(x,24)).filter(Boolean));if(draft.length<2||draft.length>12){notify('Skriv 2–12 olika namn.');return}names=draft}
+if(!allTopics().length){notify('Lägg till ett eget ämne först.');$('custom-panel').open=true;$('custom').focus();return}
+persist();if($('sound').checked){try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{})}catch{}}reset();$('home').hidden=true;$('game').hidden=false;window.scrollTo(0,0);newRound({coin:true});
+}
+$('play').onclick=startMatch;$('exit').onclick=()=>{if(state==='end'){homeView();return}if(confirm('Avsluta matchen? Du kan se resultatet hittills.'))endMatch()};
+setupView();ownView();
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});
 </script></body></html>
-
