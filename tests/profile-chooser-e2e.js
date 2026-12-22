@@ -56,6 +56,7 @@ const engine = process.argv[3] === 'webkit' ? 'webkit' : 'chromium';
     const jokerId=new URL(jokerHref,BASE+'/').searchParams.get('guest');
     await dialog.locator('.pc-guest').first().click();
     await page.waitForURL(/tillsammans\/\?guest=/);
+    await page.locator('main').filter({hasText:/Vald Joker:/}).waitFor();
     assert.match(await page.locator('main').innerText(),/Vald Joker:/); assertions++;
     assert.equal(await page.evaluate(()=>window.MOTogether.load().activeGuestId),jokerId); assertions++;
     const stateAfterJoker=await page.evaluate(()=>({
@@ -72,6 +73,7 @@ const engine = process.argv[3] === 'webkit' ? 'webkit' : 'chromium';
     await page.locator('.pc-sheet .pc-advanced > summary').click();
     await page.locator('.pc-sheet [data-a=profilenew]').click();
     await page.waitForURL(/tillsammans\/\?guest=.*&edit=1/);
+    await page.locator('h1').filter({hasText:/Jokrarna/}).waitFor();
     assert.match(await page.locator('h1').innerText(),/Jokrarna/); assertions++;
     await page.locator('#guest-name').fill('Nova');
     await page.locator('button[data-action="save-guest"]').click();

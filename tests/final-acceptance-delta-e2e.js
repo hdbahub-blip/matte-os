@@ -12,6 +12,12 @@ if(!['127.0.0.1','localhost','[::1]'].includes(base.hostname))throw Error('Use a
   ...(kind==='webkit'&&process.env.MATTE_WEBKIT_EXE?{executablePath:process.env.MATTE_WEBKIT_EXE}:{})};
  const browser=await (kind==='webkit'?webkit:chromium).launch(options);
  let checks=0;const hit=(yes,label)=>{assert.ok(yes,label);checks++;};
+ // The view is redrawn after the hash changes. Wait for the expected text instead of reading once at a random moment.
+ const reads=async(where,text,label)=>{
+  const end=Date.now()+5000;let seen='';
+  while(!(seen=await where.innerText()).includes(text)&&Date.now()<end)await where.page().waitForTimeout(50);
+  hit(seen.includes(text),label+' (saw: '+seen.slice(0,80)+')');
+ };
  try{
   const c=await browser.newContext({...devices['iPhone SE'],viewport:{width:320,height:680},timezoneId:'Europe/Stockholm'});
   await c.route('**/*',r=>new URL(r.request().url()).origin===base.origin?r.continue():r.abort());
@@ -24,19 +30,19 @@ if(!['127.0.0.1','localhost','[::1]'].includes(base.hostname))throw Error('Use a
   await p.goto(new URL('lara/#/studio/sv/skoluniform/text',base).href);
   await p.getByText('Står det ”alla ska ha uniform”?',{exact:true}).click();
   await p.getByRole('link',{name:/Öva talet om en gemensam regel/}).click();
-  hit((await p.locator('.sk h2').first().innerText()).includes('gemensam regel'),'mandatory rubric opens its own speech');
-  hit((await p.locator('.sk-cue h3').innerText()).includes('Tesen'),'strict cue starts at 1');
+  await reads(p.locator('.sk h2').first(),'gemensam regel','mandatory rubric opens its own speech');
+  await reads(p.locator('.sk-cue h3'),'Tesen','strict cue starts at 1');
   for(let i=0;i<5;i++)await p.locator('.sk-cue [data-sk=next]').click();
-  hit((await p.locator('.sk-cue h3').innerText()).includes('varför inte lån'),'specific counterquestion from cue');
+  await reads(p.locator('.sk-cue h3'),'varför inte lån','specific counterquestion from cue');
   await p.getByRole('link',{name:'Valfritt lån',exact:true}).click();
-  hit((await p.locator('.sk h2').first().innerText()).includes('Får jag ha samma tröja?'),'optional speech still includes the original title');
+  await reads(p.locator('.sk h2').first(),'Får jag ha samma tröja?','optional speech still includes the original title');
   await p.getByRole('link',{name:'Gemensam regel',exact:true}).click();
   await p.getByRole('heading',{name:'Ska vi ha en gemensam regel?'}).waitFor();
-  hit((await p.locator('.sk-cue h3').innerText()).includes('varför inte lån'),'distinct cue position survives a thesis switch');
+  await reads(p.locator('.sk-cue h3'),'varför inte lån','distinct cue position survives a thesis switch');
   await p.getByRole('link',{name:/Öva invändningar mot kravet/}).click();
   await p.getByRole('button',{name:'Öva just den här →'}).first().click();
   await p.getByRole('button',{name:'Visa invändningen'}).click();
-  hit((await p.locator('.sk-quote').innerText()).includes('Gratis lån räcker'),'strict case reaches its matching duel objection');
+  await reads(p.locator('.sk-quote'),'Gratis lån räcker','strict case reaches its matching duel objection');
   hit(await p.evaluate(()=>document.documentElement.scrollWidth===document.documentElement.clientWidth),'no narrow-screen horizontal overflow');
   // The headless WPE harness can deny the navigation before the worker gets
   // a fetch event. Pass this flag only for that known harness limitation;

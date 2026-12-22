@@ -31,6 +31,7 @@ const engine=process.argv[3]==='webkit'?'webkit':'chromium';
     });
     await page.locator('.ux-math').click();
     await page.waitForURL(/#\/trana/);
+    await page.locator('#main h1').filter({hasText:/Rekommenderat nu/}).waitFor();
     assert.match(await page.locator('#main h1').innerText(),/Rekommenderat nu/,'Matte opens a choice, not a surprise timed exercise');checks++;
     // New profiles see a worked example before the first practice session.
     await page.locator('#main .hero [data-h^="#/k/"]').first().click();
@@ -39,6 +40,7 @@ const engine=process.argv[3]==='webkit'?'webkit':'chromium';
     await page.getByRole('button',{name:'Avsluta och gå tillbaka'}).click();
     await page.locator('#main [data-a="startTrain"]').first().click();
     await page.waitForURL(/#\/run/);
+    await page.locator('.fbar .ttl').filter({hasText:/Blandträning|Träna/}).waitFor();
     assert.match(await page.locator('.fbar .ttl').innerText(),/Blandträning|Träna/);checks++;
     assert.equal(await page.evaluate(()=>window.MOEngine.state().active),'grade9');checks++;
     await page.goto(BASE,{waitUntil:'load'});
