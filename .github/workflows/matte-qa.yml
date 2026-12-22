@@ -41,6 +41,7 @@ jobs:
           check node tests/np-core-qa.js
           check node tests/np-private-qa.js
           check node tests/debatt-core-qa.js
+          check node tests/debatt-arena-qa.js
           check node tests/speaking-lab-qa.js
           check node tests/speaking-wordboost-qa.js
           check node tests/platform-ux-qa.js
