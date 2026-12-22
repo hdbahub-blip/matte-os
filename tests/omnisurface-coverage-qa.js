@@ -14,7 +14,7 @@ function walk(dir=''){
 const surfaces=[
  ['index.html',''],['study/index.html','study/'],['foralder/index.html','foralder/'],
  ['lara/index.html','lara/'],['lara/dagbok.html','lara/dagbok.html'],['lara/speaking-lab.html','lara/speaking-lab.html'],
- ['lara/debatt.html','lara/debatt.html?lang=sv'],['lara/np-muntligt.html','lara/np-muntligt.html'],
+ ['lara/debatt.html','lara/debatt.html?lang=sv'],['lara/debatt-arena.html','lara/debatt-arena.html'],['lara/np-muntligt.html','lara/np-muntligt.html'],
  ['prov/index.html','prov/'],['smart/index.html','smart/'],
  ['studera/index.html','studera/'],['tabell/index.html','tabell/'],
  ['tillsammans/index.html','tillsammans/'],['tillsammans/live.html','tillsammans/live.html'],

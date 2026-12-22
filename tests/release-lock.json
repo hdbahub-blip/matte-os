@@ -1,0 +1,17 @@
+{
+  "root": {
+    "version": "6.19.1-20261222-arena-ui",
+    "files": 119,
+    "content": "ef00f05989549ec64a9d1fffddea664b9d143920264bebfaead1ac31547ca750"
+  },
+  "learning": {
+    "version": "matte-os-larande-5.19.1-20261222-arena-ui",
+    "files": 79,
+    "content": "a76b1d0404180aa8935971fd65bf30d3d4a5ed7139b08e96ec8680129d7ac7ac"
+  },
+  "exam": {
+    "version": "matte-prov-v1.3.19-20261213",
+    "files": 24,
+    "content": "d5b842567dca0ce63c03ffa9ba225bc964b8b1b0f5f608afc3a22fb409b19424"
+  }
+}

@@ -1,5 +1,6 @@
 'use strict';
 /* Original topic bank, complete examples, safe game-only interaction. */
+const release=require('./release-version.js');
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const D=require('../lara/speaking-lab-content.js'),C=require('../lara/speaking-lab-core.js'),X=require('../lara/speaking-lab-examples.js');
 let n=0;const ok=(v,t)=>{assert.ok(v,t);n++;};
@@ -33,7 +34,7 @@ for(const asset of ['speaking-play.js','speaking-play.css','speaking-lab-example
 }
 ok(page.includes('<html lang="en">'),'the standalone speaking page is marked English');
 ok(!page.includes('speaking-lab-simple.js')&&!page.includes('speaking-lab-simple.css'),'old busy layout not loaded');
-ok(sw.includes('5.15.1-20261213-accept')&&sw.includes('speaking-lab.html?v=3.1.0-pace-words'),'isolated versioned offline cache');
+ok(sw.includes(release.verify('learning'))&&sw.includes('speaking-lab.html?v=3.1.0-pace-words'),'isolated versioned offline cache');
 for(const forbidden of ['getUserMedia','MediaRecorder','webkitSpeechRecognition','XMLHttpRequest','sendBeacon','fetch(','input type="text"','textarea']){
  ok(!js.includes(forbidden),'no personal response capture '+forbidden);
 }

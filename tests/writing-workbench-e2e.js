@@ -1,4 +1,5 @@
 'use strict';
+const release=require('./release-version.js');
 const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const http=require('node:http');
@@ -107,10 +108,10 @@ async function run(engine,base){
     await page.goto(base+'lara/#/studio/sv/write/sv-skriva-argument');
     await page.evaluate(async()=>{await navigator.serviceWorker.ready;});
     await page.waitForFunction(()=>navigator.serviceWorker.controller);
-    const cached=await page.evaluate(async()=>{
-     const c=await caches.open('matte-os-larande-5.15.1-20261213-accept');
+    const cached=await page.evaluate(async name=>{
+     const c=await caches.open(name);
      return Promise.all(['./index.html','./writing-workbench.css?v=1.0.0','./writing-sv.js?v=1.0.0','./writing-skoluniform.js?v=1.0.0','./writing-en.js?v=1.0.0','./writing-workbench.js?v=1.1.0','./writing-applications.js?v=1.0.0'].map(async u=>!!await c.match(new URL(u,location.href))));
-    });
+    },release.cacheName('learning'));
     assert(cached.every(Boolean),'Writing assets are precached');
     await ctx.setOffline(true);
     // Linux Playwright WebKit may fail full navigation under setOffline; still

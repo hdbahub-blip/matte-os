@@ -1,5 +1,6 @@
 'use strict';
 /* Cross-surface safety net: all public entrypoint shells, English routes and offline versions. */
+const release=require('./release-version.js');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 let n=0;const ok=(v,label)=>{assert.ok(v,label);n++};
 const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
@@ -41,12 +42,14 @@ ok(!tc.includes('setItem(')&&!tc.includes('fetch('),'translation has no storage 
 const debate=read('lara/debatt-app.js');
 ok(debate.includes('document.documentElement.lang=ui.lang'),'debate document language follows selected game');
 const root=read('sw.js'),learning=read('lara/sw.js'),exam=read('prov/sw.js');
-ok(root.includes("6.18.1-20261213-accept"),'root cache version includes learner-first assets');
-ok(learning.includes('5.15.1-20261213-accept'),'learning cache version changed');
-ok(exam.includes('v1.3.19-20261213'),'exam cache version changed');
+ok(root.includes(release.verify('root')),'root cache version includes learner-first assets');
+ok(learning.includes(release.verify('learning')),'learning cache version changed');
+ok(exam.includes(release.verify('exam')),'exam cache version changed');
 ok(learning.includes("'../css/unified-student-ui.css'"),'offline shared stylesheet intercepted by learning worker');
 ok(!learning.includes("pg?pages[pg]:'./index.html','./studio"),'no accidental multi-item cache navigation key');
 ok(root.includes("tillsammans/english-context.js?v=1.0.0"),'root offline precaches English Together module');
 ok(root.includes("tillsammans/app.js?v=2.2.0-english"),'root offline uses current Together code');
-ok(root.includes("lara/language-studio.js?v=1.7.0-replik"),'root offline uses current language code');
+// Compare with what the page really loads, so a stale precache entry fails and a correct bump passes.
+const studio=(read('lara/index.html').match(/language-studio\.js\?v=[^"']+/)||[])[0];
+ok(studio&&root.includes('lara/'+studio)&&learning.includes(studio),'offline workers use the language code the page loads');
 console.log('PLATFORM UX QA '+n+'/'+n+' PASS · '+surfaces.length+' entrypoint documents');
