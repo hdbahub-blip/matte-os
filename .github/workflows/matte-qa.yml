@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - claude/gifted-gauss-vaqtdp
       - fix/saamiya-tal-book-first-20261028
       - feature/burgundy-posters-20261028
       - feature/grade8-navy-burgundy-posters-20261028
@@ -179,6 +180,8 @@ jobs:
           npx playwright install chromium
           node -e "require('playwright').chromium.launch().then(b => b.close())" || npx playwright install-deps chromium
       - name: Mobile emulation end-to-end
+        env:
+          MATTE_SITE: /tmp/matte-public
         run: |
           # Run everything and list every failure. Stopping at the first one hid the others.
           failed=0; check() { "$@" || { echo "::error::FAILED: $*"; failed=1; }; }
@@ -251,13 +254,13 @@ jobs:
           git fetch --depth 1 origin 7f87feeac11fc4800b05cbee0cfded415b1052ff
           mkdir -p /tmp/matte-baseline-550
           git archive FETCH_HEAD | tar -x -C /tmp/matte-baseline-550
-          node tests/upgrade-e2e.js /tmp/matte-baseline-550 .
+          node tests/upgrade-e2e.js /tmp/matte-baseline-550 /tmp/matte-public
       - name: Same-origin upgrade from Språkverkstad 2.0.1 with synthetic progress
         run: |
           git fetch --depth 1 origin 19f030407962370a36edaa4f81f378ea4cfb9e60
           mkdir -p /tmp/matte-baseline-sprak201
           git archive FETCH_HEAD | tar -x -C /tmp/matte-baseline-sprak201
-          node tests/sprak-upgrade-e2e.js /tmp/matte-baseline-sprak201 .
+          node tests/sprak-upgrade-e2e.js /tmp/matte-baseline-sprak201 /tmp/matte-public
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -284,10 +287,14 @@ jobs:
         # Firefox refuses root sessions when HOME belongs to the image's pwuser.
         env:
           HOME: /root
+          MATTE_SITE: /tmp/matte-public
         run: |
           # Run everything and list every failure. Stopping at the first one hid the others.
           failed=0; check() { "$@" || { echo "::error::FAILED: $*"; failed=1; }; }
-          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/matte-cross-engine.log 2>&1 &
+          # Same files as in browser-mobile: the package, not the repository.
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          node tests/public-site.js /tmp/matte-public
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory /tmp/matte-public > /tmp/matte-cross-engine.log 2>&1 &
           sleep 2
           check node tests/cross-engine-e2e.js http://127.0.0.1:8765/
           check node tests/sprak-cross-engine.js http://127.0.0.1:8765/
@@ -373,7 +380,8 @@ jobs:
         run: node tests/cup-quick-backend.js http://127.0.0.1:8787
       - name: Browser E2E with 1 host + 10 players
         run: |
-          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/matte-server.log 2>&1 &
+          node tests/public-site.js /tmp/matte-public
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory /tmp/matte-public > /tmp/matte-server.log 2>&1 &
           sleep 2
           node tests/cup-e2e.js http://127.0.0.1:8765/ http://127.0.0.1:8787 test-screenshots
           node tests/cup-quick-e2e.js http://127.0.0.1:8765/ http://127.0.0.1:8787

@@ -4,7 +4,7 @@ const path=require('node:path');
 const http=require('node:http');
 const fs=require('node:fs/promises');
 const {chromium,webkit}=require('playwright');
-const root=path.resolve(__dirname,'..');
+const root=path.resolve(process.env.MATTE_SITE||path.join(__dirname,'..')); // CI: the package that would be published
 const banned=['f8-formulas','f8-factor'];
 const load=async engine=>process.env.MATTE_BROWSER_HELPER?require(process.env.MATTE_BROWSER_HELPER).setup(engine):({chromium,webkit}[engine]).launch({headless:true});
 (async()=>{

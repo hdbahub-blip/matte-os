@@ -7,7 +7,7 @@ const {chromium,webkit}=require('playwright');
 const headless=process.env.MATTE_OS_TEST_ENGINE==='webkit'?webkit:chromium;
 const exe=process.env.MATTE_OS_TEST_BROWSER;
 const http=require('node:http'),path=require('node:path');
-const repo=path.resolve(__dirname,'..');
+const repo=path.resolve(process.env.MATTE_SITE||path.join(__dirname,'..')); // CI: the package that would be published
 let reachable=true, base, origin, interrupted=0;
 const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.json':'application/json','.webmanifest':'application/manifest+json'};
 const fixture=http.createServer(async(req,res)=>{
