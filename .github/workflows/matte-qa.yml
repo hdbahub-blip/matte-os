@@ -26,6 +26,7 @@ jobs:
         run: |
           # Run everything and list every failure. Stopping at the first one hid the others.
           failed=0; check() { "$@" || { echo "::error::FAILED: $*"; failed=1; }; }
+          check node -e 'process.exit(1)' # DRILL: one check fails on purpose, removed in the next commit
           check node --check js/app.js
           check node --check js/profile-chooser.js
           check node --check tests/profile-chooser-e2e.js
