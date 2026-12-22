@@ -11,6 +11,7 @@ on:
       - feature/plain-paper-math-lessons-audit-20261029
       - feature/matte-os-cup-20261030
       - feature/ux-calm-navigation-paper-20261030
+      - claude/gifted-gauss-vaqtdp
 
 jobs:
   unit-and-content:
@@ -182,7 +183,9 @@ jobs:
         run: |
           # Run everything and list every failure. Stopping at the first one hid the others.
           failed=0; check() { "$@" || { echo "::error::FAILED: $*"; failed=1; }; }
-          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/matte-server.log 2>&1 &
+          # Serve the exact files that would be published, not the whole repository.
+          node tests/public-site.js /tmp/matte-public
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory /tmp/matte-public > /tmp/matte-server.log 2>&1 &
           sleep 2
           check node tests/learner-first-e2e.js http://127.0.0.1:8765/
           check node tests/cross-subject-home-e2e.js http://127.0.0.1:8765/
@@ -242,6 +245,7 @@ jobs:
           check node tests/guest-reading-e2e.js http://127.0.0.1:8765/ chromium
           check node tests/guest-math-e2e.js http://127.0.0.1:8765/ chromium
           check node tests/together-live-e2e.js http://127.0.0.1:8765/ chromium
+          check node tests/np-auto-source-e2e.js http://127.0.0.1:8765/
           exit $failed
       - name: Same-origin upgrade from production 5.5.0 with synthetic progress
         run: |
@@ -423,3 +427,49 @@ jobs:
           psql -d togethertest -v ON_ERROR_STOP=1 -f tillsammans/supabase/0001_together_live_secure.sql
       - name: Multi-identity security and phase transitions on real Postgres
         run: node tests/together-live-backend.js
+
+  package:
+    # Runs only when every quality job above has passed. A failed job means no package, so nothing to publish.
+    needs: [unit-and-content, browser-mobile, cross-engine, cup-backend, together-live-backend]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Collect the public files only
+        run: node tests/public-site.js public-site
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: public-site
+          retention-days: 30 # Re-running "publish" in an older green run puts that version back.
+
+  publish:
+    # Requires Settings > Pages > Source = GitHub Actions. With "Deploy from a branch" Pages publishes on push, past this gate.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+  live-acceptance:
+    needs: publish
+    permissions:
+      contents: read
+    uses: ./.github/workflows/matte-pages-live-acceptance.yml

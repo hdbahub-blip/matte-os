@@ -1,9 +1,7 @@
 name: Matte OS live GitHub Pages release acceptance
 
 on:
-  push:
-    branches:
-      - main
+  workflow_call: # From "publish" in matte-qa.yml, after the site is out.
   workflow_dispatch:
 
 permissions:
@@ -33,6 +31,8 @@ jobs:
           base = 'https://hdbahub-blip.github.io/matte-os/'
           paths = ['index.html', 'sw.js', 'lara/index.html', 'prov/index.html',
                    'study/index.html', 'foralder/index.html']
+          internal = ['docs/AUDIT_V5.md', 'tests/qa.js', 'package.json',
+                      'study/supabase/0001_study_cloud_secure.sql']
           expected = {p: hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest() for p in paths}
           sha = os.environ.get('RELEASE_SHA', 'unknown')
           deadline = time.monotonic() + 540
@@ -52,6 +52,17 @@ jobs:
                           failures.append(p + ': hash mismatch')
                   except (urllib.error.URLError, TimeoutError, OSError) as exc:
                       failures.append(p + ': unavailable (' + type(exc).__name__ + ')')
+              for p in internal:
+                  # Reachable means the whole branch is being published, past the quality gate.
+                  try:
+                      with urllib.request.urlopen(urllib.request.Request(base + p + '?apex-release=' + sha,
+                              headers={'User-Agent': 'MatteOS-ReleaseAcceptance/1.0'}), timeout=16):
+                          failures.append(p + ': internal file is public')
+                  except urllib.error.HTTPError as exc:
+                      if exc.code != 404:
+                          failures.append(p + ': expected 404, got ' + str(exc.code))
+                  except (urllib.error.URLError, TimeoutError, OSError) as exc:
+                      failures.append(p + ': unavailable (' + type(exc).__name__ + ')')
               if not failures:
                   print('LIVE PAGES ACCEPTANCE PASS — EXACT SOURCE BYTES')
                   print('git SHA:', sha)
@@ -61,5 +72,6 @@ jobs:
               print('Attempt', attempt, '| waiting for Pages deployment:', '; '.join(failures), flush=True)
               time.sleep(12)
           print('RELEASE HOLD — PUBLIC SITE DOES NOT MATCH VERIFIED GITHUB SOURCE SHA')
+          print('Roll back: open the latest earlier run where live-acceptance passed and re-run its "publish" job.')
           sys.exit(1)
           PY
