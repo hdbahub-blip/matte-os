@@ -23,46 +23,52 @@ jobs:
           node-version: '22'
       - name: JavaScript syntax
         run: |
-          node --check js/app.js
-          node --check js/profile-chooser.js
-          node --check tests/profile-chooser-e2e.js
-          node --check tests/one-tap-journeys-e2e.js
-          node --check tests/netflix-simple-e2e.js
-          node --check tests/guest-reading-e2e.js
-          node --check tests/guest-math-e2e.js
-          node --check js/content9.js
-          node --check js/core.js
-          node --check js/teach-simple.js
-          node tests/paper-lessons.js
-          node --check js/knep.js
-          node tests/knep-qa.js
-          node tests/np-core-qa.js
-          node tests/np-private-qa.js
-          node tests/debatt-core-qa.js
-          node tests/speaking-lab-qa.js
-          node tests/speaking-wordboost-qa.js
-          node tests/platform-ux-qa.js
-          node tests/omnisurface-coverage-qa.js
-          node tests/omnisurface-asset-qa.js
-          node tests/wayfind-route-qa.js
-          node --check tests/platform-ux-e2e.js
-          node --check tillsammans/english-context.js
-          node --check tests/speaking-lab-e2e.js
-          node --check tests/speaking-wordboost-e2e.js
-          node --check lara/speaking-wordbank.js
-          node --check js/engine.js
-          node --check sw.js
-          node --check prov/sw.js
-          node --check js/cup.js
-          node --check js/cup-api.js
-          node --check js/qr.js
-          node --check cup/dev/rest-shim.js
+          # Run everything and list every failure. Stopping at the first one hid the others.
+          failed=0; check() { "$@" || { echo "::error::FAILED: $*"; failed=1; }; }
+          check node --check js/app.js
+          check node --check js/profile-chooser.js
+          check node --check tests/profile-chooser-e2e.js
+          check node --check tests/one-tap-journeys-e2e.js
+          check node --check tests/netflix-simple-e2e.js
+          check node --check tests/guest-reading-e2e.js
+          check node --check tests/guest-math-e2e.js
+          check node --check js/content9.js
+          check node --check js/core.js
+          check node --check js/teach-simple.js
+          check node tests/paper-lessons.js
+          check node --check js/knep.js
+          check node tests/knep-qa.js
+          check node tests/np-core-qa.js
+          check node tests/np-private-qa.js
+          check node tests/debatt-core-qa.js
+          check node tests/speaking-lab-qa.js
+          check node tests/speaking-wordboost-qa.js
+          check node tests/platform-ux-qa.js
+          check node tests/omnisurface-coverage-qa.js
+          check node tests/omnisurface-asset-qa.js
+          check node tests/wayfind-route-qa.js
+          check node --check tests/platform-ux-e2e.js
+          check node --check tillsammans/english-context.js
+          check node --check tests/speaking-lab-e2e.js
+          check node --check tests/speaking-wordboost-e2e.js
+          check node --check lara/speaking-wordbank.js
+          check node --check js/engine.js
+          check node --check sw.js
+          check node --check prov/sw.js
+          check node --check js/cup.js
+          check node --check js/cup-api.js
+          check node --check js/qr.js
+          check node --check cup/dev/rest-shim.js
+          exit $failed
       - name: Poster syntax and content checks
         run: |
-          node --check affischer/posters.js
-          node --check tests/posters-e2e.js
-          node tests/posters-content.js
-          node tests/hint-mapping.js
+          # Run everything and list every failure. Stopping at the first one hid the others.
+          failed=0; check() { "$@" || { echo "::error::FAILED: $*"; failed=1; }; }
+          check node --check affischer/posters.js
+          check node --check tests/posters-e2e.js
+          check node tests/posters-content.js
+          check node tests/hint-mapping.js
+          exit $failed
       - name: Math and content verification
         run: node tests/qa.js
       - name: Question diversity, correctness and persistence
@@ -76,14 +82,17 @@ jobs:
           node tests/multisubject-variety-qa.js
       - name: Together guest and local session contract
         run: |
-          node --check tillsammans/model.js
-          node --check tillsammans/app.js
-          node tests/together-qa.js
-          node --check tillsammans/live-sources.js
-          node --check tillsammans/live-client.js
-          node --check tillsammans/live-ui.js
-          node --check tests/together-live-backend.js
-          node --check tests/together-live-e2e.js
+          # Run everything and list every failure. Stopping at the first one hid the others.
+          failed=0; check() { "$@" || { echo "::error::FAILED: $*"; failed=1; }; }
+          check node --check tillsammans/model.js
+          check node --check tillsammans/app.js
+          check node tests/together-qa.js
+          check node --check tillsammans/live-sources.js
+          check node --check tillsammans/live-client.js
+          check node --check tillsammans/live-ui.js
+          check node --check tests/together-live-backend.js
+          check node --check tests/together-live-e2e.js
+          exit $failed
       - name: Figure, unit and geometry checks
         run: node tests/figure-consistency.js
       - name: Table arena and progress integration
@@ -95,61 +104,64 @@ jobs:
         run: node tests/book-first-regression.js
       - name: Learning hub unit and content verification
         run: |
-          node --check lara/app.js
-          node --check lara/content.js
-          node --check lara/logic.js
-          node --check lara/sw.js
-          node tests/larande-qa.js
-          node --check lara/language-studio-content.js
-          node --check lara/language-studio.js
-          node tests/language-studio-qa.js
-          node tests/writing-workbench-qa.js
-          node tests/fullspec-release-qa.js
-          node --check lara/sprak.js
-          node --check lara/texts-sv.js
-          node --check lara/texts-en.js
-          node tests/sprak-qa.js
-          node tests/np-private-qa.js
-          node tests/reading-immersive-qa.js
-          node tests/immersive-reading-qa.js
-          node tests/atelier-content-qa.js
-          node tests/color-system-qa.js
-          node tests/parent-model-qa.js
-          node tests/mentor-hub-qa.js
-          node tests/mentor-isolation-qa.js
-          node tests/learner-feedback-qa.js
-          node tests/learning-insights-qa.js
-          node --check js/learning-insights.js
-          node --check js/step-coach.js
-          node --check js/targeted-practice.js
-          node --check study/learner-feedback.js
-          node --check foralder/mentor-hub.js
-          node --check study/cloud.js
-          node --check study/setup.js
-          node --check foralder/cloud-parent.js
-          node --check studera/app.js
-          node tests/study-cloud-qa.js
-          node tests/workspace-guard-qa.js
-          node tests/study-login-only-qa.js
-          node --check tests/study-login-only-e2e.js
-          node --check tests/compact-study-login-e2e.js
-          node --check tests/account-navigation-e2e.js
-          node --check tests/workspace-cross-tab-e2e.js
-          node --check tests/offline-account-e2e.js
-          node --check tests/student-first-e2e.js
-          node --check tests/simple-entry-e2e.js
-          node --check tests/language-studio-e2e.js
-          node --check tests/quick-logout-e2e.js
-          node --check tests/legacy-link-recovery-e2e.js
-          node --check tests/exam-auth-grade-e2e.js
-          node --check tests/study-cloud-e2e.js
-          node --check lara/ordlek.js
-          node --check tests/ordlek-night-e2e.js
-          node tests/ordlek-qa.js
-          node tests/word-lab-qa.js
-          node tests/language-rotation-qa.js
-          node --check lara/word-lab-content.js
-          node --check tests/word-lab-e2e.js
+          # Run everything and list every failure. Stopping at the first one hid the others.
+          failed=0; check() { "$@" || { echo "::error::FAILED: $*"; failed=1; }; }
+          check node --check lara/app.js
+          check node --check lara/content.js
+          check node --check lara/logic.js
+          check node --check lara/sw.js
+          check node tests/larande-qa.js
+          check node --check lara/language-studio-content.js
+          check node --check lara/language-studio.js
+          check node tests/language-studio-qa.js
+          check node tests/writing-workbench-qa.js
+          check node tests/fullspec-release-qa.js
+          check node --check lara/sprak.js
+          check node --check lara/texts-sv.js
+          check node --check lara/texts-en.js
+          check node tests/sprak-qa.js
+          check node tests/np-private-qa.js
+          check node tests/reading-immersive-qa.js
+          check node tests/immersive-reading-qa.js
+          check node tests/atelier-content-qa.js
+          check node tests/color-system-qa.js
+          check node tests/parent-model-qa.js
+          check node tests/mentor-hub-qa.js
+          check node tests/mentor-isolation-qa.js
+          check node tests/learner-feedback-qa.js
+          check node tests/learning-insights-qa.js
+          check node --check js/learning-insights.js
+          check node --check js/step-coach.js
+          check node --check js/targeted-practice.js
+          check node --check study/learner-feedback.js
+          check node --check foralder/mentor-hub.js
+          check node --check study/cloud.js
+          check node --check study/setup.js
+          check node --check foralder/cloud-parent.js
+          check node --check studera/app.js
+          check node tests/study-cloud-qa.js
+          check node tests/workspace-guard-qa.js
+          check node tests/study-login-only-qa.js
+          check node --check tests/study-login-only-e2e.js
+          check node --check tests/compact-study-login-e2e.js
+          check node --check tests/account-navigation-e2e.js
+          check node --check tests/workspace-cross-tab-e2e.js
+          check node --check tests/offline-account-e2e.js
+          check node --check tests/student-first-e2e.js
+          check node --check tests/simple-entry-e2e.js
+          check node --check tests/language-studio-e2e.js
+          check node --check tests/quick-logout-e2e.js
+          check node --check tests/legacy-link-recovery-e2e.js
+          check node --check tests/exam-auth-grade-e2e.js
+          check node --check tests/study-cloud-e2e.js
+          check node --check lara/ordlek.js
+          check node --check tests/ordlek-night-e2e.js
+          check node tests/ordlek-qa.js
+          check node tests/word-lab-qa.js
+          check node tests/language-rotation-qa.js
+          check node --check lara/word-lab-content.js
+          check node --check tests/word-lab-e2e.js
+          exit $failed
 
   browser-mobile:
     runs-on: ubuntu-24.04
@@ -168,66 +180,69 @@ jobs:
           node -e "require('playwright').chromium.launch().then(b => b.close())" || npx playwright install-deps chromium
       - name: Mobile emulation end-to-end
         run: |
+          # Run everything and list every failure. Stopping at the first one hid the others.
+          failed=0; check() { "$@" || { echo "::error::FAILED: $*"; failed=1; }; }
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/matte-server.log 2>&1 &
           sleep 2
-          node tests/learner-first-e2e.js http://127.0.0.1:8765/
-          node tests/cross-subject-home-e2e.js http://127.0.0.1:8765/
-          node tests/sync-status-e2e.js http://127.0.0.1:8765/
-          node tests/book-first-e2e.js http://127.0.0.1:8765/ test-screenshots
-          node tests/posters-e2e.js http://127.0.0.1:8765/ test-screenshots
-          node tests/paper-lessons-e2e.js http://127.0.0.1:8765/ test-screenshots
-          node tests/calm-ux-e2e.js http://127.0.0.1:8765/
-          node tests/larande-live-e2e.js http://127.0.0.1:8765/
-          node tests/fullspec-release-e2e.js http://127.0.0.1:8765/
-          node tests/color-system-e2e.js http://127.0.0.1:8765/
-          node tests/parent-dashboard-e2e.js http://127.0.0.1:8765/
-          node tests/mentor-hub-e2e.js http://127.0.0.1:8765/
-          node tests/mentor-activity-e2e.js http://127.0.0.1:8765/
-          node tests/dagbok-studio-e2e.js
-          node tests/diary-account-e2e.js
-          node tests/mentor-diary-e2e.js http://127.0.0.1:8765/
-          node tests/learner-feedback-e2e.js http://127.0.0.1:8765/
-          node tests/study-cloud-e2e.js http://127.0.0.1:8765/ chromium
-          node tests/study-login-only-e2e.js http://127.0.0.1:8765/ chromium
-          node tests/compact-study-login-e2e.js http://127.0.0.1:8765/ chromium
-          node tests/account-navigation-e2e.js http://127.0.0.1:8765/
-          node tests/workspace-cross-tab-e2e.js http://127.0.0.1:8765/
-          node tests/offline-account-e2e.js http://127.0.0.1:8765/
-          node tests/student-first-e2e.js http://127.0.0.1:8765/
-          node tests/simple-entry-e2e.js http://127.0.0.1:8765/ chromium
-          node tests/language-studio-e2e.js http://127.0.0.1:8765/ chromium
-          node tests/writing-workbench-e2e.js http://127.0.0.1:8765/ chromium
-          node tests/lesson-resume-e2e.js http://127.0.0.1:8765/
-          node tests/final-acceptance-delta-e2e.js http://127.0.0.1:8765/ chromium
-          node tests/algebra-scope-e2e.js chromium
-          node tests/quick-logout-e2e.js http://127.0.0.1:8765/ chromium
-          node tests/legacy-link-recovery-e2e.js http://127.0.0.1:8765/ chromium
-          node tests/exam-auth-grade-e2e.js http://127.0.0.1:8765/ chromium
-          node tests/sprak-e2e.js http://127.0.0.1:8765/
-          node tests/np-private-e2e.js http://127.0.0.1:8765/
-          node tests/np-cloud-e2e.js http://127.0.0.1:8765/
-          node tests/debatt-e2e.js http://127.0.0.1:8765/
-          node tests/speaking-lab-e2e.js http://127.0.0.1:8765/
-          node tests/speaking-wordboost-e2e.js http://127.0.0.1:8765/
-          node tests/platform-ux-e2e.js http://127.0.0.1:8765/
-          node tests/login-first-e2e.js http://127.0.0.1:8765/
-          node tests/play-e2e.js http://127.0.0.1:8765/
-          node tests/wayfind-e2e.js http://127.0.0.1:8765/
-          node tests/ordlek-night-e2e.js http://127.0.0.1:8765/ chromium
-          node tests/word-lab-e2e.js http://127.0.0.1:8765/ chromium
-          node tests/knep-e2e.js http://127.0.0.1:8765/ test-screenshots
-          node tests/np-private-e2e.js http://127.0.0.1:8765/ test-screenshots
-          node tests/np-cloud-e2e.js http://127.0.0.1:8765/
-          node tests/tabell-selected-e2e.js http://127.0.0.1:8765/ chromium
-          node tests/navigation-ux-e2e.js http://127.0.0.1:8765/ chromium
-          node tests/together-e2e.js http://127.0.0.1:8765/
-          node tests/profile-chooser-e2e.js http://127.0.0.1:8765/ chromium
-          node tests/one-tap-journeys-e2e.js http://127.0.0.1:8765/ chromium
-          node tests/netflix-simple-e2e.js http://127.0.0.1:8765/ chromium
-          node tests/ux-polish-e2e.js http://127.0.0.1:8765/ chromium
-          node tests/guest-reading-e2e.js http://127.0.0.1:8765/ chromium
-          node tests/guest-math-e2e.js http://127.0.0.1:8765/ chromium
-          node tests/together-live-e2e.js http://127.0.0.1:8765/ chromium
+          check node tests/learner-first-e2e.js http://127.0.0.1:8765/
+          check node tests/cross-subject-home-e2e.js http://127.0.0.1:8765/
+          check node tests/sync-status-e2e.js http://127.0.0.1:8765/
+          check node tests/book-first-e2e.js http://127.0.0.1:8765/ test-screenshots
+          check node tests/posters-e2e.js http://127.0.0.1:8765/ test-screenshots
+          check node tests/paper-lessons-e2e.js http://127.0.0.1:8765/ test-screenshots
+          check node tests/calm-ux-e2e.js http://127.0.0.1:8765/
+          check node tests/larande-live-e2e.js http://127.0.0.1:8765/
+          check node tests/fullspec-release-e2e.js http://127.0.0.1:8765/
+          check node tests/color-system-e2e.js http://127.0.0.1:8765/
+          check node tests/parent-dashboard-e2e.js http://127.0.0.1:8765/
+          check node tests/mentor-hub-e2e.js http://127.0.0.1:8765/
+          check node tests/mentor-activity-e2e.js http://127.0.0.1:8765/
+          check node tests/dagbok-studio-e2e.js
+          check node tests/diary-account-e2e.js
+          check node tests/mentor-diary-e2e.js http://127.0.0.1:8765/
+          check node tests/learner-feedback-e2e.js http://127.0.0.1:8765/
+          check node tests/study-cloud-e2e.js http://127.0.0.1:8765/ chromium
+          check node tests/study-login-only-e2e.js http://127.0.0.1:8765/ chromium
+          check node tests/compact-study-login-e2e.js http://127.0.0.1:8765/ chromium
+          check node tests/account-navigation-e2e.js http://127.0.0.1:8765/
+          check node tests/workspace-cross-tab-e2e.js http://127.0.0.1:8765/
+          check node tests/offline-account-e2e.js http://127.0.0.1:8765/
+          check node tests/student-first-e2e.js http://127.0.0.1:8765/
+          check node tests/simple-entry-e2e.js http://127.0.0.1:8765/ chromium
+          check node tests/language-studio-e2e.js http://127.0.0.1:8765/ chromium
+          check node tests/writing-workbench-e2e.js http://127.0.0.1:8765/ chromium
+          check node tests/lesson-resume-e2e.js http://127.0.0.1:8765/
+          check node tests/final-acceptance-delta-e2e.js http://127.0.0.1:8765/ chromium
+          check node tests/algebra-scope-e2e.js chromium
+          check node tests/quick-logout-e2e.js http://127.0.0.1:8765/ chromium
+          check node tests/legacy-link-recovery-e2e.js http://127.0.0.1:8765/ chromium
+          check node tests/exam-auth-grade-e2e.js http://127.0.0.1:8765/ chromium
+          check node tests/sprak-e2e.js http://127.0.0.1:8765/
+          check node tests/np-private-e2e.js http://127.0.0.1:8765/
+          check node tests/np-cloud-e2e.js http://127.0.0.1:8765/
+          check node tests/debatt-e2e.js http://127.0.0.1:8765/
+          check node tests/speaking-lab-e2e.js http://127.0.0.1:8765/
+          check node tests/speaking-wordboost-e2e.js http://127.0.0.1:8765/
+          check node tests/platform-ux-e2e.js http://127.0.0.1:8765/
+          check node tests/login-first-e2e.js http://127.0.0.1:8765/
+          check node tests/play-e2e.js http://127.0.0.1:8765/
+          check node tests/wayfind-e2e.js http://127.0.0.1:8765/
+          check node tests/ordlek-night-e2e.js http://127.0.0.1:8765/ chromium
+          check node tests/word-lab-e2e.js http://127.0.0.1:8765/ chromium
+          check node tests/knep-e2e.js http://127.0.0.1:8765/ test-screenshots
+          check node tests/np-private-e2e.js http://127.0.0.1:8765/ test-screenshots
+          check node tests/np-cloud-e2e.js http://127.0.0.1:8765/
+          check node tests/tabell-selected-e2e.js http://127.0.0.1:8765/ chromium
+          check node tests/navigation-ux-e2e.js http://127.0.0.1:8765/ chromium
+          check node tests/together-e2e.js http://127.0.0.1:8765/
+          check node tests/profile-chooser-e2e.js http://127.0.0.1:8765/ chromium
+          check node tests/one-tap-journeys-e2e.js http://127.0.0.1:8765/ chromium
+          check node tests/netflix-simple-e2e.js http://127.0.0.1:8765/ chromium
+          check node tests/ux-polish-e2e.js http://127.0.0.1:8765/ chromium
+          check node tests/guest-reading-e2e.js http://127.0.0.1:8765/ chromium
+          check node tests/guest-math-e2e.js http://127.0.0.1:8765/ chromium
+          check node tests/together-live-e2e.js http://127.0.0.1:8765/ chromium
+          exit $failed
       - name: Same-origin upgrade from production 5.5.0 with synthetic progress
         run: |
           git fetch --depth 1 origin 7f87feeac11fc4800b05cbee0cfded415b1052ff
@@ -267,36 +282,39 @@ jobs:
         env:
           HOME: /root
         run: |
+          # Run everything and list every failure. Stopping at the first one hid the others.
+          failed=0; check() { "$@" || { echo "::error::FAILED: $*"; failed=1; }; }
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/matte-cross-engine.log 2>&1 &
           sleep 2
-          node tests/cross-engine-e2e.js http://127.0.0.1:8765/
-          node tests/sprak-cross-engine.js http://127.0.0.1:8765/
-          node tests/study-cloud-e2e.js http://127.0.0.1:8765/ webkit
-          node tests/exam-auth-grade-e2e.js http://127.0.0.1:8765/ webkit
-          node tests/study-login-only-e2e.js http://127.0.0.1:8765/ webkit
-          node tests/compact-study-login-e2e.js http://127.0.0.1:8765/ webkit
-          node tests/ordlek-night-e2e.js http://127.0.0.1:8765/ webkit
-          node tests/word-lab-e2e.js http://127.0.0.1:8765/ webkit
-          node tests/ordlek-night-e2e.js http://127.0.0.1:8765/ firefox
-          node tests/knep-cross-engine.js http://127.0.0.1:8765/
-          node tests/tabell-selected-e2e.js http://127.0.0.1:8765/ webkit
-          node tests/tabell-selected-e2e.js http://127.0.0.1:8765/ firefox
-          node tests/navigation-ux-e2e.js http://127.0.0.1:8765/ webkit
-          node tests/navigation-ux-e2e.js http://127.0.0.1:8765/ firefox
-          node tests/together-e2e.js http://127.0.0.1:8765/ webkit
-          node tests/profile-chooser-e2e.js http://127.0.0.1:8765/ webkit
-          node tests/simple-entry-e2e.js http://127.0.0.1:8765/ webkit
-          node tests/language-studio-e2e.js http://127.0.0.1:8765/ webkit
-          node tests/writing-workbench-e2e.js http://127.0.0.1:8765/ webkit
-          node tests/algebra-scope-e2e.js webkit
-          node tests/speaking-wordboost-e2e.js http://127.0.0.1:8765/ webkit
-          node tests/one-tap-journeys-e2e.js http://127.0.0.1:8765/ webkit
-          node tests/netflix-simple-e2e.js http://127.0.0.1:8765/ webkit
-          node tests/ux-polish-e2e.js http://127.0.0.1:8765/ webkit
-          node tests/ux-polish-e2e.js http://127.0.0.1:8765/ firefox
-          node tests/guest-reading-e2e.js http://127.0.0.1:8765/ webkit
-          node tests/guest-math-e2e.js http://127.0.0.1:8765/ webkit
-          node tests/together-live-e2e.js http://127.0.0.1:8765/ webkit
+          check node tests/cross-engine-e2e.js http://127.0.0.1:8765/
+          check node tests/sprak-cross-engine.js http://127.0.0.1:8765/
+          check node tests/study-cloud-e2e.js http://127.0.0.1:8765/ webkit
+          check node tests/exam-auth-grade-e2e.js http://127.0.0.1:8765/ webkit
+          check node tests/study-login-only-e2e.js http://127.0.0.1:8765/ webkit
+          check node tests/compact-study-login-e2e.js http://127.0.0.1:8765/ webkit
+          check node tests/ordlek-night-e2e.js http://127.0.0.1:8765/ webkit
+          check node tests/word-lab-e2e.js http://127.0.0.1:8765/ webkit
+          check node tests/ordlek-night-e2e.js http://127.0.0.1:8765/ firefox
+          check node tests/knep-cross-engine.js http://127.0.0.1:8765/
+          check node tests/tabell-selected-e2e.js http://127.0.0.1:8765/ webkit
+          check node tests/tabell-selected-e2e.js http://127.0.0.1:8765/ firefox
+          check node tests/navigation-ux-e2e.js http://127.0.0.1:8765/ webkit
+          check node tests/navigation-ux-e2e.js http://127.0.0.1:8765/ firefox
+          check node tests/together-e2e.js http://127.0.0.1:8765/ webkit
+          check node tests/profile-chooser-e2e.js http://127.0.0.1:8765/ webkit
+          check node tests/simple-entry-e2e.js http://127.0.0.1:8765/ webkit
+          check node tests/language-studio-e2e.js http://127.0.0.1:8765/ webkit
+          check node tests/writing-workbench-e2e.js http://127.0.0.1:8765/ webkit
+          check node tests/algebra-scope-e2e.js webkit
+          check node tests/speaking-wordboost-e2e.js http://127.0.0.1:8765/ webkit
+          check node tests/one-tap-journeys-e2e.js http://127.0.0.1:8765/ webkit
+          check node tests/netflix-simple-e2e.js http://127.0.0.1:8765/ webkit
+          check node tests/ux-polish-e2e.js http://127.0.0.1:8765/ webkit
+          check node tests/ux-polish-e2e.js http://127.0.0.1:8765/ firefox
+          check node tests/guest-reading-e2e.js http://127.0.0.1:8765/ webkit
+          check node tests/guest-math-e2e.js http://127.0.0.1:8765/ webkit
+          check node tests/together-live-e2e.js http://127.0.0.1:8765/ webkit
+          exit $failed
 
   cup-backend:
     runs-on: ubuntu-24.04
@@ -335,16 +353,19 @@ jobs:
           psql -d cuptest -v ON_ERROR_STOP=1 -f cup/supabase/0004_cup_quickmatch.sql
       - name: QR decode, game flow with 10 players, security
         run: |
-          node tests/cup-qr.js
+          # Run everything and list every failure. Stopping at the first one hid the others.
+          failed=0; check() { "$@" || { echo "::error::FAILED: $*"; failed=1; }; }
+          check node tests/cup-qr.js
           PORT=8787 node cup/dev/rest-shim.js &
           sleep 2
-          node tests/cup-backend.js http://127.0.0.1:8787
-          node tests/cup-security.js
-          node tests/cup-hardening.js
-          node tests/cup-seeding.js 300
-          node tests/cup-api-headers.js
-          node tests/cup-integrity-abuse.js
-          node tests/cup-rollback.js
+          check node tests/cup-backend.js http://127.0.0.1:8787
+          check node tests/cup-security.js
+          check node tests/cup-hardening.js
+          check node tests/cup-seeding.js 300
+          check node tests/cup-api-headers.js
+          check node tests/cup-integrity-abuse.js
+          check node tests/cup-rollback.js
+          exit $failed
       - name: Quickmatch server regressions (2 players, custom tables and 3 rounds)
         run: node tests/cup-quick-backend.js http://127.0.0.1:8787
       - name: Browser E2E with 1 host + 10 players
