@@ -1,4 +1,5 @@
 'use strict';
+const release=require('./release-version.js');
 const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
 const page=fs.readFileSync('study/setup.js','utf8');
 const html=fs.readFileSync('study/index.html','utf8');
@@ -16,7 +17,7 @@ ok(!page.includes('Så kommer du igång')&&!page.includes('Information för den 
 ok(!page.includes('id="create-profile"')&&!page.includes('S.enroll(')&&page.includes('Din profil väntar på aktivering'),'roles require administrator activation');
 ok(page.includes('data-action="invite"')&&page.includes('S.issueInvite(')&&page.includes('S.redeem('),'mentor consent-based linking preserved');
 ok(html.includes('setup.js?v=1.4.1-offline-entry')&&sw.includes('./study/setup.js?v=1.4.1-offline-entry'),'PWA pre-cache uses updated account UI');
-ok(sw.includes('6.18.1-20261213-accept'),'old app cache invalidated');
+ok(sw.includes(release.verify('root')),'old app cache invalidated');
 ok(sw.includes("studyNav ? './study/index.html'")&&sw.includes('./foralder/style.css?v=1.0.1-compact-login'),'offline account shell maps to the correct page and stylesheet');
 ok(page.indexOf('if(inf.network===false)')<page.indexOf('if(!inf.online)')&&page.includes('Till övningarna'),'offline account shell offers practice rather than a misleading sign-in');
 ok(!/service_role|sb_secret_/.test(page),'no admin API secrets in public page');

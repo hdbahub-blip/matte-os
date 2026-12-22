@@ -76,7 +76,8 @@ const engines=process.argv[3]==='chromium'?[['Chromium',chromium]]:process.argv[
      ok((await p.locator('#ls-voice-status').innerText()).length>10,'audio or human-reader fallback text');
      await p.goto(base+'lara/#/spel',{waitUntil:'domcontentloaded'});
      await p.locator('[data-ls-screen=game-hub]').waitFor();
-     ok(await p.locator('.ls-game-grid .ls-game-link').count()===11,'8 language games, 2 debate modes and 1 speaking lab');
+     ok(await p.locator('.ls-game-grid .ls-game-link').count()===12,'8 language games, 3 debate entries and 1 speaking lab');
+     ok(await p.locator('.ls-game-grid .ls-game-link[href^="debatt-arena.html"]').count()===1,'Debattarenan linked once from the games hub');
      ok(await p.locator('.ls-game-grid .ls-game-link[href="speaking-lab.html"]').count()===1,'Speaking Lab is available from the games hub');
      ok(await p.locator('.ls-game-grid .ls-game-link[href^="debatt.html"]').count()===2,'debate game linked in both languages');
      ok(await p.locator('a[href^="../tillsammans/"]').count()>=1,'existing group games remain available');

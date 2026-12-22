@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),http=require('node:http'),path=require('node:path');
 const fs=require('node:fs/promises'),{chromium,webkit}=require('playwright');
-const root=path.resolve(__dirname,'..');
+const root=path.resolve(process.env.MATTE_SITE||path.join(__dirname,'..')); // CI: the package that would be published
 const origin='https://bjyahpcpthumpbktrxnc.supabase.co';
 const A='15550000-0000-4000-8000-000000000001',B='15550000-0000-4000-8000-000000000002';
 const server=http.createServer(async(req,res)=>{

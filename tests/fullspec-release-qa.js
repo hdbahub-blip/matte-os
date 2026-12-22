@@ -1,12 +1,13 @@
 'use strict';
+const release=require('./release-version.js');
 const fs=require('fs'),assert=require('assert'),path=require('path');
 const file=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
 const sw=file('sw.js'),learnsw=file('lara/sw.js'),engine=file('js/engine.js'),app=file('js/app.js');
 const lapp=file('lara/app.js'),lcss=file('lara/style.css'),css=file('css/app.css'),tabcss=file('css/tabell-arena.css');
 const prov=file('prov/js/app.js'),provcss=file('prov/css/app.css'),provhtml=file('prov/index.html'),provsw=file('prov/sw.js');
 let n=0;const ok=(v,msg)=>{assert.ok(v,msg);n++};
-const cache='matte-os-larande-5.15.1-20261213-accept';
-const shouldDelete=k=>k.startsWith('matte-os-')&&!k.startsWith('matte-os-larande-')&&k!=='matte-os-6.3.2-20261111-private-history';
+const cache=release.cacheName('learning');
+const shouldDelete=k=>k.startsWith('matte-os-')&&!k.startsWith('matte-os-larande-')&&k!==release.cacheName('root');
 ok(!shouldDelete(cache),'Root worker must preserve language cache');
 ok(shouldDelete('matte-os-5.5.8-20261108-orddark'),'Root worker may retire its own old cache');
 ok(sw.includes("!k.startsWith('matte-os-larande-')"),'Cache isolation committed');

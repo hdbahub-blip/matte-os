@@ -1,5 +1,6 @@
 'use strict';
 /* Synthetic learner acceptance of both languages. Does not use real accounts or data. */
+const release=require('./release-version.js');
 const assert=require('node:assert/strict'),{chromium,webkit}=require('playwright');
 const base=(process.argv[2]||'http://127.0.0.1:8765/').replace(/\/?$/,'/');
 const name=process.argv[3]==='webkit'?'webkit':'chromium',engine=name==='webkit'?webkit:chromium;
@@ -80,12 +81,12 @@ const name=process.argv[3]==='webkit'?'webkit':'chromium',engine=name==='webkit'
  const c=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'allow'}),p=await c.newPage();
  await p.goto(base+'lara/#/ord/en',{waitUntil:'networkidle'});
  await p.evaluate(()=>navigator.serviceWorker.ready);
- const cache=await p.evaluate(async()=>{
-  const keys=await caches.keys(),key=keys.find(k=>k==='matte-os-larande-5.15.1-20261213-accept');
+ const cache=await p.evaluate(async name=>{
+  const keys=await caches.keys(),key=keys.find(k=>k===name);
   if(!key)return null;
   const items=(await (await caches.open(key)).keys()).map(x=>x.url);
   return {key,items};
- });
+ },release.cacheName('learning'));
  ok(cache&&cache.items.some(x=>x.includes('word-lab-content.js')),'contextual vocab offline precached');
  ok(cache.items.some(x=>x.includes('ordlab.css')),'new visual styles precached');
  ok(cache.items.some(x=>x.includes('ordlek.js?v=2.3.0-rotation')),'new engine precached');

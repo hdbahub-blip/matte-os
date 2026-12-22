@@ -1,12 +1,13 @@
 'use strict';
 /* New studio: offline PWA delivery, approved lesson, local draft, account isolation and no-text-on-the-wire. */
+const release=require('./release-version.js');
 const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const {chromium,webkit}=require('playwright');
 const headless=process.env.MATTE_OS_TEST_ENGINE==='webkit'?webkit:chromium;
 const exe=process.env.MATTE_OS_TEST_BROWSER;
 const http=require('node:http'),path=require('node:path');
-const repo=path.resolve(__dirname,'..');
+const repo=path.resolve(process.env.MATTE_SITE||path.join(__dirname,'..')); // CI: the package that would be published
 let reachable=true, base, origin, interrupted=0;
 const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.json':'application/json','.webmanifest':'application/manifest+json'};
 const fixture=http.createServer(async(req,res)=>{
@@ -20,7 +21,7 @@ const fixture=http.createServer(async(req,res)=>{
   res.end(bytes);
  }catch{res.writeHead(404);res.end('Not found');}
 });
-const warmCache='matte-os-larande-5.15.1-20261213-accept';
+const warmCache=release.cacheName('learning');
 const privateLine='Min egen syntetiska scen, aldrig till molnet: åäö & <prov>';
 const A='15550000-0000-4000-8000-000000000001', B='15550000-0000-4000-8000-000000000002';
 const activityId='offline-synthetic-activity';

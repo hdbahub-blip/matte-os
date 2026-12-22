@@ -13,6 +13,8 @@ const BASE=(process.argv[2]||'http://127.0.0.1:8765/').replace(/\/?$/,'/');
    await page.locator('.ux-landing').waitFor();
    await page.locator('.ux-math').click();
    await page.waitForURL(/#\/trana/);
+   // The address changes before the view is drawn: wait for the content, then assert.
+   await page.locator('#main .math-lesson-actions').first().waitFor({state:'attached'});
    assert.equal(await page.locator('#main .math-lesson-actions').count()>0,true,'old and new skills have the paired learn and train options');checks++;
    await page.goto(BASE+'#/l/f8-equations/0');
    await page.locator('.paper-answer').waitFor();
@@ -54,6 +56,7 @@ const BASE=(process.argv[2]||'http://127.0.0.1:8765/').replace(/\/?$/,'/');
    });
    await page.locator('[data-a=startMicro]').click();
    await page.waitForURL(/#\/micro/);
+   await page.locator('.mo-micro').filter({hasText:/1 av 2/i}).waitFor();
    assert.match(await page.locator('.mo-micro').innerText(),/1 av 2/i);checks++;
    for(let i=0;i<2;i++){
     const answer=await page.evaluate(()=>window.__MO_UI.micro.item.a);
@@ -80,6 +83,7 @@ const BASE=(process.argv[2]||'http://127.0.0.1:8765/').replace(/\/?$/,'/');
   await p9.locator('[data-a=startTrain][data-sid=s9-percent-share]').click();
   await p9.waitForURL(/#\/run/);
   const w9=p9.locator('details.mo-work');
+  await w9.first().waitFor({state:'attached'});
   assert.equal(await w9.count(),1,'grade9 numeric answer has optional working');checks++;
   await w9.locator('summary').click();
   assert.match(await w9.innerText(),/bedöms inte automatiskt/i);checks++;

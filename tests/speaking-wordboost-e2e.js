@@ -1,5 +1,7 @@
 'use strict';
 /* Synthetic browser acceptance for stage-aware Word Boost. No account access or recording. */
+const release=require('./release-version.js');
+const learningCache=release.cacheName('learning');
 const assert=require('node:assert/strict'),{chromium,webkit}=require('playwright');
 const engine=process.argv[3]==='webkit'?webkit:chromium;
 const base=(process.argv[2]||'http://127.0.0.1:8765/').replace(/\/?$/,'/');
@@ -92,8 +94,8 @@ const page=await context.newPage();
 await page.goto(visit(),{waitUntil:'networkidle'});
 await page.evaluate(()=>navigator.serviceWorker.ready);
 const keys=await page.evaluate(()=>caches.keys());
-ok(keys.includes('matte-os-larande-5.15.1-20261213-accept'),'new isolated offline cache is active');
-const files=await page.evaluate(async()=>{const cache=await caches.open('matte-os-larande-5.15.1-20261213-accept');return (await cache.keys()).map(x=>x.url);});
+ok(keys.includes(learningCache),'new isolated offline cache is active');
+const files=await page.evaluate(async name=>{const cache=await caches.open(name);return (await cache.keys()).map(x=>x.url);},learningCache);
 ok(files.some(x=>x.includes('speaking-wordbank.js')),'full vocabulary precached');
 ok(files.some(x=>x.includes('speaking-wordboost.css')),'vocabulary UI styling precached');
 if(engine===chromium){
@@ -106,11 +108,11 @@ if(engine===chromium){
 }else{
  // Playwright WebKit 1.49 on Linux reports an internal engine error on setOffline + full-page reload.
  // Do not mistake a cached resource check for a real iPhone Safari offline acceptance test.
- const cached=await page.evaluate(async()=>{
-  const c=await caches.open('matte-os-larande-5.15.1-20261213-accept');
+ const cached=await page.evaluate(async name=>{
+  const c=await caches.open(name);
   const response=await c.match('./speaking-lab.html?v=3.1.0-pace-words');
   return !!response&&response.ok;
- });
+ },learningCache);
  ok(cached,'WebKit cache contains the complete updated speaking page; offline reload not asserted');
 }
 await context.close();

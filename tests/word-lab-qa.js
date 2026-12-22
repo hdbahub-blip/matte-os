@@ -1,5 +1,6 @@
 'use strict';
 /* New Swedish + English Word Quest audit: quality, 10–30 distinct words, storage compatibility. */
+const release=require('./release-version.js');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const LAB=require('../lara/word-lab-content.js'),O=require('../lara/ordlek.js'),X=O._test;
 let n=0;const ok=(pass,msg)=>{assert.ok(pass,msg);n++};
@@ -86,8 +87,8 @@ for(const asset of ['word-lab-content.js?v=2.1.0-contexts','ordlek.js?v=2.3.0-ro
  ok(sw.includes(asset),'Word Quest asset cached offline '+asset);
  ok(root.includes('lara/'+asset),'root upgrade precaches Word Quest asset '+asset);
 }
-ok(sw.includes('5.15.1-20261213-accept'),'isolated learning cache correctly bumped');
-ok(root.includes('6.18.1-20261213-accept'),'root PWA cache correctly bumped');
+ok(sw.includes(release.verify('learning')),'isolated learning cache correctly bumped');
+ok(root.includes(release.verify('root')),'root PWA cache correctly bumped');
 ok(hub.includes("plainLink('#/ord/'+lang"),'both language studios expose the word lab directly');
 ok(app.includes("MO_ORDLEK.screen(p.split('/')[2])"),'original route preserved');
 ok(app.includes('ordlek:window.MO_ORDLEK?.exportData?.()'),'existing backup still includes vocabulary');

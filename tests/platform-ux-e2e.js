@@ -11,7 +11,7 @@ const surfaces=[
  ['english-solo-quiz','lara/#/studio-game/en/quiz/solo'],['english-solo-match','lara/#/studio-game/en/match/solo'],
  ['english-solo-order','lara/#/studio-game/en/order/solo'],['english-solo-talk','lara/#/studio-game/en/talk/solo'],
  ['speak-quest','lara/speaking-lab.html'],['speaking-guide','lara/speaking-lab.html#guide'],
- ['english-debate','lara/debatt.html?lang=en'],['swedish-debate','lara/debatt.html?lang=sv'],['swedish-oral','lara/np-muntligt.html'],
+ ['english-debate','lara/debatt.html?lang=en'],['swedish-debate','lara/debatt.html?lang=sv'],['debate-arena','lara/debatt-arena.html'],['swedish-oral','lara/np-muntligt.html'],
  ['math-exams','prov/'],['together','tillsammans/'],['together-live','tillsammans/live.html'],['study-together','studera/'],
  ['study-tips','smart/'],['formula-posters','affischer/'],['math-table','tabell/'],['updater','uppdatera.html']
 ];
